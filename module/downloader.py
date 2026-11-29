@@ -571,7 +571,8 @@ class TelegramRestrictedMediaDownloader(Bot):
                             pyrogram.types.InputRichBlockButtons(buttons=[
                                 pyrogram.types.RichMessageButton(
                                     BotButton.SETTING,
-                                    callback_data=BotCallbackText.SETTING
+                                    callback_data=BotCallbackText.SETTING,
+                                    style=pyrogram.enums.ButtonStyle.PRIMARY
                                 )
                             ])
                         ],
