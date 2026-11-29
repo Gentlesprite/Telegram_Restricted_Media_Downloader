@@ -3290,7 +3290,8 @@ class KeyboardButton:
                     ),
                     pyrogram.types.RichMessageButton(
                         text=BotButton.CANCEL,
-                        callback_data=BotCallbackText.CANCEL_KEYWORD_INPUT
+                        callback_data=BotCallbackText.CANCEL_KEYWORD_INPUT,
+                        style=pyrogram.enums.ButtonStyle.DANGER
                     )
                 ])
             ]
