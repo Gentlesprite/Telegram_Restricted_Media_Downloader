@@ -193,6 +193,20 @@ class Bot:
         uid = getattr(user, 'id', None)
         return uid is not None and uid in flt.authorized_ids
 
+    @staticmethod
+    async def require_root(
+            downloader: 'TelegramRestrictedMediaDownloader',  # noqa.
+            query: CallbackQuery
+    ) -> bool:
+        """非root时编辑当前消息给出提示并返回True,避免二次answer导致提示失效。"""
+        if downloader.root and query.from_user.id == downloader.root[0]:
+            return False
+        try:
+            await query.message.edit_text(_('⛔This action is only available to 「root」.'))
+        except MessageNotModified:
+            pass
+        return True
+
     def _groups_lock(self):
         """返回注册handler用的锁。
 
@@ -3488,6 +3502,8 @@ class LookupAuthInfoHandler(CallbackHandler):
     async def handle(self, ctx: CallbackContext) -> None:
         downloader = ctx.downloader
         query = ctx.query
+        if await Bot.require_root(downloader, query):
+            return None
         # 直接编辑当前消息展示授权用户列表,不再另发一条。
         try:
             await downloader.show_authorized_users(
@@ -3509,6 +3525,8 @@ class ViewAuthListHandler(CallbackHandler):
     async def handle(self, ctx: CallbackContext) -> None:
         downloader = ctx.downloader
         query = ctx.query
+        if await Bot.require_root(downloader, query):
+            return None
         # 直接编辑当前消息展示授权用户列表,不再另发一条。
         try:
             await downloader.show_authorized_users(
@@ -3530,14 +3548,7 @@ class AddAuthHandler(CallbackHandler):
     async def handle(self, ctx: CallbackContext) -> None:
         downloader = ctx.downloader
         query = ctx.query
-        # 仅root可发起授权,非root直接拒绝。
-        if not downloader.root or query.from_user.id != downloader.root[0]:
-            try:
-                await query.answer(_('⛔This action is only available to 「root」.'), show_alert=True)
-            except QueryIdInvalid as e:  # 弱网下失效,或已被首次answer消费导致query_id无效。
-                log.info(_('Answer timed out, query_id expired, skipped this answer due to "{error}"').format(
-                    error=e
-                ))
+        if await Bot.require_root(downloader, query):
             return None
         # 打开输入模式,提示root发送待授权用户ID或@用户名,并支持取消。
         try:
