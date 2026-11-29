@@ -2558,8 +2558,8 @@ msgstr "{invalid}{links}{newline}(具体原因请前往终端查看报错信息)
 msgid "{prefix}Current authorized users: {users}"
 msgstr "{prefix}当前授权用户:{users}"
 
-msgid "{prefix}Current /download_chat download type settings: {dtype}"
-msgstr "{prefix}当前的/download_chat下载类型设置:{dtype}"
+msgid "{prefix}Current /download_chat download type settings: \"{dtype}\"."
+msgstr "{prefix}当前的/download_chat下载类型设置:\"{dtype}\"。"
 
 msgid "User input mode enabled, chat_id:\"{chat_id}\", task_chat_id:\"{task_chat_id}\"."
 msgstr "用户输入模式已打开,chat_id:\"{chat_id}\",task_chat_id:\"{task_chat_id}\"。"
@@ -2627,8 +2627,8 @@ msgstr "下载类型设置失败,原因:\"{error}\""
 msgid "Forward settings failed due to \"{error}\""
 msgstr "转发设置失败,原因:\"{error}\""
 
-msgid "Executing /download_chat task, current filter config: {filter}."
-msgstr "执行/download_chat任务,当前筛选配置:{filter}。"
+msgid "Executing /download_chat task, current filter config: \"{filter}\"."
+msgstr "执行/download_chat任务,当前筛选配置:\"{filter}\"。"
 
 msgid "[{user_name}] Too many requests to get topic list, wait {seconds} seconds before continuing."
 msgstr "[{user_name}]获取话题列表请求频繁,要求等待{seconds}秒后继续运行。"
@@ -2813,8 +2813,8 @@ msgstr "测试模式,使用默认配置。"
 msgid "Using cached remote config from \"{path}\", remaining valid time: {hours} hours."
 msgstr "使用\"{path}\"中的远程配置缓存,剩余有效时间:{hours}小时。"
 
-msgid "Remote config cached successfully: {config}"
-msgstr "远程配置缓存成功:{config}"
+msgid "Remote config cached successfully: \"{config}\"."
+msgstr "远程配置缓存成功:\"{config}\"。"
 
 msgid "Failed to write to the remote config cache due to \"{error}\""
 msgstr "写入远程配置缓存失败,原因:\"{error}\""
@@ -2822,14 +2822,14 @@ msgstr "写入远程配置缓存失败,原因:\"{error}\""
 msgid "Getting remote config from \"{url}\"."
 msgstr "正在从\"{url}\"获取远程配置。"
 
-msgid "Successfully obtained remote config from \"{url}\": {config}"
-msgstr "成功从\"{url}\"获取远程配置:{config}"
+msgid "Successfully obtained remote config from \"{url}\": \"{config}\"."
+msgstr "成功从\"{url}\"获取远程配置:\"{config}\"。"
 
 msgid "Failed to obtain remote config from \"{url}\" due to \"{error}\""
 msgstr "从\"{url}\"获取远程配置失败,原因:\"{error}\""
 
-msgid "All remote addresses are unavailable, using local default config: {config}"
-msgstr "所有远程地址均不可用,使用本地默认配置:{config}"
+msgid "All remote addresses are unavailable, using local default config: \"{config}\"."
+msgstr "所有远程地址均不可用,使用本地默认配置:\"{config}\"。"
 
 msgid "Failed to read the remote config cache due to \"{error}\""
 msgstr "读取远程配置缓存失败,原因:\"{error}\""

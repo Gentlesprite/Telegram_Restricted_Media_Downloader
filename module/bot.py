@@ -4123,7 +4123,7 @@ class DownloadChatHandler(CallbackHandler):
             )
             if data == BotCallbackText.DOWNLOAD_CHAT_ID:
                 # 点击执行任务时统一打印记录download_chat配置的字典,无论是否使用关键词,便于核对本次任务的筛选条件。
-                log.info(_('Executing /download_chat task, current filter config: {filter}.').format(
+                log.info(_('Executing /download_chat task, current filter config: "{filter}".').format(
                     filter=downloader.download_chat_filter
                 ))
                 # 仅任务结束(返回列表,含零匹配的空列表)才清除配置;运行时异常保留配置与原菜单,便于直接重试。
@@ -4708,7 +4708,7 @@ class DownloadChatHandler(CallbackHandler):
         dtype[param] = not status
         f_s = _('Disable') if status else _('Enable')
         f_p = _('Set "{param}" type {status} for the /download_chat command.').format(status=f_s, param=param)
-        log.info(_('{prefix}Current /download_chat download type settings: {dtype}').format(prefix=f_p, dtype=dtype))
+        log.info(_('{prefix}Current /download_chat download type settings: "{dtype}".').format(prefix=f_p, dtype=dtype))
 
 
 class CommandButtonHandler(CallbackHandler):

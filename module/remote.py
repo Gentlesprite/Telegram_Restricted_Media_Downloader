@@ -117,7 +117,7 @@ class RemoteConfig(object):
         try:
             with open(file=self.PATH, mode='w', encoding='UTF-8') as f:
                 json.dump(config, f)
-            log.info(_('Remote config cached successfully: {config}').format(config=config))
+            log.info(_('Remote config cached successfully: "{config}".').format(config=config))
         except OSError as e:
             log.info(_('Failed to write to the remote config cache due to "{error}"').format(error=e))
 
@@ -135,7 +135,7 @@ class RemoteConfig(object):
                 with response:
                     remote: dict = json.loads(response.read().decode('UTF-8'))
                 config: dict = self.verify(remote)
-                log.info(_('Successfully obtained remote config from "{url}": {config}').format(
+                log.info(_('Successfully obtained remote config from "{url}": "{config}".').format(
                     url=url, config=config
                 ))
                 return config
@@ -144,7 +144,7 @@ class RemoteConfig(object):
                 log.info(_('Failed to obtain remote config from "{url}" due to "{error}"').format(
                     url=url, error=e
                 ))
-        log.info(_('All remote addresses are unavailable, using local default config: {config}').format(
+        log.info(_('All remote addresses are unavailable, using local default config: "{config}".').format(
             config=self.default_config()
         ))
         return {}
