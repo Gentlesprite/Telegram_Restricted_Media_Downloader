@@ -3309,8 +3309,18 @@ class KeyboardButton:
 
 
 class CallbackData:
-    def __init__(self, data: Union[dict, None] = None):
-        self.data: Union[dict, None] = data
+    MAX_ITEMS: int = 100  # 最多保留100条按钮消息的参数,超出后删除最早创建的,避免长时间运行后内存无限增长。
+
+    def __init__(self):
+        self.data: dict = {}
+
+    def set(self, message_id: int, meta: dict) -> None:
+        """按消息ID存参数,超出上限时删除最早创建的一条。"""
+        # 消息ID仅在同一Chat内唯一,多用户私聊撞号会串数据;若需彻底隔离,改用(chat_id,message_id)作key。
+        if len(self.data) >= self.MAX_ITEMS:
+            first_key = next(iter(self.data))
+            self.data.pop(first_key)
+        self.data[message_id] = meta
 
 
 @dataclass
@@ -3417,10 +3427,9 @@ class TaskAssignHandler(CallbackHandler):
         downloader = ctx.downloader
         kb = ctx.kb
         query = ctx.query
-        if not isinstance(downloader.cd.data, dict):
+        meta = downloader.cd.data.pop(ctx.query.message.id, None)
+        if not isinstance(meta, dict):
             return None
-        meta = downloader.cd.data.copy()
-        downloader.cd.data = None
         origin_link = meta.get('origin_link')
         target_link = meta.get('target_link')
         start_id = meta.get('start_id')
@@ -4004,10 +4013,9 @@ class ListenRemoveHandler(CallbackHandler):
                 info=list(downloader.listen_download_chat)
             ))
             return None
-        if not isinstance(downloader.cd.data, dict):
+        meta = downloader.cd.data.pop(query.message.id, None)
+        if not isinstance(meta, dict):
             return None
-        meta = downloader.cd.data.copy()
-        downloader.cd.data = None
         link = meta.get('link')
         downloader.app.client.remove_handler(downloader.listen_forward_chat.get(link))
         downloader.listen_forward_chat.pop(link)

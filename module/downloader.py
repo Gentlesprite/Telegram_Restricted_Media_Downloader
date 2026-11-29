@@ -762,17 +762,11 @@ class TelegramRestrictedMediaDownloader(Bot):
                     )
                     storage_id.append(message_id)
                 except (ChatForwardsRestricted_400, ChatForwardsRestricted_406):
-                    self.cd.data = {
-                        'origin_link': origin_link,
-                        'target_link': target_link,
-                        'start_id': start_id,
-                        'end_id': end_id
-                    }
                     channel = '@' + origin_chat.username if isinstance(
                         getattr(origin_chat, 'username'),
                         str) else ''
                     if not self.gc.download_upload:
-                        await client.send_rich_message(
+                        bot_message = await client.send_rich_message(
                             chat_id=message.from_user.id,
                             reply_parameters=ReplyParameters(message_id=message.id),
                             rich_message=pyrogram.types.InputRichMessage(
@@ -790,6 +784,12 @@ class TelegramRestrictedMediaDownloader(Bot):
                                 skip_entity_detection=True
                             )
                         )
+                        self.cd.set(bot_message.id, {
+                            'origin_link': origin_link,
+                            'target_link': target_link,
+                            'start_id': start_id,
+                            'end_id': end_id
+                        })
                         return None
                     original_text = self.last_message.text
                     try:
@@ -855,16 +855,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                         )
                     except (ChatForwardsRestricted_400, ChatForwardsRestricted_406):
                         # 末尾媒体组转发受限,与循环内保持一致转为整段下载后上传。
-                        self.cd.data = {
-                            'origin_link': origin_link,
-                            'target_link': target_link,
-                            'start_id': start_id,
-                            'end_id': end_id
-                        }
                         channel = '@' + origin_chat.username if isinstance(
                             getattr(origin_chat, 'username'), str) else ''
                         if not self.gc.download_upload:
-                            await client.send_rich_message(
+                            bot_message = await client.send_rich_message(
                                 chat_id=message.from_user.id,
                                 reply_parameters=ReplyParameters(message_id=message.id),
                                 rich_message=pyrogram.types.InputRichMessage(
@@ -882,6 +876,12 @@ class TelegramRestrictedMediaDownloader(Bot):
                                     skip_entity_detection=True
                                 )
                             )
+                            self.cd.set(bot_message.id, {
+                                'origin_link': origin_link,
+                                'target_link': target_link,
+                                'start_id': start_id,
+                                'end_id': end_id
+                            })
                             return None
                         self.last_message.text = f'/download {origin_link} {start_id} {end_id}'
                         await self.get_download_link_from_bot(
@@ -1044,11 +1044,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 )
             )
             return None
-        if command == '/listen_forward':
-            self.cd.data = {
-                'link': link
-            }
-        await client.send_rich_message(
+        bot_message = await client.send_rich_message(
             chat_id=message.from_user.id,
             reply_parameters=ReplyParameters(message_id=message.id),
             rich_message=pyrogram.types.InputRichMessage(
@@ -1066,6 +1062,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                 skip_entity_detection=True
             )
         )
+        if command == '/listen_forward':
+            self.cd.set(bot_message.id, {
+                'link': link
+            })
 
     async def cancel_listen_from_web(
             self,
