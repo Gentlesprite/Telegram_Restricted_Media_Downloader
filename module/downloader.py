@@ -2587,16 +2587,16 @@ class TelegramRestrictedMediaDownloader(Bot):
             # 后台跟踪已入队任务的真实完成度,持续刷新内联键盘进度条直至本轮全部结束:
             # 任务此时已全部入队,跟踪协程任何异常只记日志、绝不冒泡,不影响下载本身;
             # 命令协程不在此阻塞,进度消息由后台协程持有bot消息引用继续编辑。
-            tracker: asyncio.Task = asyncio.create_task(self.track_download_chat_progress(
-                links=links,
-                bot_message=callback_query.message,
-                base_text=origin_callback_query_text,
-                entities=callback_query.message.entities,
-                message_count=message_count,
-                comment_count=comment_count,
-                matched_file_count=matched_file_count,
-                total_count=total_count
-            ))
+            tracker: asyncio.Task = asyncio.create_task(
+                self.track_download_chat_progress(
+                    links=links,
+                    bot_message=callback_query.message,
+                    base_text=origin_callback_query_text,
+                    message_count=message_count,
+                    comment_count=comment_count,
+                    matched_file_count=matched_file_count,
+                    total_count=total_count
+                ))
             self.chat_progress_trackers.add(tracker)
             tracker.add_done_callback(self.chat_progress_trackers.discard)
             return links
@@ -2621,7 +2621,6 @@ class TelegramRestrictedMediaDownloader(Bot):
             links: list,
             bot_message: pyrogram.types.Message,
             base_text: str,
-            entities: Union[list, None],
             message_count: int,
             comment_count: int,
             matched_file_count: int,

@@ -1,7 +1,7 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# Time:2025-03/10 00:45:00
+# Time:2025-03-10 00:45:00
 # File:utils.py
 import os
 import re
