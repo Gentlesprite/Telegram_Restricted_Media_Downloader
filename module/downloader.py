@@ -407,8 +407,6 @@ class TelegramRestrictedMediaDownloader(Bot):
                 message_id=photo_msg.id,
                 caption=_('😊Welcome! Your support keeps the project updated.')
             )
-        else:
-            await super().start(client, message)
 
     async def callback_data(self, client: pyrogram.Client, callback_query: pyrogram.types.CallbackQuery):
         data = await super().callback_data(client, callback_query)

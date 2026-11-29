@@ -574,14 +574,14 @@ class UserConfig(BaseConfig):
         pre_load_config.get(
             'max_tasks',
             {
-                'download': _max_download_task,
+                'download': _max_download_task,  # noqa.
                 'upload': 3
             }
         )['upload'] = (pre_load_config.get('max_tasks') or {}).get('upload', 3) or 3
         pre_load_config.get(
             'max_retries',
             {
-                'download': _max_download_retries,
+                'download': _max_download_retries,  # noqa.
                 'upload': 3}
         )['upload'] = (pre_load_config.get('max_retries') or {}).get('upload', 3) or 3
         if not PARSE_ARGS.session:
