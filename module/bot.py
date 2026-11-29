@@ -1036,7 +1036,8 @@ class Bot:
                 [
                     pyrogram.types.RichMessageButton(
                         text=BotButton.SETTING,
-                        callback_data=BotCallbackText.SETTING
+                        callback_data=BotCallbackText.SETTING,
+                        style=pyrogram.enums.ButtonStyle.PRIMARY
                     )
                 ]
             ]
