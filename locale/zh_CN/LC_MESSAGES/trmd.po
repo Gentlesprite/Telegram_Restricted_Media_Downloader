@@ -2381,8 +2381,8 @@ msgstr "登记网页存储失败,原因:\"{error}\""
 msgid "Error while forwarding due to \"{error}\""
 msgstr "转发时遇到错误,原因:\"{error}\""
 
-msgid "{prefix}Current listen-and-forward info: {info}"
-msgstr "{prefix}当前的监听转发信息:{info}"
+msgid "{prefix}Current listen-and-forward info: \"{info}\"."
+msgstr "{prefix}当前的监听转发信息:\"{info}\"。"
 
 msgid "Added listen-and-forward, rule: \"{origin} -> {target}\"."
 msgstr "已新增监听转发,转发规则:\"{origin} -> {target}\"。"
@@ -2531,8 +2531,8 @@ msgstr "重新获取文件引用失败,原因:\"{error}\""
 msgid "[{client_name}] Too many requests to get media group messages, wait {seconds} seconds before continuing."
 msgstr "[{client_name}]获取媒体组消息请求频繁,要求等待{seconds}秒后继续运行。"
 
-msgid "Removed authorized user: {uid}."
-msgstr "已移除授权用户:{uid}。"
+msgid "Removed authorized user: \"{uid}\"."
+msgstr "已移除授权用户:\"{uid}\"。"
 
 msgid "Set \"{param}\" type {status} for the /download_chat command."
 msgstr "已{status}\"{param}\"类型用于/download_chat命令的下载。"
@@ -2546,8 +2546,8 @@ msgstr "从group={group}移除handler,剩余handler数量:{count}"
 msgid "\"{chat_id}\" added to: \"{filter}\"."
 msgstr "\"{chat_id}\"已添加至:\"{filter}\"。"
 
-msgid "Added authorized user: {uid}, current authorized users: {users}."
-msgstr "已添加授权用户:{uid},当前授权用户:{users}。"
+msgid "Added authorized user: \"{uid}\", current authorized users: \"{users}\"."
+msgstr "已添加授权用户:\"{uid}\",当前授权用户:\"{users}\"。"
 
 msgid "Pushed notification, [Type]:\"{notice_type}\", creator:\"{owner}\", content:\"{text}\"."
 msgstr "已推送通知,[类型]:\"{notice_type}\",创建者:\"{owner}\",内容:\"{text}\"。"
@@ -2555,8 +2555,8 @@ msgstr "已推送通知,[类型]:\"{notice_type}\",创建者:\"{owner}\",内容:
 msgid "{invalid}{links}{newline}(see the terminal for details)"
 msgstr "{invalid}{links}{newline}(具体原因请前往终端查看报错信息)"
 
-msgid "{prefix}Current authorized users: {users}"
-msgstr "{prefix}当前授权用户:{users}"
+msgid "{prefix}Current authorized users: \"{users}\"."
+msgstr "{prefix}当前授权用户:\"{users}\"。"
 
 msgid "{prefix}Current /download_chat download type settings: \"{dtype}\"."
 msgstr "{prefix}当前的/download_chat下载类型设置:\"{dtype}\"。"
@@ -2582,8 +2582,8 @@ msgstr "🤖「机器人」启动失败,「bot_token」错误,原因:\"{error}\"
 msgid "🤖 「bot」 failed to start due to \"{error}\""
 msgstr "🤖「机器人」启动失败,原因:\"{error}\""
 
-msgid "{prefix}Current listen download info: {info}"
-msgstr "{prefix}当前的监听下载信息:{info}"
+msgid "{prefix}Current listen download info: \"{info}\"."
+msgstr "{prefix}当前的监听下载信息:\"{info}\"。"
 
 msgid "\"{chat_id}\" removed from \"{filter}\"."
 msgstr "\"{chat_id}\"已从\"{filter}\"中移除。"

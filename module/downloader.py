@@ -1016,14 +1016,14 @@ class TelegramRestrictedMediaDownloader(Bot):
                 self.app.client.remove_handler(self.listen_download_chat.get(link))
                 self.listen_download_chat.pop(link, None)
                 p: str = _('Listen-and-download removed, channel link: "{link}".').format(link=link)
-                log.info(_('{prefix}Current listen download info: {info}').format(
+                log.info(_('{prefix}Current listen download info: "{info}".').format(
                     prefix=p, info=list(self.listen_download_chat)))
             else:
                 self.app.client.remove_handler(self.listen_forward_chat.get(link))
                 self.listen_forward_chat.pop(link, None)
                 rule: str = ' -> '.join(args)
                 p: str = _('Listen-and-forward removed, forward rule: "{rule}".').format(rule=rule)
-                log.info(_('{prefix}Current listen-and-forward info: {info}').format(
+                log.info(_('{prefix}Current listen-and-forward info: "{info}".').format(
                     prefix=p,
                     info=list(self.listen_forward_chat)
                 ))
@@ -1217,7 +1217,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                     )
                     p = _('Listen-and-download added, channel link: "{link}".').format(link=link)
                     console.log(p, style='#FF4689')
-                    log.info(_('{prefix}Current listen download info: {info}').format(
+                    log.info(_('{prefix}Current listen download info: "{info}".').format(
                         prefix=p, info=list(self.listen_download_chat)))
         elif command == '/listen_forward':
             listen_link, target_link = links
@@ -1252,7 +1252,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                     target=target_link
                 )
                 console.log(p, style='#FF4689')
-                log.info(_('{prefix}Current listen-and-forward info: {info}').format(
+                log.info(_('{prefix}Current listen-and-forward info: "{info}".').format(
                     prefix=p,
                     info=list(self.listen_forward_chat)
                 ))

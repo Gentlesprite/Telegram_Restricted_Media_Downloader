@@ -1832,7 +1832,7 @@ class Bot:
             text=_('✅Added authorized user 「ID」:\n`{uid}`').format(uid=uid),
             button_blocks=auth_blocks
         )
-        log.info(_('Added authorized user: {uid}, current authorized users: {users}.').format(
+        log.info(_('Added authorized user: "{uid}", current authorized users: "{users}".').format(
             uid=uid,
             users=self.gc.authorized_users
         ))
@@ -3961,7 +3961,7 @@ class AuthUserHandler(CallbackHandler):
             bot.root.remove(uid)
         bot.gc.config['authorized_users'] = bot.gc.authorized_users
         bot.gc.save_config(bot.gc.config)
-        p = _('Removed authorized user: {uid}.').format(uid=uid)
+        p = _('Removed authorized user: "{uid}".').format(uid=uid)
         # 移除结果直接显示在text中,并复位为授权用户菜单(添加/移除、查看、返回)。
         try:
             await query.message.edit_text(
@@ -3978,7 +3978,7 @@ class AuthUserHandler(CallbackHandler):
             )
         except MessageNotModified:
             pass
-        log.info(_('{prefix}Current authorized users: {users}').format(prefix=p, users=bot.gc.authorized_users))
+        log.info(_('{prefix}Current authorized users: "{users}".').format(prefix=p, users=bot.gc.authorized_users))
 
 
 class ListenRemoveHandler(CallbackHandler):
@@ -4013,7 +4013,7 @@ class ListenRemoveHandler(CallbackHandler):
                 pass
             p = _('Listen-and-download removed, channel link: "{link}".').format(link=link)
             console.log(p, style='#FF4689')
-            log.info(_('{prefix}Current listen download info: {info}').format(
+            log.info(_('{prefix}Current listen download info: "{info}".').format(
                 prefix=p,
                 info=list(downloader.listen_download_chat)
             ))
@@ -4045,7 +4045,7 @@ class ListenRemoveHandler(CallbackHandler):
         except MessageNotModified:
             pass
         console.log(p, style='#FF4689')
-        log.info(_('{prefix}Current listen-and-forward info: {info}').format(
+        log.info(_('{prefix}Current listen-and-forward info: "{info}".').format(
             prefix=p,
             info=list(downloader.listen_forward_chat)
         ))
