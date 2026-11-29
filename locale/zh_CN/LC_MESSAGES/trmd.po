@@ -1127,9 +1127,6 @@ msgstr "上传统计表"
 msgid "statistics table"
 msgstr "统计表"
 
-msgid "🔙Cancel"
-msgstr "🔙取消"
-
 msgid "Payment QR code"
 msgstr "收款码"
 

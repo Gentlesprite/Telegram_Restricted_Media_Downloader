@@ -3542,7 +3542,7 @@ class AddAuthHandler(CallbackHandler):
                             size=3
                         ),
                         *KeyboardButton.single_button(
-                            text=_('🔙Cancel'),
+                            text=BotButton.CANCEL,
                             callback_data=BotCallbackText.CANCEL_AUTH_INPUT
                         )
                     ],
