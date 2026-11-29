@@ -145,7 +145,9 @@ class TelegramRestrictedMediaDownloader(Bot):
 
     def __init__(self):
         super().__init__()
-        self.loop: asyncio.AbstractEventLoop = asyncio.get_event_loop()
+        # v2.2.1 修复Python 3.14起get_event_loop不再隐式创建导致抛出RuntimeError的问题。
+        self.loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        asyncio.set_event_loop(self.loop)
         self.event: asyncio.Event = asyncio.Event()
         self.pause_event: asyncio.Event = asyncio.Event()  # 全局暂停事件,暂停时clear,恢复时set。
         self.queue: asyncio.Queue = asyncio.Queue()
@@ -160,7 +162,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         self.cd: Union[CallbackData, None] = None
         self.forward_limit_call: Union[LimitCall, None] = None  # 转发频率限制器,避免转发过快触发风控。
         self.web_remove_listen: set = set()  # 网页面板发起的移除监听命令,机器人识别后直接移除,不再发送二次确认按钮。
-        self.media_group_ids_cache: dict = {}  # 媒体组成员 id 列表缓存,键为 media_group_id,避免同组多条消息重复调用get_media_group()。
+        self.media_group_ids_cache: dict = {}  # 媒体组成员id列表缓存,键为 media_group_id,避免同组多条消息重复调用get_media_group()。
         self.my_id: int = 0
         self.web: Web = Web(progress=self.pb.progress, app=self.app, downloader=self)  # 网页面板默认启用,端口由--port参数指定。
         self.storage_database: Union[StorageDatabase, None] = None  # 网页存储数据库,保存下载与上传存储。
