@@ -1980,7 +1980,7 @@ msgid "[Upload Worker] Error processing media group, falling back to single send
 msgstr "[Upload Worker]处理媒体组时出错,回退到单条发送,原因:\"{error}\""
 
 msgid "[Upload Worker] Sending media group \"{group_id}\", containing {count} media (expected {total} in total)."
-msgstr "[Upload Worker]发送媒体组\"{group_id}\",包含{count}个媒体（共预期{total}个）。"
+msgstr "[Upload Worker]发送媒体组\"{group_id}\",包含{count}个媒体(共预期{total}个)。"
 
 msgid "[Media group]:\"{group_id}\" upload completed, containing {count} media."
 msgstr "[媒体组]:\"{group_id}\"上传完成,包含{count}个媒体。"
