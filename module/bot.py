@@ -2845,11 +2845,13 @@ class KeyboardButton:
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.EXECUTE_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID,
+                    style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
         ]
@@ -3091,7 +3093,8 @@ class KeyboardButton:
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
         )
@@ -3165,7 +3168,8 @@ class KeyboardButton:
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
         )
@@ -3258,7 +3262,8 @@ class KeyboardButton:
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
         ]
