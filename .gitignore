@@ -14,7 +14,6 @@ __pycache__/
 *.egg-info/
 
 # Runtime directories
-/img/
 /temp/
 /venv/
 /.venv/
@@ -41,3 +40,6 @@ __pycache__/
 *.template
 .python-version
 *.session-journal
+
+# Required files
+!requirements.txt
