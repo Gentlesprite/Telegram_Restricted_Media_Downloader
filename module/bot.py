@@ -513,13 +513,12 @@ class Bot:
                     await callback_query.message.edit_text(
                         rich_message=pyrogram.types.InputRichMessage(
                             blocks=[
-                                pyrogram.types.InputRichBlockSectionHeading(
+                                pyrogram.types.InputRichBlockParagraph(
                                     text=rich_text(
                                         _('🚛`{keyword}` has been added. Choose how to handle it to continue.').format(
                                             keyword=keyword
                                         )
-                                    ),
-                                    size=3
+                                    )
                                 ),
                                 *attach_task([
                                     pyrogram.types.InputRichBlockButtons(buttons=[
@@ -3993,9 +3992,8 @@ class ListenRemoveHandler(CallbackHandler):
                 await query.message.edit_text(
                     rich_message=pyrogram.types.InputRichMessage(
                         blocks=[
-                            pyrogram.types.InputRichBlockSectionHeading(
-                                text=rich_text(link),
-                                size=3
+                            pyrogram.types.InputRichBlockParagraph(
+                                text=rich_text(link)
                             ),
                             *KeyboardButton.single_button(
                                 text=BotButton.ALREADY_REMOVE, callback_data=BotCallbackText.NULL
@@ -4027,9 +4025,8 @@ class ListenRemoveHandler(CallbackHandler):
             await query.message.edit_text(
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
-                        pyrogram.types.InputRichBlockSectionHeading(
-                            text=rich_text(' ➡️ '.join(m)),
-                            size=3
+                        pyrogram.types.InputRichBlockParagraph(
+                            text=rich_text(' ➡️ '.join(m))
                         ),
                         *KeyboardButton.single_button(
                             text=BotButton.ALREADY_REMOVE, callback_data=BotCallbackText.NULL
