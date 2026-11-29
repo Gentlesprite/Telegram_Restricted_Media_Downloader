@@ -2543,8 +2543,8 @@ msgstr "添加handler到group={group},当前handler数量:{count}"
 msgid "Removed handler from group={group}, remaining handler count: {count}"
 msgstr "从group={group}移除handler,剩余handler数量:{count}"
 
-msgid "\"{chat_id}\" added to: {filter}."
-msgstr "\"{chat_id}\"已添加至:{filter}。"
+msgid "\"{chat_id}\" added to: \"{filter}\"."
+msgstr "\"{chat_id}\"已添加至:\"{filter}\"。"
 
 msgid "Added authorized user: {uid}, current authorized users: {users}."
 msgstr "已添加授权用户:{uid},当前授权用户:{users}。"
@@ -2585,8 +2585,8 @@ msgstr "🤖「机器人」启动失败,原因:\"{error}\""
 msgid "{prefix}Current listen download info: {info}"
 msgstr "{prefix}当前的监听下载信息:{info}"
 
-msgid "\"{chat_id}\" removed from {filter}."
-msgstr "\"{chat_id}\"已从{filter}中移除。"
+msgid "\"{chat_id}\" removed from \"{filter}\"."
+msgstr "\"{chat_id}\"已从\"{filter}\"中移除。"
 
 msgid "Callback answer timed out, query_id expired, skipped this answer due to \"{error}\""
 msgstr "回调应答超时,query_id已失效,跳过本次应答,原因:\"{error}\""

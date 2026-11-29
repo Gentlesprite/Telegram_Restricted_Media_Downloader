@@ -805,7 +805,7 @@ class Bot:
             'topic': topic
         }
         self.download_chat_active[message.from_user.id] = chat_id
-        log.info(_('"{chat_id}" added to: {filter}.').format(chat_id=chat_id, filter=self.download_chat_filter))
+        log.info(_('"{chat_id}" added to: "{filter}".').format(chat_id=chat_id, filter=self.download_chat_filter))
         format_dtype = ','.join([_(normalize_msgid(str(i))) for i in DownloadType()])
         include_comment = self.download_chat_filter[chat_id]['comment']
         comment: str = _('On') if include_comment else _('Off')
@@ -4646,7 +4646,7 @@ class DownloadChatHandler(CallbackHandler):
     def __remove_chat_id(downloader, chat_id):
         if chat_id in downloader.download_chat_filter:
             downloader.download_chat_filter.pop(chat_id)
-            log.info(_('"{chat_id}" removed from {filter}.').format(
+            log.info(_('"{chat_id}" removed from "{filter}".').format(
                 chat_id=chat_id,
                 filter=downloader.download_chat_filter
             ))
