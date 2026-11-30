@@ -114,6 +114,7 @@ from module.path_tool import (
 from module.utils import (
     ChatInfo,
     LimitCall,
+    ListenTopicFilter,
     ctrl_c,
     get_my_id,
     rich_text,
@@ -137,7 +138,9 @@ from module.utils import (
     save_message_entities,
     check_kurigram_version,
     truncate_display_filename,
-    is_production_environment
+    is_production_environment,
+    extract_topic_id_from_link,
+    extract_topic_id_from_message,
 )
 
 
@@ -1117,6 +1120,7 @@ class TelegramRestrictedMediaDownloader(Bot):
 
         async def add_listen_chat(_link: str, _listen_chat: dict, _callback: Callable) -> bool:
             if _link not in _listen_chat:
+                chat = None
                 try:
                     chat = await self.user.get_chat(_link.split()[0])
                     if chat.is_forum:
@@ -1134,11 +1138,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                         else:
                             return False
                         m: dict = await parse_link(client=self.app.client, link=l_link)
-                        topic_id = m.get('topic_id')
+                        topic_id = extract_topic_id_from_link(l_link, chat.is_forum if chat is not None else False)
                         chat_id = m.get('chat_id')
                         if topic_id:
-                            filters = pyrogram.filters.chat(
-                                chat_id) & pyrogram.filters.topic(topic_id)
+                            filters = pyrogram.filters.chat(chat_id) & ListenTopicFilter(topic_id)
                         else:
                             filters = pyrogram.filters.chat(chat_id)
                         handler = MessageHandler(
@@ -1286,6 +1289,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             link: str = message.link
             meta = await parse_link(client=self.app.client, link=link)
             listen_chat_id = meta.get('chat_id')
+            listen_topic_id = extract_topic_id_from_message(message)
             for m in self.listen_forward_chat:
                 listen_link, target_link = m.split()
                 _listen_link_meta = await parse_link(
@@ -1297,12 +1301,17 @@ class TelegramRestrictedMediaDownloader(Bot):
                     link=target_link
                 )
                 _listen_chat_id = _listen_link_meta.get('chat_id')
+                _listen_topic_id = extract_topic_id_from_link(
+                    listen_link, getattr(getattr(message, 'chat', None), 'is_forum', False))
                 _target_chat_id = _target_link_meta.get('chat_id')
                 # me和self规则的来源用message.chat.id匹配收藏,其余规则沿用message.link的解析结果。
                 if _listen_chat_id in ('me', 'self'):
                     is_source_match = message.chat.id == getattr(getattr(client, 'me', None), 'id', None)
                 else:
                     is_source_match = listen_chat_id == _listen_chat_id
+                    # 规则指定topic时,再校验消息的topic是否一致,避免同频道多话题规则互相误命中。
+                    if _listen_topic_id is not None:
+                        is_source_match = is_source_match and listen_topic_id == _listen_topic_id
                 if is_source_match:
                     try:
                         media_group_ids = await message.get_media_group()

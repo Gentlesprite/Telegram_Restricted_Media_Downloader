@@ -357,6 +357,33 @@ def extract_info_from_link(link: str) -> Link:
     return result
 
 
+def extract_topic_id_from_link(link: str, is_forum: bool) -> Union[int, None]:
+    """从链接解析话题id,统一不同链接格式,非话题频道返回None。
+
+    带消息id的链接必定是话题,取topic_id;仅一段数字的链接按频道是否为论坛决定是话题还是消息。
+    """
+    info = extract_info_from_link(link)
+    if info.topic_id is not None:
+        return info.topic_id
+    if info.post_id is not None and is_forum:
+        return info.post_id
+    return None
+
+
+def extract_topic_id_from_message(message) -> Union[int, None]:
+    """从消息解析话题id,兼容默认话题1无话题段的情况。
+
+    默认话题的消息message_thread_id为None,链接不含话题段,此时归为话题1。
+    """
+    info = extract_info_from_link(message.link)
+    if info.topic_id is not None:
+        return info.topic_id
+    # forum频道且链接只有单段数字时,是默认话题1,不是普通消息id。
+    if getattr(getattr(message, 'chat', None), 'is_forum', False):
+        return 1
+    return None
+
+
 def extract_chat_id_from_link(link: str) -> Union[str, int, None]:
     """从消息链接提取chat_id,借鉴extract_info_from_link的本地解析,仅取parse_chat_id所需内容。
 
@@ -1331,3 +1358,15 @@ class AdjustableSemaphore:
     async def __aexit__(self, exc_type, exc, tb) -> bool:
         self.release()
         return False
+
+
+class ListenTopicFilter(pyrogram.filters.Filter):
+
+    def __init__(self, topic_id: int):
+        self.topic_id = topic_id
+
+    async def __call__(self, client: pyrogram.Client, message: pyrogram.types.Message) -> bool:
+        link: str = getattr(message, 'link', None)
+        if not link:
+            return False
+        return extract_topic_id_from_message(message) == self.topic_id
