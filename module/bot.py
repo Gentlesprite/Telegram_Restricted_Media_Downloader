@@ -3417,7 +3417,7 @@ class BackHandler(CallbackHandler):
             meta = await downloader.help()
             try:
                 await query.message.edit_text(
-                    rich_message=pyrogram.types.InputRichMessage(blocks=meta['blocks'])
+                    rich_message=pyrogram.types.InputRichMessage(blocks=meta.get('blocks'))
                 )
             except MessageNotModified:
                 pass
@@ -4828,7 +4828,7 @@ class MenuButtonHandler(CallbackHandler):
             menu = await downloader.help(user_id=query.from_user.id)
             try:
                 await query.edit_message_text(
-                    rich_message=pyrogram.types.InputRichMessage(blocks=menu['blocks'])
+                    rich_message=pyrogram.types.InputRichMessage(blocks=menu.get('blocks'))
                 )
             except MessageNotModified:
                 pass
