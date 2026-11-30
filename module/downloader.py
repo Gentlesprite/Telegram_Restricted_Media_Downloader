@@ -1118,7 +1118,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         async def add_listen_chat(_link: str, _listen_chat: dict, _callback: Callable) -> bool:
             if _link not in _listen_chat:
                 try:
-                    chat = await self.user.get_chat(_link)
+                    chat = await self.user.get_chat(_link.split()[0])
                     if chat.is_forum:
                         raise PeerIdInvalid
                     handler = MessageHandler(_callback, filters=pyrogram.filters.chat(chat.id))
