@@ -1298,7 +1298,12 @@ class TelegramRestrictedMediaDownloader(Bot):
                 )
                 _listen_chat_id = _listen_link_meta.get('chat_id')
                 _target_chat_id = _target_link_meta.get('chat_id')
-                if listen_chat_id == _listen_chat_id:
+                # me和self规则的来源用message.chat.id匹配收藏,其余规则沿用message.link的解析结果。
+                if _listen_chat_id in ('me', 'self'):
+                    is_source_match = message.chat.id == getattr(getattr(client, 'me', None), 'id', None)
+                else:
+                    is_source_match = listen_chat_id == _listen_chat_id
+                if is_source_match:
                     try:
                         media_group_ids = await message.get_media_group()
                         if not media_group_ids:
