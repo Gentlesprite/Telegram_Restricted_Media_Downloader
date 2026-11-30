@@ -84,7 +84,7 @@
    | 微软商店 | [点击跳转](https://apps.microsoft.com/detail/9n0dx20hk701?launch=true&mode=full&hl=zh-cn&gl=cn&ocid=bingwebsearch) |
    |  Github  |  [点击跳转](https://github.com/microsoft/terminal/releases)  |
 
-3. 下载完成完成后`win+r`输入`wt`回车打开，然后将`Windows Terminal`设为**默认终端**再启动软件，教程如下：
+3. 下载完成后`win+r`输入`wt`回车打开，然后将`Windows Terminal`设为**默认终端**再启动软件，教程如下：
 
    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/1_1_1.png)
 
@@ -204,7 +204,7 @@
 
    | 命令               | 用法                                                              | 解释                                                                     |
    | :----------------- |:----------------------------------------------------------------|:-----------------------------------------------------------------------|
-   | `/help`            | 向机器人发送发送`/help`即可。                                              | 展示**可用**命令。                                                            |
+   | `/help`            | 向机器人发送`/help`即可。                                                | 展示**可用**命令。                                                            |
    | `/download`        | `/download 链接1 链接2 链接3 链接n`或`/download 频道链接 1 100`              | 分配**新的**下载任务，两种方式可选（**指定链接下载**和**范围下载**，具体使用方法请见下方说明）。                 |
    | `/table`           | 向机器人发送`/table`即可。                                               | 查看或导出**当前**下载、上传情况的**统计信息**。                                          |
    | `/forward`         | `/forward https://t.me/A https://t.me/B 1 100`                  | 将**频道A**的消息转发至**频道B**，其中`1`代表`起始ID`，`100`代表截止`ID`。                     |
@@ -526,13 +526,13 @@ _版本需要`≥v1.7.1`。_
   - `/upload_r`命令接收**文件夹路径**作为其第二个参数，自动**遍历该目录**及其**所有子目录**中的文件。
 
     ```bash
-    /uploadr C:\files https://t.me/test
+    /upload_r C:\files https://t.me/test
     ```
 
   - 当**第二个参数**为**文件路径**时，自动切换为 `/upload`的单文件上传模式。
 
     ```bash
-    /uploadr C:\files\video.mp4 https://t.me/test
+    /upload_r C:\files\video.mp4 https://t.me/test
     ```
 
     ```bash
@@ -548,7 +548,7 @@ _版本需要`≥v1.7.1`。_
 - `/download_chat`下载指定频道。
 
    - 与`/download`不同的是：`/download_chat`支持通过机器人发送的内联键盘进行自定义内容过滤。
-   - 该命令支持下载无法复制具体请求链接的对话。
+   - **该命令支持下载无法复制具体请求链接的对话。**
    - 使用该命令后，**需要通过操作机器人回复中的内联键盘**，来设置过滤器、执行任务或取消任务。
    - 需要注意的是，在上一个`/download_chat`命令任务未执行或取消前，无法发起新的`/download_chat`命令来创建下载任务。
    - 自版本`≥v1.7.5`起，`/download_chat`命令创建的下载任务过滤条件将完全遵循用户在内联键盘中的设置，意味着该命令不会遵循配置文件中的任何规则（例如配置文件中的下载文件类型设置）。
