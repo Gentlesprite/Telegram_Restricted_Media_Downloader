@@ -1663,7 +1663,7 @@ temp_directory: /app/temp
 - 首次使用时需要进入容器配置文件：
 
   ```bash
-  docker-compose run --rm --service-ports --name trmd trmd
+  docker-compose run --rm --service-ports trmd
   ```
 
 - 如果已配置完成的情况下，直接创建并启动容器：
