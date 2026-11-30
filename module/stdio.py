@@ -881,7 +881,9 @@ class ConnectionStatus:
     _displayed_message: str = ''
     _render_token: int = 0
     _logger_installed: bool = False
+    _paused: bool = False
     NORMAL: tuple = ('✓', '#B1DB74', _('Connection normal'))
+    PAUSE: tuple = ('∥', '#FF9F43', _('Paused'))
     RECONNECT: tuple = ('↻', '#FFB579', _('Reconnecting'))
     FLOOD: tuple = ('◉', '#FF4689', _('Waiting'))
     FAILURE: tuple = ('✕', '#FF7979', _('Connection abnormal'))
@@ -925,6 +927,8 @@ class ConnectionStatus:
             glyph, style, text = cls.RECONNECT
         elif cls._flood_waiting > 0:
             glyph, style, text = cls.FLOOD
+        elif cls._paused:
+            glyph, style, text = cls.PAUSE
         else:
             glyph, style, text = cls.NORMAL
         return Text.assemble((glyph, style), (f' {text}', style))
@@ -943,14 +947,24 @@ class ConnectionStatus:
                 glyph, style, text = cls.FLOOD
                 msg = cls._flood_message or _('Too many requests, waiting.')
             elif cls._active > 0:
-                glyph, style, text = cls.NORMAL
+                glyph, style, text = cls.PAUSE if cls._paused else cls.NORMAL
                 msg = cls._busy_message or _('Sending data.')
             else:
-                glyph, style, text = cls.NORMAL
+                glyph, style, text = cls.PAUSE if cls._paused else cls.NORMAL
                 msg = ''
         if msg:
             return f'{glyph} {text} • {msg}'
         return f'{glyph} {text}'
+
+    @classmethod
+    def set_paused(cls, paused: bool) -> None:
+        """由网页暂停请求调用,同步刷新终端与网页的暂停状态显示。"""
+        with cls._lock:
+            cls._paused = paused
+            if cls._state == ConnectionState.CONNECTED:
+                cls._set_connected()
+            else:
+                cls._show_connecting(cls._displayed_message)
 
     @classmethod
     def _set_connected(cls) -> None:
@@ -1148,6 +1162,7 @@ class ConnectionStatus:
                 cls._flood_message = ''
                 cls._log_failure = False
                 cls._active = 0
+                cls._paused = False
                 cls._busy_token += 1
                 cls._render_token += 1
                 cls._state = ConnectionState.CONNECTED

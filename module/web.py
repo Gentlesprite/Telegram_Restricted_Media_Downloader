@@ -981,8 +981,9 @@ class Web:
             return {'status': False, 'e_code': _('Downloader not running, cannot pause.')}
 
         def apply(_paused: bool) -> None:
-            # 同一闭包内顺序切换标志与事件,避免HTTP线程读到不一致的中间状态。
+            # 同一闭包内顺序切换暂停标志、连接状态与事件,避免HTTP线程读到不一致的中间状态。
             self.app.is_paused = _paused
+            ConnectionStatus.set_paused(_paused)
             if _paused:
                 self.downloader.pause_event.clear()
             else:
