@@ -468,6 +468,21 @@ class Bot:
             new_message.text = f'{cmd} {data[BotStepKeyword.PATH]} {data[BotStepKeyword.TARGET]}'
             await self.get_upload_link_from_bot(client=self.bot, message=new_message)
         elif command == BotCommandText.FORWARD[0]:
+            if not await self.check_download_range(
+                    start_id=int(data[BotStepKeyword.START_ID]),
+                    end_id=int(data[BotStepKeyword.END_ID]),
+                    client=_client,
+                    message=message):
+                self.command_processed.add(message.id)
+                pending['step'] -= 1
+                await _client.send_message(
+                    chat_id=message.from_user.id,
+                    reply_parameters=ReplyParameters(message_id=message.id),
+                    text=steps[pending['step']][1],
+                    reply_markup=pyrogram.types.ForceReply(),
+                    link_preview_options=Bot.LINK_PREVIEW_OPTIONS
+                )
+                return None
             new_message = copy.copy(message)
             new_message.text = f'/{BotCommandText.FORWARD[0]} {data[BotStepKeyword.ORIGIN]} {data[BotStepKeyword.TARGET]} {data[BotStepKeyword.START_ID]} {data[BotStepKeyword.END_ID]}'
             await self.get_forward_link_from_bot(client=self.bot, message=new_message)
