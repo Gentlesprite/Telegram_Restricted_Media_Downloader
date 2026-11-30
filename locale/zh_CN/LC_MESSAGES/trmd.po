@@ -1532,8 +1532,8 @@ msgstr "✅以下链接已创建下载任务:\n"
 msgid "Add/remove/view users authorized to use the bot, supporting user ID or @username.\n`/auth` or `/auth 1234567890` or `/auth @username`"
 msgstr "添加/移除/查看授权使用机器人的用户,支持用户ID或@用户名。\n`/auth`或`/auth 1234567890`或`/auth @username`"
 
-msgid "Get all content of the channel, filter by custom conditions, and finally download the content the user needs.\n`/download_chat channel_link`"
-msgstr "获取该频道全部内容,用户通过自定义条件进行内容筛选,最终下载该频道中用户所需内容。\n`/download_chat 频道链接`"
+msgid "Get all content of the specified channel (supports custom filtering).\n`/download_chat channel_link`"
+msgstr "获取指定频道全部内容(支持自定义过滤)。\n`/download_chat 频道链接`"
 
 msgid "Recursively upload a folder (including subfolders) to the specified channel.\n`/upload_r local_folder target_channel`"
 msgstr "递归上传文件夹(包含子文件夹)到指定频道。\n`/upload_r 本地文件夹 目标频道`"
@@ -1541,17 +1541,17 @@ msgstr "递归上传文件夹(包含子文件夹)到指定频道。\n`/upload_r 
 msgid "View created listen information.\n`/listen_info`"
 msgstr "查看当前已经创建的监听信息。\n`/listen_info`"
 
-msgid "Listen to the latest messages (any message) of the link for forwarding.\n`/listen_forward origin_channel target_channel`"
-msgstr "实时监听该链接的最新消息(任意消息)进行转发。\n`/listen_forward 监听频道 转发频道`"
+msgid "Listen to the latest messages (any message) of the specified channel for forwarding.\n`/listen_forward origin_channel target_channel`"
+msgstr "实时监听指定频道的最新消息(任意消息)进行转发。\n`/listen_forward 监听频道 转发频道`"
 
-msgid "Listen to the latest messages (any message) of the link for downloading.\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`"
-msgstr "实时监听该链接的最新消息(任意消息)进行下载。\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`"
+msgid "Listen to the latest messages (any message) of the specified channel for downloading.\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`"
+msgstr "实时监听指定频道的最新消息(任意消息)进行下载。\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`"
 
 msgid "Forward from channel A to channel B, start ID and end ID.\n`/forward https://t.me/A https://t.me/B 1 100`"
 msgstr "从频道A转发至频道B 起始ID 结束ID。\n`/forward https://t.me/A https://t.me/B 1 100`"
 
-msgid "Output current download statistics in the terminal.\n`/table`"
-msgstr "在终端输出当前下载情况的统计信息。\n`/table`"
+msgid "View or export current download and upload statistics.\n`/table`"
+msgstr "查看或导出当前下载、上传情况的统计信息。\n`/table`"
 
 msgid "Assign a new download task (see the manual for multiple usages).\n`/download https://t.me/x/x start_id end_id`"
 msgstr "分配新的下载任务(多种使用方式见使用说明)。\n`/download https://t.me/x/x 起始ID 结束ID`"

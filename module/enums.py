@@ -1552,21 +1552,21 @@ class BotCommandText:
     DOWNLOAD: tuple = (
         'download',
         _('Assign a new download task (see the manual for multiple usages).\n`/download https://t.me/x/x start_id end_id`'))
-    TABLE: tuple = ('table', _('Output current download statistics in the terminal.\n`/table`'))
+    TABLE: tuple = ('table', _('View or export current download and upload statistics.\n`/table`'))
     FORWARD: tuple = ('forward',
                       _('Forward from channel A to channel B, start ID and end ID.\n`/forward https://t.me/A https://t.me/B 1 100`'))
     EXIT: tuple = ('exit', _('Exit the software.\n`/exit`'))
     LISTEN_DOWNLOAD: tuple = ('listen_download',
-                              _('Listen to the latest messages (any message) of the link for downloading.\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`'))
+                              _('Listen to the latest messages (any message) of the specified channel for downloading.\n`/listen_download https://t.me/A https://t.me/B https://t.me/n`'))
     LISTEN_FORWARD: tuple = (
         'listen_forward',
-        _('Listen to the latest messages (any message) of the link for forwarding.\n`/listen_forward origin_channel target_channel`'))
+        _('Listen to the latest messages (any message) of the specified channel for forwarding.\n`/listen_forward origin_channel target_channel`'))
     LISTEN_INFO: tuple = ('listen_info', _('View created listen information.\n`/listen_info`'))
     UPLOAD: tuple = ('upload', _('Upload a local file to the specified channel.\n`/upload local_file target_channel`'))
     UPLOAD_R: tuple = ('upload_r',
                        _('Recursively upload a folder (including subfolders) to the specified channel.\n`/upload_r local_folder target_channel`'))
     DOWNLOAD_CHAT: tuple = ('download_chat',
-                            _('Get all content of the channel, filter by custom conditions, and finally download the content the user needs.\n`/download_chat channel_link`'))
+                            _('Get all content of the specified channel (supports custom filtering).\n`/download_chat channel_link`'))
     AUTH: tuple = ('auth',
                    _('Add/remove/view users authorized to use the bot, supporting user ID or @username.\n`/auth` or `/auth 1234567890` or `/auth @username`'))
 
