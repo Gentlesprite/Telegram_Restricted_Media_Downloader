@@ -833,7 +833,6 @@ class Bot:
                     'live_photo': True
                 },
             'keyword': KeywordFilter(),
-            'title': {},
             'comment': False,
             'topic': topic
         }
