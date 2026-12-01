@@ -3323,7 +3323,8 @@ class KeyboardButton:
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
                         text=BotButton.CONFIRM_KEYWORD,
-                        callback_data=BotCallbackText.CONFIRM_KEYWORD
+                        callback_data=BotCallbackText.CONFIRM_KEYWORD,
+                        style=pyrogram.enums.ButtonStyle.SUCCESS
                     ),
                     pyrogram.types.RichMessageButton(
                         text=BotButton.CANCEL,
