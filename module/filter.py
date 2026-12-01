@@ -9,7 +9,10 @@ from typing import Optional
 
 import pyrogram
 
-from module.enums import DownloadType
+from module.enums import (
+    DownloadType,
+    DownloadTypeFilter
+)
 
 
 class Filter:
@@ -30,11 +33,11 @@ class Filter:
     @staticmethod
     def dtype(
             message: pyrogram.types.Message,
-            download_type: dict
+            download_type: DownloadTypeFilter
     ) -> bool:
         table: list = []
-        for dtype, status in download_type.items():
-            if getattr(message, dtype) and status:
+        for dtype in DownloadType():
+            if getattr(message, dtype) and getattr(download_type, dtype):
                 table.append(True)
             table.append(False)
         if True in table:

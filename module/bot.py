@@ -95,6 +95,7 @@ from module.enums import (
     DownloadType,
     KeywordFilter,
     DateRangeFilter,
+    DownloadTypeFilter,
     NoticeType,
     BotStepKeyword,
     BotCommandText,
@@ -821,17 +822,7 @@ class Bot:
         )) if topic else None
         self.download_chat_filter[chat_id] = {
             'date_range': DateRangeFilter(),
-            'download_type':
-                {
-                    'video': True,
-                    'photo': True,
-                    'document': True,
-                    'audio': True,
-                    'voice': True,
-                    'animation': True,
-                    'video_note': True,
-                    'live_photo': True
-                },
+            'download_type': DownloadTypeFilter(),
             'keyword': KeywordFilter(),
             'comment': False,
             'topic': topic
@@ -2634,56 +2625,48 @@ class KeyboardButton:
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.VIDEO_ON if
-                    filter_config['download_type'][
-                        DownloadType.VIDEO] else BotButton.VIDEO_OFF,
+                    getattr(filter_config['download_type'], DownloadType.VIDEO) else BotButton.VIDEO_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VIDEO
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.PHOTO_ON if
-                    filter_config['download_type'][
-                        DownloadType.PHOTO] else BotButton.PHOTO_OFF,
+                    getattr(filter_config['download_type'], DownloadType.PHOTO) else BotButton.PHOTO_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_PHOTO
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.AUDIO_ON if
-                    filter_config['download_type'][
-                        DownloadType.AUDIO] else BotButton.AUDIO_OFF,
+                    getattr(filter_config['download_type'], DownloadType.AUDIO) else BotButton.AUDIO_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_AUDIO
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.VOICE_ON if
-                    filter_config['download_type'][
-                        DownloadType.VOICE] else BotButton.VOICE_OFF,
+                    getattr(filter_config['download_type'], DownloadType.VOICE) else BotButton.VOICE_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VOICE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.ANIMATION_ON if
-                    filter_config['download_type'][
-                        DownloadType.ANIMATION] else BotButton.ANIMATION_OFF,
+                    getattr(filter_config['download_type'], DownloadType.ANIMATION) else BotButton.ANIMATION_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_ANIMATION
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.DOCUMENT_ON if
-                    filter_config['download_type'][
-                        DownloadType.DOCUMENT] else BotButton.DOCUMENT_OFF,
+                    getattr(filter_config['download_type'], DownloadType.DOCUMENT) else BotButton.DOCUMENT_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_DOCUMENT
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.VIDEO_NOTE_ON if
-                    filter_config['download_type'][
-                        DownloadType.VIDEO_NOTE] else BotButton.VIDEO_NOTE_OFF,
+                    getattr(filter_config['download_type'], DownloadType.VIDEO_NOTE) else BotButton.VIDEO_NOTE_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VIDEO_NOTE
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.LIVE_PHOTO_ON if
-                    filter_config['download_type'][
-                        DownloadType.LIVE_PHOTO] else BotButton.LIVE_PHOTO_OFF,
+                    getattr(filter_config['download_type'], DownloadType.LIVE_PHOTO) else BotButton.LIVE_PHOTO_OFF,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_LIVE_PHOTO
                 )
             ]),
@@ -4808,10 +4791,8 @@ class DownloadChatHandler(CallbackHandler):
 
     @staticmethod
     def __get_format_dtype(downloader, chat_id):
-        download_type = []
-        for dtype, status in downloader.download_chat_filter[chat_id]['download_type'].items():
-            if status:
-                download_type.append(dtype)
+        dtype_filter = downloader.download_chat_filter[chat_id]['download_type']
+        download_type = [dtype for dtype in DownloadType() if getattr(dtype_filter, dtype)]
         return ','.join([_(normalize_msgid(str(i))) for i in download_type])
 
     @staticmethod
@@ -4890,14 +4871,15 @@ class DownloadChatHandler(CallbackHandler):
 
     @staticmethod
     def __toggle_download_chat_dtype(downloader, chat_id, param):
-        dtype = downloader.download_chat_filter[chat_id]['download_type']
-        status = dtype[param]
-        if list(dtype.values()).count(True) == 1 and status:
+        dtype_filter = downloader.download_chat_filter[chat_id]['download_type']
+        status = getattr(dtype_filter, param)
+        if sum(1 for dtype in DownloadType() if getattr(dtype_filter, dtype)) == 1 and status:
             raise ValueError
-        dtype[param] = not status
+        setattr(dtype_filter, param, not status)
         f_s = _('Disable') if status else _('Enable')
         f_p = _('Set "{param}" type {status} for the /download_chat command.').format(status=f_s, param=param)
-        log.info(_('{prefix}Current /download_chat download type settings: "{dtype}".').format(prefix=f_p, dtype=dtype))
+        log.info(_('{prefix}Current /download_chat download type settings: "{dtype}".').format(prefix=f_p,
+                                                                                               dtype=dtype_filter))
 
 
 class CommandButtonHandler(CallbackHandler):

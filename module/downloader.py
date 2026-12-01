@@ -100,6 +100,7 @@ from module.enums import (
     DownloadStatus,
     KeywordFilter,
     DateRangeFilter,
+    DownloadTypeFilter,
     BotCallbackText,
     SaveDirectoryPrefix
 )
@@ -2128,7 +2129,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             date_filter: DateRangeFilter = download_chat_filter.get('date_range')
             start_date = date_filter.start_date
             end_date = date_filter.end_date
-            download_type: dict = download_chat_filter.get('download_type')
+            download_type: DownloadTypeFilter = download_chat_filter.get('download_type')
             keyword_filter: KeywordFilter = download_chat_filter.get('keyword', KeywordFilter())
             match_file_name: bool = keyword_filter.match_file_name
             case_sensitive: bool = keyword_filter.case_sensitive

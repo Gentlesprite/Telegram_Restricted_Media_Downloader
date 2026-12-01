@@ -64,6 +64,18 @@ class DateRangeFilter:
     end_date_snapshot: Optional[float] = None
 
 
+@dataclass
+class DownloadTypeFilter:
+    video: bool = True
+    photo: bool = True
+    document: bool = True
+    audio: bool = True
+    voice: bool = True
+    animation: bool = True
+    video_note: bool = True
+    live_photo: bool = True
+
+
 class DownloadType:
     VIDEO: str = 'video'
     PHOTO: str = 'photo'  # 无file_name属性。
