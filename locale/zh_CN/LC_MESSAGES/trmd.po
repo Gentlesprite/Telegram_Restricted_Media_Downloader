@@ -2318,17 +2318,26 @@ msgstr "📄选择页码(共{total_pages}页,当前第{page}页)"
 msgid "💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword:{keyword}{scope_line}\n👥Include comments:{comment_status}{topic_line}"
 msgstr "💬下载频道:`{chat_id}`\n⏮️当前选择的起始日期为:{start_time}\n⏭️当前选择的结束日期为:{end_time}\n📝当前选择的下载类型为:{dtype}\n🔑当前匹配的关键词为:{keyword}{scope_line}\n👥包含评论区:{comment_status}{topic_line}"
 
-msgid "\n🔐Current keyword matching scope: {scope}"
-msgstr "\n🔐当前关键词匹配的范围为:{scope}"
+msgid "\n🔐Current keyword matching conditions: {scope}"
+msgstr "\n🔐当前关键词匹配的条件为:{scope}"
 
 msgid "Caption included in matching"
 msgstr "标题参与匹配"
 
+msgid "Caption not included in matching"
+msgstr "标题不参与匹配"
+
 msgid "File name included in matching"
 msgstr "文件名参与匹配"
 
+msgid "File name not included in matching"
+msgstr "文件名不参与匹配"
+
 msgid "Case sensitive"
 msgstr "区分大小写"
+
+msgid "Case insensitive"
+msgstr "不区分大小写"
 
 msgid "「api_id」 set to: 「{api_id}」"
 msgstr "已设置「api_id」为:「{api_id}」"

@@ -4813,12 +4813,14 @@ class DownloadChatHandler(CallbackHandler):
         keyword_config = downloader.download_chat_filter[chat_id]['keyword']
         scope_line = ''
         if keyword_config.keyword:
-            scope = ' '.join([
-                _('Caption included in matching') + ('✅' if keyword_config.match_caption else '❌'),
-                _('File name included in matching') + ('✅' if keyword_config.match_file_name else '❌'),
-                _('Case sensitive') + ('✅' if keyword_config.case_sensitive else '❌')
+            scope = ','.join([
+                _('Caption included in matching') if keyword_config.match_caption else _(
+                    'Caption not included in matching'),
+                _('File name included in matching') if keyword_config.match_file_name else _(
+                    'File name not included in matching'),
+                _('Case sensitive') if keyword_config.case_sensitive else _('Case insensitive')
             ])
-            scope_line = _('\n🔐Current keyword matching scope: {scope}').format(scope=scope)
+            scope_line = _('\n🔐Current keyword matching conditions: {scope}').format(scope=scope)
         return (
             _('💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword:{keyword}{scope_line}\n👥Include comments:{comment_status}{topic_line}').format(
                 chat_id=chat_id,
