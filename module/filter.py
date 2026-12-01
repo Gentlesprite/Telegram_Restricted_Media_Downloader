@@ -45,12 +45,18 @@ class Filter:
     def keyword_filter(
             message: pyrogram.types.Message,
             keywords: Optional[list],
-            match_file_name: Optional[bool] = False
+            match_file_name: Optional[bool] = False,
+            case_sensitive: bool = False
     ) -> bool:
         if not keywords:
             return True
+        if case_sensitive:
+            compared_keywords = keywords
+        else:
+            compared_keywords = [keyword.lower() for keyword in keywords]
         text = getattr(message, 'text') or getattr(message, 'caption') or ''
-        if any(keyword.lower() in text.lower() for keyword in keywords):
+        compared_text = text if case_sensitive else text.lower()
+        if any(keyword in compared_text for keyword in compared_keywords):
             return True
         if not match_file_name:
             return False
@@ -61,6 +67,9 @@ class Filter:
                 continue
             media = getattr(message, dtype, None)
             file_name = getattr(media, 'file_name', None) if media else None
-            if file_name and any(keyword.lower() in file_name.lower() for keyword in keywords):
+            if not file_name:
+                continue
+            compared_file_name = file_name if case_sensitive else file_name.lower()
+            if any(keyword in compared_file_name for keyword in compared_keywords):
                 return True
         return False

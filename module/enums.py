@@ -51,6 +51,7 @@ class Link:
 class KeywordFilter:
     keyword: dict = field(default_factory=dict)
     match_file_name: bool = False
+    case_sensitive: bool = False
 
 
 class DownloadType:
@@ -1665,6 +1666,7 @@ class BotCallbackText:
     TOGGLE_DOWNLOAD_CHAT_DTYPE_LIVE_PHOTO: str = 'toggle_download_chat_live_photo'
     TOGGLE_DOWNLOAD_CHAT_COMMENT: str = 'toggle_download_chat_comment'
     TOGGLE_MATCH_FILE_NAME: str = 'toggle_match_file_name'
+    TOGGLE_CASE_SENSITIVE: str = 'toggle_case_sensitive'
     CALENDAR_CONFIRM: str = 'calendar_confirm'
     FILTER_START_DATE: str = 'filter_start_date'
     FILTER_END_DATE: str = 'filter_end_date'
@@ -1859,6 +1861,8 @@ class BotButton:
     IGNORE_COMMENT: str = _('❌Include comments')
     MATCH_FILE_NAME: str = _('Current|File name included in matching ✅')
     NOT_MATCH_FILE_NAME: str = _('Current|File name not included in matching ❌')
+    CASE_SENSITIVE: str = _('Current|Case sensitive ✅')
+    NOT_CASE_SENSITIVE: str = _('Current|Case insensitive ❌')
     CMD_DOWNLOAD: str = _('⬇️Download')
     CMD_UPLOAD: str = _('📤Upload')
     CMD_UPLOAD_R: str = _('📁Upload recursively')

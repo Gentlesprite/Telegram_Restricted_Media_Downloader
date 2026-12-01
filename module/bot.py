@@ -409,9 +409,9 @@ class Bot:
             valid_me = (text in ('me', 'self') and (
                     (field == BotStepKeyword.LINK and command == BotCommandText.DOWNLOAD_CHAT[0])
                     or (field == BotStepKeyword.ORIGIN and command in (
-                        BotCommandText.FORWARD[0],
-                        BotCommandText.LISTEN_FORWARD[0]
-                    ))
+                BotCommandText.FORWARD[0],
+                BotCommandText.LISTEN_FORWARD[0]
+            ))
                     or (field == BotStepKeyword.TARGET and command in (
                 BotCommandText.FORWARD[0],
                 BotCommandText.LISTEN_FORWARD[0],
@@ -586,7 +586,8 @@ class Bot:
                                 *attach_task(
                                     KeyboardButton.keyword_filter_button(
                                         self.adding_keywords.get(chat_id, []),
-                                        match_file_name=self.download_chat_filter[chat_id]['keyword'].match_file_name
+                                        match_file_name=self.download_chat_filter[chat_id]['keyword'].match_file_name,
+                                        case_sensitive=self.download_chat_filter[chat_id]['keyword'].case_sensitive
                                     ),
                                     chat_id
                                 )
@@ -3309,7 +3310,8 @@ class KeyboardButton:
     @staticmethod
     def keyword_filter_button(
             adding_keywords: Optional[list] = None,
-            match_file_name: bool = False
+            match_file_name: bool = False,
+            case_sensitive: bool = False
     ):
         """关键词过滤设置按钮。"""
         if adding_keywords:
@@ -3352,6 +3354,10 @@ class KeyboardButton:
             pyrogram.types.RichMessageButton(
                 text=BotButton.MATCH_FILE_NAME if match_file_name else BotButton.NOT_MATCH_FILE_NAME,
                 callback_data=BotCallbackText.TOGGLE_MATCH_FILE_NAME
+            ),
+            pyrogram.types.RichMessageButton(
+                text=BotButton.CASE_SENSITIVE if case_sensitive else BotButton.NOT_CASE_SENSITIVE,
+                callback_data=BotCallbackText.TOGGLE_CASE_SENSITIVE
             )
         ]))
         return keyword_buttons
@@ -4110,6 +4116,7 @@ class DownloadChatHandler(CallbackHandler):
         BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_LIVE_PHOTO,
         BotCallbackText.TOGGLE_DOWNLOAD_CHAT_COMMENT,
         BotCallbackText.TOGGLE_MATCH_FILE_NAME,
+        BotCallbackText.TOGGLE_CASE_SENSITIVE,
         BotCallbackText.DOWNLOAD_CHAT_ID,
         BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
         BotCallbackText.FILTER_START_DATE,
@@ -4394,7 +4401,8 @@ class DownloadChatHandler(CallbackHandler):
                     keyword_index = -1
                 if 0 <= keyword_index < len(keyword_list):
                     keyword = keyword_list[keyword_index]
-                    downloader.download_chat_filter.get(chat_id, {}).get('keyword', KeywordFilter()).keyword.pop(keyword, None)
+                    downloader.download_chat_filter.get(chat_id, {}).get('keyword', KeywordFilter()).keyword.pop(
+                        keyword, None)
                     keyword_list.remove(keyword)
             try:
                 await query.message.edit_text(
@@ -4406,7 +4414,8 @@ class DownloadChatHandler(CallbackHandler):
                             *attach_task(
                                 KeyboardButton.keyword_filter_button(
                                     downloader.adding_keywords.get(chat_id, []),
-                                    match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name
+                                    match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name,
+                                    case_sensitive=downloader.download_chat_filter[chat_id]['keyword'].case_sensitive
                                 ),
                                 chat_id
                             )
@@ -4494,7 +4503,10 @@ class DownloadChatHandler(CallbackHandler):
                                 *attach_task(
                                     kb.keyword_filter_button(
                                         downloader.adding_keywords.get(chat_id, []),
-                                        match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name
+                                        match_file_name=downloader.download_chat_filter[chat_id][
+                                            'keyword'].match_file_name,
+                                        case_sensitive=downloader.download_chat_filter[chat_id][
+                                            'keyword'].case_sensitive
                                     ),
                                     chat_id
                                 )
@@ -4582,7 +4594,32 @@ class DownloadChatHandler(CallbackHandler):
                             *attach_task(
                                 kb.keyword_filter_button(
                                     downloader.adding_keywords.get(chat_id, []),
-                                    match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name
+                                    match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name,
+                                    case_sensitive=downloader.download_chat_filter[chat_id]['keyword'].case_sensitive
+                                ),
+                                chat_id
+                            )
+                        ],
+                        skip_entity_detection=True
+                    )
+                )
+            except MessageNotModified:
+                pass
+        elif data == BotCallbackText.TOGGLE_CASE_SENSITIVE:
+            status = downloader.download_chat_filter[chat_id]['keyword'].case_sensitive
+            downloader.download_chat_filter[chat_id]['keyword'].case_sensitive = not status
+            try:
+                await query.message.edit_text(
+                    rich_message=pyrogram.types.InputRichMessage(
+                        blocks=[
+                            pyrogram.types.InputRichBlockParagraph(
+                                text=rich_text(self.__filter_prompt(downloader, chat_id))
+                            ),
+                            *attach_task(
+                                kb.keyword_filter_button(
+                                    downloader.adding_keywords.get(chat_id, []),
+                                    match_file_name=downloader.download_chat_filter[chat_id]['keyword'].match_file_name,
+                                    case_sensitive=downloader.download_chat_filter[chat_id]['keyword'].case_sensitive
                                 ),
                                 chat_id
                             )
@@ -4740,7 +4777,8 @@ class DownloadChatHandler(CallbackHandler):
         elif keyword_config.keyword:
             keyword_hint = _('(File name matching enabled)')
         else:
-            keyword_hint = _('(File name matching enabled, but no keywords set, file name matching will not take effect)')
+            keyword_hint = _(
+                '(File name matching enabled, but no keywords set, file name matching will not take effect)')
         return (
             _('💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword{keyword_hint}:{keyword}\n👥Include comments:{comment_status}{topic_line}').format(
                 chat_id=chat_id,

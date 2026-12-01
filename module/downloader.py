@@ -2130,6 +2130,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             download_type: dict = download_chat_filter.get('download_type')
             keyword_filter: KeywordFilter = download_chat_filter.get('keyword', KeywordFilter())
             match_file_name: bool = keyword_filter.match_file_name
+            case_sensitive: bool = keyword_filter.case_sensitive
             include_comment: bool = download_chat_filter.get('comment', False)
             topic: dict = download_chat_filter.get('topic', {})
             excluded_topics: set = {topic_key.split('(')[0] for topic_key, status in topic.items() if not status}
@@ -2183,7 +2184,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 # 关键词/日期命中即选中该消息(不要求类型:媒体组内成员类型可能不同,关键词只挂在首条caption上,命中即代表整组命中)。
                 # 开启match_file_name时,无caption的消息也会按媒体文件名匹配关键词。
                 if not (_filter.date_range(message, start_date, end_date) and
-                        _filter.keyword_filter(message, active_keywords, match_file_name)):
+                        _filter.keyword_filter(message, active_keywords, match_file_name, case_sensitive)):
                     continue
                 # 命中关键词的消息自身先按类型筛选。
                 if _filter.dtype(message, download_type):

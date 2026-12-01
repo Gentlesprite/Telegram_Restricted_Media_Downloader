@@ -527,6 +527,12 @@ msgstr "当前|文件名参与匹配 ✅"
 msgid "Current|File name not included in matching ❌"
 msgstr "当前|文件名不参与匹配 ❌"
 
+msgid "Current|Case sensitive ✅"
+msgstr "当前|区分大小写 ✅"
+
+msgid "Current|Case insensitive ❌"
+msgstr "当前|不区分大小写 ❌"
+
 msgid "🎬Video ✅"
 msgstr "🎬视频 ✅"
 
