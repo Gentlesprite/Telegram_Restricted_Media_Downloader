@@ -521,6 +521,12 @@ msgstr "当前|本地文件保留 📚"
 msgid "Current|Delete local files 🗑"
 msgstr "当前|本地文件删除 🗑"
 
+msgid "Current|File name included in matching ✅"
+msgstr "当前|文件名参与匹配 ✅"
+
+msgid "Current|File name not included in matching ❌"
+msgstr "当前|文件名不参与匹配 ❌"
+
 msgid "🎬Video ✅"
 msgstr "🎬视频 ✅"
 

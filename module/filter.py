@@ -9,6 +9,8 @@ from typing import Optional
 
 import pyrogram
 
+from module.enums import DownloadType
+
 
 class Filter:
     @staticmethod
@@ -42,9 +44,23 @@ class Filter:
     @staticmethod
     def keyword_filter(
             message: pyrogram.types.Message,
-            keywords: Optional[list]
+            keywords: Optional[list],
+            match_file_name: Optional[bool] = False
     ) -> bool:
         if not keywords:
             return True
         text = getattr(message, 'text') or getattr(message, 'caption') or ''
-        return any(keyword.lower() in text.lower() for keyword in keywords)
+        if any(keyword.lower() in text.lower() for keyword in keywords):
+            return True
+        if not match_file_name:
+            return False
+        # photo,voice,live_photo没有file_name属性,仅在有该属性的媒体类型中匹配文件名。
+        no_file_name_dtypes = (DownloadType.PHOTO, DownloadType.VOICE, DownloadType.LIVE_PHOTO)
+        for dtype in DownloadType():
+            if dtype in no_file_name_dtypes:
+                continue
+            media = getattr(message, dtype, None)
+            file_name = getattr(media, 'file_name', None) if media else None
+            if file_name and any(keyword.lower() in file_name.lower() for keyword in keywords):
+                return True
+        return False

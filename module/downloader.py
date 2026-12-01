@@ -98,6 +98,7 @@ from module.enums import (
     NoticeType,
     DownloadType,
     DownloadStatus,
+    KeywordFilter,
     BotCallbackText,
     SaveDirectoryPrefix
 )
@@ -2127,14 +2128,15 @@ class TelegramRestrictedMediaDownloader(Bot):
             start_date = date_filter.get('start_date')
             end_date = date_filter.get('end_date')
             download_type: dict = download_chat_filter.get('download_type')
-            keyword_filter: dict = download_chat_filter.get('keyword', {})
+            keyword_filter: KeywordFilter = download_chat_filter.get('keyword', KeywordFilter())
+            match_file_name: bool = keyword_filter.match_file_name
             include_comment: bool = download_chat_filter.get('comment', False)
             topic: dict = download_chat_filter.get('topic', {})
             excluded_topics: set = {topic_key.split('(')[0] for topic_key, status in topic.items() if not status}
             # 归属者取点击"开始下载"按钮的人(callback_query 发起者即命令发起者,私聊场景下一致),
             # 无需在 filter 配置里额外存 owner。
             owner = callback_query.from_user.id
-            active_keywords = [k for k, v in keyword_filter.items() if v]
+            active_keywords = [k for k, v in keyword_filter.keyword.items() if v]
             diy_download_type: list = [__ for __ in DownloadType()]  # 检索阶段即时创建下载任务共用,提前构造避免第三阶段重复定义。
             instant_album_groups: set = set()  # 已即时创建过任务的media_group_id,避免遍历结束后的补建循环重复创建。
             links: list = []
@@ -2179,8 +2181,9 @@ class TelegramRestrictedMediaDownloader(Bot):
                 if msg_key in matched_message_ids:
                     continue
                 # 关键词/日期命中即选中该消息(不要求类型:媒体组内成员类型可能不同,关键词只挂在首条caption上,命中即代表整组命中)。
+                # 开启match_file_name时,无caption的消息也会按媒体文件名匹配关键词。
                 if not (_filter.date_range(message, start_date, end_date) and
-                        _filter.keyword_filter(message, active_keywords)):
+                        _filter.keyword_filter(message, active_keywords, match_file_name)):
                     continue
                 # 命中关键词的消息自身先按类型筛选。
                 if _filter.dtype(message, download_type):

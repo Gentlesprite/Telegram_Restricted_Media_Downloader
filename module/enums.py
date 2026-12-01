@@ -11,7 +11,10 @@ import ipaddress
 import platform
 
 from functools import wraps
-from dataclasses import dataclass
+from dataclasses import (
+    dataclass,
+    field
+)
 from typing import (
     Any,
     List,
@@ -44,15 +47,21 @@ class Link:
     topic_id: Optional[int] = None
 
 
+@dataclass
+class KeywordFilter:
+    keyword: dict = field(default_factory=dict)
+    match_file_name: bool = False
+
+
 class DownloadType:
     VIDEO: str = 'video'
-    PHOTO: str = 'photo'
+    PHOTO: str = 'photo'  # 无file_name属性。
     DOCUMENT: str = 'document'
     AUDIO: str = 'audio'
-    VOICE: str = 'voice'
+    VOICE: str = 'voice'  # 无file_name属性。
     ANIMATION: str = 'animation'
     VIDEO_NOTE: str = 'video_note'
-    LIVE_PHOTO: str = 'live_photo'
+    LIVE_PHOTO: str = 'live_photo'  # 无file_name属性。
 
     def __iter__(self):
         for key, value in vars(self.__class__).items():
@@ -1655,6 +1664,7 @@ class BotCallbackText:
     TOGGLE_DOWNLOAD_CHAT_DTYPE_VIDEO_NOTE: str = 'toggle_download_chat_video_note'
     TOGGLE_DOWNLOAD_CHAT_DTYPE_LIVE_PHOTO: str = 'toggle_download_chat_live_photo'
     TOGGLE_DOWNLOAD_CHAT_COMMENT: str = 'toggle_download_chat_comment'
+    TOGGLE_MATCH_FILE_NAME: str = 'toggle_match_file_name'
     CALENDAR_CONFIRM: str = 'calendar_confirm'
     FILTER_START_DATE: str = 'filter_start_date'
     FILTER_END_DATE: str = 'filter_end_date'
@@ -1847,6 +1857,8 @@ class BotButton:
     CONFIRM_KEYWORD: str = _('✅Confirm keyword')
     INCLUDE_COMMENT: str = _('✅Include comments')
     IGNORE_COMMENT: str = _('❌Include comments')
+    MATCH_FILE_NAME: str = _('Current|File name included in matching ✅')
+    NOT_MATCH_FILE_NAME: str = _('Current|File name not included in matching ❌')
     CMD_DOWNLOAD: str = _('⬇️Download')
     CMD_UPLOAD: str = _('📤Upload')
     CMD_UPLOAD_R: str = _('📁Upload recursively')
