@@ -3127,7 +3127,8 @@ class KeyboardButton:
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CONFIRM_AND_RETURN,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER,
+                    style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
@@ -3296,7 +3297,8 @@ class KeyboardButton:
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CONFIRM_AND_RETURN,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER,
+                    style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
