@@ -94,6 +94,7 @@ from module.enums import (
     UploadStatus,
     DownloadType,
     KeywordFilter,
+    DateRangeFilter,
     NoticeType,
     BotStepKeyword,
     BotCommandText,
@@ -819,12 +820,7 @@ class Bot:
             count=len(topic)
         )) if topic else None
         self.download_chat_filter[chat_id] = {
-            'date_range':
-                {
-                    'start_date': None,
-                    'end_date': None,
-                    'adjust_step': 1
-                },
+            'date_range': DateRangeFilter(),
             'download_type':
                 {
                     'video': True,
@@ -3131,8 +3127,8 @@ class KeyboardButton:
                     style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    text=BotButton.CANCEL_AND_RETURN,
+                    callback_data=f'{BotCallbackText.CANCEL_AND_RETURN}_{_dtype}',
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
@@ -3301,8 +3297,8 @@ class KeyboardButton:
                     style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_TASK,
-                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    text=BotButton.CANCEL_AND_RETURN,
+                    callback_data=f'{BotCallbackText.CANCEL_AND_RETURN}_{_dtype}',
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
             ])
@@ -4136,6 +4132,7 @@ class DownloadChatHandler(CallbackHandler):
         BotCallbackText.CANCEL_KEYWORD_INPUT
     )
     prefixes = (
+        BotCallbackText.CANCEL_AND_RETURN,
         BotCallbackPrefix.TIME_INC,
         BotCallbackPrefix.TIME_DEC,
         BotCallbackPrefix.SET_TIME,
@@ -4210,11 +4207,37 @@ class DownloadChatHandler(CallbackHandler):
                         skip_entity_detection=True
                     )
                 )
+        elif data.startswith(BotCallbackText.CANCEL_AND_RETURN):
+            # 取消并返回:把当前编辑端恢复到进入日历时的快照值,另一端不动。
+            dtype = data.rsplit('_', 1)[-1]
+            date_type = f'{dtype}_date'
+            snapshot_field = f'{date_type}_snapshot'
+            date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
+            setattr(date_range, date_type, getattr(date_range, snapshot_field))
+            setattr(date_range, snapshot_field, None)
+            try:
+                await query.message.edit_text(
+                    rich_message=pyrogram.types.InputRichMessage(
+                        blocks=[
+                            pyrogram.types.InputRichBlockParagraph(
+                                text=rich_text(self.__filter_prompt(downloader, chat_id))
+                            ),
+                            *attach_task(kb.filter_date_range_button(), chat_id)
+                        ],
+                        skip_entity_detection=True
+                    )
+                )
+            except MessageNotModified:
+                pass
         elif data in (BotCallbackText.DOWNLOAD_CHAT_FILTER, BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER):
             if data == BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER:
                 start_time, end_time = self.__get_update_time(downloader, chat_id)
                 if not await self.__verification_time(query, start_time, end_time):
                     return None
+                # 确认日期后清除两端快照,取消操作不再可回退。
+                date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
+                date_range.start_date_snapshot = None
+                date_range.end_date_snapshot = None
             try:
                 await query.message.edit_text(
                     rich_message=pyrogram.types.InputRichMessage(
@@ -4236,13 +4259,19 @@ class DownloadChatHandler(CallbackHandler):
                 pass  # 菜单内容未变化(如重复设置同一日期),属良性no-op。
         elif data in (BotCallbackText.FILTER_START_DATE, BotCallbackText.FILTER_END_DATE):
             dtype = None
+            date_type = ''
             p_s_d = ''
             if data == BotCallbackText.FILTER_START_DATE:
                 dtype = CalenderKeyboard.START_TIME_BUTTON
+                date_type = 'start_date'
                 p_s_d = _('Start')
             elif data == BotCallbackText.FILTER_END_DATE:
                 dtype = CalenderKeyboard.END_TIME_BUTTON
+                date_type = 'end_date'
                 p_s_d = _('End')
+            # 进入日历时快照当前端的值,供"取消并返回"恢复;另一端不动。
+            date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
+            setattr(date_range, f'{date_type}_snapshot', getattr(date_range, date_type))
             # 已选过日期时,日历直接跳到选中日期所在的年月,并绿色标记那一天。
             start_time, end_time = self.__get_update_time(downloader, chat_id)
             selected_time = start_time if data == BotCallbackText.FILTER_START_DATE else end_time
@@ -4272,9 +4301,10 @@ class DownloadChatHandler(CallbackHandler):
             current_index = step_sequence.index(current_step)
             next_index = (current_index + 1) % len(step_sequence)
             new_step = step_sequence[next_index]
-            downloader.download_chat_filter[chat_id]['date_range']['adjust_step'] = new_step
+            date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
+            date_range.adjust_step = new_step
             current_date = datetime.datetime.fromtimestamp(
-                downloader.download_chat_filter[chat_id]['date_range'][f'{dtype}_date']
+                getattr(date_range, f'{dtype}_date')
             ).strftime('%Y-%m-%d %H:%M:%S')
             await query.message.edit_text(
                 rich_message=pyrogram.types.InputRichMessage(
@@ -4372,7 +4402,7 @@ class DownloadChatHandler(CallbackHandler):
             elif 'end' in data:
                 date_type = 'end_date'
                 p_s_d = _('End')
-            downloader.download_chat_filter[chat_id]['date_range'][date_type] = timestamp
+            setattr(downloader.download_chat_filter[chat_id]['date_range'], date_type, timestamp)
             try:
                 await query.message.edit_text(
                     rich_message=pyrogram.types.InputRichMessage(
@@ -4387,7 +4417,7 @@ class DownloadChatHandler(CallbackHandler):
                                 kb.time_keyboard(
                                     dtype=dtype,
                                     date=date,
-                                    adjust_step=downloader.download_chat_filter[chat_id]['date_range']['adjust_step']
+                                    adjust_step=downloader.download_chat_filter[chat_id]['date_range'].adjust_step
                                 ),
                                 chat_id
                             )
@@ -4397,10 +4427,13 @@ class DownloadChatHandler(CallbackHandler):
                 )
             except MessageNotModified:
                 pass
+            start_time, end_time = self.__get_update_time(downloader, chat_id)
+            date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
             log.info(
-                _('Date setting, start date: {start}, end date: {end}.').format(
-                    start=self.__get_update_time(downloader, chat_id)[0],
-                    end=self.__get_update_time(downloader, chat_id)[1]
+                _('Date setting, start date: {start}, end date: {end}, DateRangeFilter instance: "{date_range}".').format(
+                    start=start_time,
+                    end=end_time,
+                    date_range=date_range
                 ))
         elif data.startswith(('drop_keyword_', 'ignore_keyword')):
             if data.startswith('drop_keyword_'):
@@ -4767,8 +4800,9 @@ class DownloadChatHandler(CallbackHandler):
 
     @staticmethod
     def __get_update_time(downloader, chat_id):
-        start_timestamp = downloader.download_chat_filter[chat_id]['date_range']['start_date']
-        end_timestamp = downloader.download_chat_filter[chat_id]['date_range']['end_date']
+        date_range: DateRangeFilter = downloader.download_chat_filter[chat_id]['date_range']
+        start_timestamp = date_range.start_date
+        end_timestamp = date_range.end_date
         start_time = datetime.datetime.fromtimestamp(start_timestamp) if start_timestamp else _('Earliest')
         end_time = datetime.datetime.fromtimestamp(end_timestamp) if end_timestamp else _('Latest')
         return start_time, end_time

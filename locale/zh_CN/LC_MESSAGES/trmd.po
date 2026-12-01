@@ -419,8 +419,11 @@ msgstr "👁️‍🗨️忽略"
 msgid "🔙Back"
 msgstr "🔙返回"
 
-msgid "↩️Confirm and back"
-msgstr "↩️确定并返回"
+msgid "✅Confirm and back"
+msgstr "✅确定并返回"
+
+msgid "↩️Cancel and back"
+msgstr "↩️取消并返回"
 
 msgid "🔍View listening info"
 msgstr "🔍查看监听信息"
@@ -2717,8 +2720,8 @@ msgstr "打开年份选择,选中年份:{year}年,{month}月。"
 msgid "❌`{prompt_string}` export failed.\n(see the terminal for details)"
 msgstr "❌`{prompt_string}`导出失败。\n(具体原因请前往终端查看报错信息)"
 
-msgid "Date setting, start date: {start}, end date: {end}."
-msgstr "日期设置,起始日期:{start},结束日期:{end}。"
+msgid "Date setting, start date: {start}, end date: {end}, DateRangeFilter instance: \"{date_range}\"."
+msgstr "日期设置,起始日期:{start},结束日期:{end},DateRangeFilter实例:\"{date_range}\"。"
 
 msgid "{panel_text}\n⚠️Keyword input has switched to this task, subsequent input will be written to this task."
 msgstr "{panel_text}\n⚠️关键词输入已切换到本任务,之后的输入将写入本任务。"

@@ -55,6 +55,15 @@ class KeywordFilter:
     case_sensitive: bool = False
 
 
+@dataclass
+class DateRangeFilter:
+    start_date: Optional[float] = None
+    end_date: Optional[float] = None
+    adjust_step: int = 1
+    start_date_snapshot: Optional[float] = None
+    end_date_snapshot: Optional[float] = None
+
+
 class DownloadType:
     VIDEO: str = 'video'
     PHOTO: str = 'photo'  # 无file_name属性。
@@ -1652,6 +1661,7 @@ class BotCallbackText:
     DOWNLOAD_CHAT_ID_CANCEL: str = 'download_chat_id_cancel'
     DOWNLOAD_CHAT_FILTER: str = 'download_chat_filter'
     DOWNLOAD_CHAT_DATE_FILTER: str = 'download_chat_date_filter'
+    CANCEL_AND_RETURN: str = 'cancel_and_return'
     DOWNLOAD_CHAT_DTYPE_FILTER: str = 'download_chat_dtype_filter'
     DOWNLOAD_CHAT_KEYWORD_FILTER: str = 'download_chat_keyword_filter'
     DOWNLOAD_CHAT_TOPIC_FILTER: str = 'download_chat_topic_filter'
@@ -1793,7 +1803,8 @@ class BotButton:
     REMOVE_AUTH: str = _('🗑️Remove authorization')
     IGNORE: str = _('👁️‍🗨️Ignore')
     RETURN: str = _('🔙Back')
-    CONFIRM_AND_RETURN: str = _('↩️Confirm and back')
+    CONFIRM_AND_RETURN: str = _('✅Confirm and back')
+    CANCEL_AND_RETURN: str = _('↩️Cancel and back')
     LOOKUP_LISTEN_INFO: str = _('🔍View listening info')
     LOOKUP_AUTH_INFO: str = _('🔍View authorized users')
     AUTH: str = _('🔑Add/remove authorized users')

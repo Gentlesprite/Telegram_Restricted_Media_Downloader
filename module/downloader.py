@@ -99,6 +99,7 @@ from module.enums import (
     DownloadType,
     DownloadStatus,
     KeywordFilter,
+    DateRangeFilter,
     BotCallbackText,
     SaveDirectoryPrefix
 )
@@ -2124,9 +2125,9 @@ class TelegramRestrictedMediaDownloader(Bot):
                 return None
             # chat_id可能是整数(私密频道链接解析为int)或字符串(公开频道用户名),统一按字符串前缀判断。
             chat_id: Union[str, int] = int(chat_id) if str(chat_id).startswith('-') else chat_id
-            date_filter = download_chat_filter.get('date_range')
-            start_date = date_filter.get('start_date')
-            end_date = date_filter.get('end_date')
+            date_filter: DateRangeFilter = download_chat_filter.get('date_range')
+            start_date = date_filter.start_date
+            end_date = date_filter.end_date
             download_type: dict = download_chat_filter.get('download_type')
             keyword_filter: KeywordFilter = download_chat_filter.get('keyword', KeywordFilter())
             match_file_name: bool = keyword_filter.match_file_name
