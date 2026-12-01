@@ -3336,13 +3336,13 @@ class KeyboardButton:
             pyrogram.types.RichMessageButton(
                 text=BotButton.MATCH_CAPTION if match_caption else BotButton.NOT_MATCH_CAPTION,
                 callback_data=BotCallbackText.TOGGLE_MATCH_CAPTION
-            )
-        ]))
-        keyword_buttons.insert(2, pyrogram.types.InputRichBlockButtons(buttons=[
+            ),
             pyrogram.types.RichMessageButton(
                 text=BotButton.MATCH_FILE_NAME if match_file_name else BotButton.NOT_MATCH_FILE_NAME,
                 callback_data=BotCallbackText.TOGGLE_MATCH_FILE_NAME
-            ),
+            )
+        ]))
+        keyword_buttons.insert(2, pyrogram.types.InputRichBlockButtons(buttons=[
             pyrogram.types.RichMessageButton(
                 text=BotButton.CASE_SENSITIVE if case_sensitive else BotButton.NOT_CASE_SENSITIVE,
                 callback_data=BotCallbackText.TOGGLE_CASE_SENSITIVE
@@ -4611,8 +4611,13 @@ class DownloadChatHandler(CallbackHandler):
                 except MessageNotModified:
                     pass
         elif data == BotCallbackText.TOGGLE_MATCH_FILE_NAME:
-            status = downloader.download_chat_filter[chat_id]['keyword'].match_file_name
-            downloader.download_chat_filter[chat_id]['keyword'].match_file_name = not status
+            keyword_config = downloader.download_chat_filter[chat_id]['keyword']
+            status = keyword_config.match_file_name
+            # 标题与文件名至少保留一个参与匹配,否则关键词无法命中任何内容。
+            if status and not keyword_config.match_caption:
+                await query.message.reply_text(_('⚠️Select at least one keyword matching condition (caption or file name)'))
+                return None
+            keyword_config.match_file_name = not status
             try:
                 await query.message.edit_text(
                     rich_message=pyrogram.types.InputRichMessage(
@@ -4661,8 +4666,13 @@ class DownloadChatHandler(CallbackHandler):
             except MessageNotModified:
                 pass
         elif data == BotCallbackText.TOGGLE_MATCH_CAPTION:
-            status = downloader.download_chat_filter[chat_id]['keyword'].match_caption
-            downloader.download_chat_filter[chat_id]['keyword'].match_caption = not status
+            keyword_config = downloader.download_chat_filter[chat_id]['keyword']
+            status = keyword_config.match_caption
+            # 标题与文件名至少保留一个参与匹配,否则关键词无法命中任何内容。
+            if status and not keyword_config.match_file_name:
+                await query.message.reply_text(_('⚠️Select at least one keyword matching condition (caption or file name)'))
+                return None
+            keyword_config.match_caption = not status
             try:
                 await query.message.edit_text(
                     rich_message=pyrogram.types.InputRichMessage(

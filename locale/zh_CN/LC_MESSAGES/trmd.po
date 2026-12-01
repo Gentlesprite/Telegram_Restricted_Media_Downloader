@@ -1130,6 +1130,9 @@ msgstr "✅用户`{uid}`已移除授权。"
 msgid "⚠️Select at least one topic"
 msgstr "⚠️至少需要选择一个话题"
 
+msgid "⚠️Select at least one keyword matching condition (caption or file name)"
+msgstr "⚠️至少需要选择一个关键词匹配条件(标题或文件名)"
+
 msgid "keyword(s)"
 msgstr "个关键词"
 
