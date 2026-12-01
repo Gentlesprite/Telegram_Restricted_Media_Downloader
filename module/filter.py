@@ -46,7 +46,8 @@ class Filter:
             message: pyrogram.types.Message,
             keywords: Optional[list],
             match_file_name: Optional[bool] = False,
-            case_sensitive: bool = False
+            case_sensitive: bool = False,
+            match_caption: bool = True
     ) -> bool:
         if not keywords:
             return True
@@ -54,10 +55,11 @@ class Filter:
             compared_keywords = keywords
         else:
             compared_keywords = [keyword.lower() for keyword in keywords]
-        text = getattr(message, 'text') or getattr(message, 'caption') or ''
-        compared_text = text if case_sensitive else text.lower()
-        if any(keyword in compared_text for keyword in compared_keywords):
-            return True
+        if match_caption:
+            text = getattr(message, 'caption') or ''
+            compared_text = text if case_sensitive else text.lower()
+            if any(keyword in compared_text for keyword in compared_keywords):
+                return True
         if not match_file_name:
             return False
         # photo,voice,live_photo没有file_name属性,仅在有该属性的媒体类型中匹配文件名。
