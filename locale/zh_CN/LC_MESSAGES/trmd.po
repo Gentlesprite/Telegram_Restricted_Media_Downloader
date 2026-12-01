@@ -2303,8 +2303,14 @@ msgstr "📅选择{p_s_d}日期:\n{filter_prompt}"
 msgid "📄Select page (total {total_pages} pages, current page {page})"
 msgstr "📄选择页码(共{total_pages}页,当前第{page}页)"
 
-msgid "💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword:{keyword}\n👥Include comments:{comment_status}{topic_line}"
-msgstr "💬下载频道:`{chat_id}`\n⏮️当前选择的起始日期为:{start_time}\n⏭️当前选择的结束日期为:{end_time}\n📝当前选择的下载类型为:{dtype}\n🔑当前匹配的关键词为:{keyword}\n👥包含评论区:{comment_status}{topic_line}"
+msgid "💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword{keyword_hint}:{keyword}\n👥Include comments:{comment_status}{topic_line}"
+msgstr "💬下载频道:`{chat_id}`\n⏮️当前选择的起始日期为:{start_time}\n⏭️当前选择的结束日期为:{end_time}\n📝当前选择的下载类型为:{dtype}\n🔑当前匹配的关键词为{keyword_hint}:{keyword}\n👥包含评论区:{comment_status}{topic_line}"
+
+msgid "(File name matching enabled)"
+msgstr "(文件名参与匹配)"
+
+msgid "(File name matching enabled, but no keywords set, file name matching will not take effect)"
+msgstr "(文件名参与匹配,但未设置关键词,文件名匹配不会生效)"
 
 msgid "「api_id」 set to: 「{api_id}」"
 msgstr "已设置「api_id」为:「{api_id}」"

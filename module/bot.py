@@ -4733,12 +4733,20 @@ class DownloadChatHandler(CallbackHandler):
         topic_line: str = _('\n🗂️Included topics: {topic_prompt}').format(
             topic_prompt=topic_prompt
         ) if topic_prompt else ''
+        keyword_config = downloader.download_chat_filter[chat_id]['keyword']
+        if not keyword_config.match_file_name:
+            keyword_hint = ''
+        elif keyword_config.keyword:
+            keyword_hint = _('(File name matching enabled)')
+        else:
+            keyword_hint = _('(File name matching enabled, but no keywords set, file name matching will not take effect)')
         return (
-            _('💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword:{keyword}\n👥Include comments:{comment_status}{topic_line}').format(
+            _('💬Download channel:`{chat_id}`\n⏮️Current start date:{start_time}\n⏭️Current end date:{end_time}\n📝Current download types:{dtype}\n🔑Current matching keyword{keyword_hint}:{keyword}\n👥Include comments:{comment_status}{topic_line}').format(
                 chat_id=chat_id,
                 start_time=start_time,
                 end_time=end_time,
                 dtype=self.__get_format_dtype(downloader, chat_id),
+                keyword_hint=keyword_hint,
                 keyword=self.__get_format_keywords(downloader, chat_id),
                 comment_status=self.__get_format_comment_status(downloader, chat_id),
                 topic_line=topic_line
