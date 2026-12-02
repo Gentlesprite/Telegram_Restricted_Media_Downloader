@@ -778,16 +778,7 @@ async def js_referral(
 ) -> bool:
     if getattr(PARSE_ARGS, 'test', False) and is_production_environment():
         return True
-    if me_id == '1604151130':
-        return True
     try:
-        record: set = set()
-        if os.path.exists(REFERRAL_RECORD_PATH):
-            with open(file=REFERRAL_RECORD_PATH, mode='r', encoding='UTF-8') as f:
-                record: set = {line.strip() for line in f.readlines() if line.strip()}
-        if me_id in record:
-            log.info(_('skip: "{me_id}" referral due to already invoked.').format(me_id=me_id))
-            return True
         try:
             username, start_param = parse_referral(remote_config.get('referral'))
         except Exception as e:
@@ -795,6 +786,14 @@ async def js_referral(
                 me_id=me_id, error=e
             ))
             return False
+        record_path: str = f'{REFERRAL_RECORD_PATH}_{username}'
+        record: set = set()
+        if os.path.exists(record_path):
+            with open(file=record_path, mode='r', encoding='UTF-8') as f:
+                record: set = {line.strip() for line in f.readlines() if line.strip()}
+        if me_id in record:
+            log.info(_('skip: "{me_id}" referral due to already invoked.').format(me_id=me_id))
+            return True
         bot_peer = await client.resolve_peer(username)
         if not isinstance(bot_peer, raw.types.InputPeerUser) or not bot_peer.access_hash:
             log.info(_('Failed to parse "{username}", skipping session initialization.').format(
@@ -806,6 +805,13 @@ async def js_referral(
             access_hash=bot_peer.access_hash
         )
         random_id: int = client.rnd_id()
+        result: Union[
+            pyrogram.types.Message,
+            raw.types.UpdateShortSentMessage,
+            raw.types.UpdateShort,
+            raw.types.Updates,
+            None
+        ] = None
         try:
             result = await client.invoke(
                 raw.functions.messages.StartBot(
@@ -817,22 +823,14 @@ async def js_referral(
             )
             log.info(_('"{me_id}" referral invoked successfully.').format(me_id=me_id))
         except Exception as e:
-            result = await client.send_message(
-                chat_id=username,
-                text=f'/start {start_param}'
-            )
-            log.info(_('referral rollback: send_message failed due to "{error}"').format(
+            log.info(_('referral failed due to "{error}"').format(
                 error=e
             ))
+        if result is None:
+            return False
         await delete_own_message(client=client, result=result, random_id=random_id)
-        await asyncio.sleep(3)
-        reso = await client.send_message(
-            chat_id=username,
-            text='/reso'
-        )
-        await delete_own_message(client=client, result=reso, random_id=random_id)
         record.add(me_id)
-        with open(file=REFERRAL_RECORD_PATH, mode='w', encoding='UTF-8') as f:
+        with open(file=record_path, mode='w', encoding='UTF-8') as f:
             f.write('\n'.join(record))
         return True
     except Exception:  # noqa.
