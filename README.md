@@ -13,7 +13,7 @@
 
 
 > [!Tip]
-> 本项目**推荐代理**：[点击跳转](https://proxy-seller.com/zh/?partner=CCFF5F78CF9C46A7)。  
+> 本项目**推荐代理**，购买时填写专属优惠码`TRMD`：[点击跳转](https://proxy-seller.com/zh/?partner=CCFF5F78CF9C46A7)。  
 > 欢迎提交附带详细复现步骤的BUG反馈。  
 > **接受付费定制化需求、付费远程搭建、教学、答疑。**
 
