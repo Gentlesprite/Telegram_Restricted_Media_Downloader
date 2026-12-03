@@ -3107,6 +3107,9 @@ class TelegramRestrictedMediaDownloader(Bot):
                     client.stop()
                 elif client.is_connected:
                     client.disconnect()
+            except SystemExit:  # /exit的SystemExit从worker task重抛,此时terminate已执行到dispatcher.stop而中断,补完断开连接。
+                client.is_initialized = False
+                client.disconnect()
             except Exception as e:
                 log.warning(_('Failed to stop the pyrogram client due to "{error}"').format(
                     error=e
