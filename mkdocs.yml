@@ -1,0 +1,61 @@
+site_name: TRMD
+site_url: https://gentlesprite.github.io/TRMD/
+repo_url: https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+extra_css:
+  - stylesheets/extra.css
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - 介绍: index.md
+  - 入门:
+      - 下载地址: getting-started/installation.md
+      - 申请电报API: getting-started/api.md
+  - 机器人:
+      - 机器人配置: bot/setup.md
+      - 机器人命令: bot/commands.md
+  - 配置文件:
+      - 用户配置文件: configuration/user.md
+      - 全局配置文件: configuration/global.md
+  - 使用指南:
+      - 使用注意事项: guide/links.md
+      - 软件更新: guide/update.md
+  - 部署:
+      - 生产环境运行: deployment/source.md
+      - 编译运行: deployment/build.md
+      - Docker运行: deployment/docker.md
+  - 命令行:
+      - 命令行参数: cli/arguments.md
+  - 更多:
+      - 联系作者: more/contact.md
+      - 支持作者: more/support.md
