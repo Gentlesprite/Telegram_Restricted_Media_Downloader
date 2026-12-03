@@ -3,7 +3,6 @@
 # Software:PyCharm
 # Time:2025-02-25 01:26:00
 # File:client.py
-import sys
 import math
 import asyncio
 import inspect
@@ -68,6 +67,7 @@ from module import (
 )
 from module.utils import (
     ainput,
+    clear_terminal_line,
     AdjustableSemaphore
 )
 from module.enums import (
@@ -312,25 +312,19 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
                 'Kurigram is free software and comes with ABSOLUTELY NO WARRANTY. Licensed under the terms of the {license}.'
             ).format(license=pyrogram.__license__))
         log.info(_('Waiting for QR code being scanned.'))
-        qr_lines = 0  # 记录二维码、扫码提示与操作路径提示占用的终端行数,刷新时只清理这块区域。
+        qr_line_count = 0  # 记录二维码、扫码提示与操作路径提示占用的终端行数,刷新时只清理这块区域。
 
         while True:
             try:
-                if qr_lines:
-                    sys.stdout.write(f'\x1b[{qr_lines}A')
-                    for __ in range(qr_lines):
-                        sys.stdout.write('\x1b[2K\n')
-                    sys.stdout.write(f'\x1b[{qr_lines}A')
-                    sys.stdout.flush()
+                clear_terminal_line(qr_line_count)
 
                 qr_text = MetaData.qr_terminal_str(qr_login.url)
                 console.print(qr_text, justify='center', soft_wrap=True)
                 scan_notice = _('Please scan the [#ff6b81]「QR code」[/#ff6b81] to login')
                 console.print(scan_notice, justify='center', soft_wrap=True)
-                path_notice = _(
-                    '[#b83b5e]Settings[/#b83b5e] -> [#f08a5d]Devices[/#f08a5d] -> [#f9ed69]Add Device[/#f9ed69]')
+                path_notice = _('[#b83b5e]Settings[/#b83b5e] -> [#f08a5d]Devices[/#f08a5d] -> [#f9ed69]Add Device[/#f9ed69]')  # @formatter:off
                 console.print(path_notice, justify='center', soft_wrap=True)
-                qr_lines = len(qr_text.splitlines()) + len(scan_notice.splitlines()) + len(path_notice.splitlines())
+                qr_line_count = len(qr_text.splitlines()) + len(scan_notice.splitlines()) + len(path_notice.splitlines())  # @formatter:off
 
                 if getattr(qr_login.r, 'expires', None) is None:  # LoginTokenMigrateTo无expires,使用固定超时避免库报错。
                     signed_in = await qr_login.wait(timeout=35)
@@ -338,6 +332,7 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
                     signed_in = await qr_login.wait()
 
                 if signed_in:
+                    clear_terminal_line(qr_line_count)
                     full_name = signed_in.full_name
                     log.info(_('Logged in successfully as "{name}".').format(name=full_name))
                     console.log(_('Logged in successfully as "{name}".').format(name=full_name), style='#B1DB74')
@@ -349,6 +344,7 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
                 log.debug(_('Auth token expired. Recreating QR code.'))
                 await qr_login.recreate()
             except pyrogram.errors.SessionPasswordNeeded:
+                clear_terminal_line(qr_line_count)
                 console.print(
                     _('[#f08a5d]「Two-step verification」[/#f08a5d] is enabled for this account; the [#f9ed69]「password」[/#f9ed69] is required.'))
 

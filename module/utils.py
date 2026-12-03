@@ -97,6 +97,15 @@ def get_terminal_width() -> int:
     return terminal_width
 
 
+def clear_terminal_line(line_count: int) -> None:
+    if line_count:
+        sys.stdout.write(f'\x1b[{line_count}A')
+        for __ in range(line_count):
+            sys.stdout.write('\x1b[2K\n')
+        sys.stdout.write(f'\x1b[{line_count}A')
+        sys.stdout.flush()
+
+
 def truncate_display_filename(file_name: str) -> Text:
     terminal_width: int = get_terminal_width()
     max_width: int = max(int(terminal_width * 0.3), 1)
