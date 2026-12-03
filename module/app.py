@@ -43,7 +43,7 @@ from module.path_tool import (
 
 
 class Application(UserConfig, StatisticalTable):
-    APP_VERSION: str = f'TRMD {VERSION_WITH_COMMIT}@Pyrogram {pyrogram.__version__}'
+    APP_VERSION: str = f'TRMD {VERSION_WITH_COMMIT}'
     DEVICE_MODEL: str = SOFTWARE_SHORT_NAME
 
     def __init__(self):
