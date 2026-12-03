@@ -338,7 +338,9 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
                     signed_in = await qr_login.wait()
 
                 if signed_in:
-                    log.info(_('Logged in successfully as {name}').format(name=signed_in.full_name))
+                    full_name = signed_in.full_name
+                    log.info(_('Logged in successfully as "{name}".').format(name=full_name))
+                    console.log(_('Logged in successfully as "{name}".').format(name=full_name), style='#B1DB74')
                     return signed_in
             except asyncio.TimeoutError:
                 log.debug(_('Recreating QR code.'))

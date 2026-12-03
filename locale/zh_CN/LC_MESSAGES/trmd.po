@@ -3410,8 +3410,8 @@ msgstr "[#b83b5e]Settings(设置)[/#b83b5e] -> [#f08a5d]Devices(设备)[/#f08a5d
 msgid "Waiting for QR code being scanned."
 msgstr "等待扫描二维码。"
 
-msgid "Logged in successfully as {name}"
-msgstr "登录成功,用户:{name}。"
+msgid "Logged in successfully as \"{name}\"."
+msgstr "登录成功,用户:\"{name}\"。"
 
 msgid "Recreating QR code."
 msgstr "正在重新生成二维码。"
