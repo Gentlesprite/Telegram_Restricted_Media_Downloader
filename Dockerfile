@@ -29,6 +29,20 @@ COPY main.py .
 COPY module/ ./module/
 COPY locale/ ./locale/
 
+# 构建参数由CI传入,用于版本信息展示与镜像元数据。
+ARG TRMD_COMMIT_HASH
+ARG TRMD_BUILD_TIME
+
+# 注入版本信息环境变量,使--version与网页面板显示提交哈希。
+ENV TRMD_COMMIT_HASH=$TRMD_COMMIT_HASH \
+    TRMD_BUILD_TIME=$TRMD_BUILD_TIME
+
+# 添加镜像元数据标签,便于外部工具溯源。
+LABEL org.opencontainers.image.title=Telegram_Restricted_Media_Downloader \
+      org.opencontainers.image.source=https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader \
+      org.opencontainers.image.revision=$TRMD_COMMIT_HASH \
+      org.opencontainers.image.created=$TRMD_BUILD_TIME
+
 # 设置挂载点。
 VOLUME ["/app/TRMD", "/app/downloads", "/app/sessions", "/app/temp", "/app/form"]
 

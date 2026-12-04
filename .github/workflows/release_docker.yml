@@ -21,12 +21,20 @@ jobs:
           username: ${{ secrets.DOCKER_HUB_USERNAME }}
           password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
 
+      - name: Prepare build metadata
+        run: |
+          echo "COMMIT_HASH=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "BUILD_TIME=$(date -u +'%Y-%m-%dT%H%M%SZ')" >> "$GITHUB_ENV"
+
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
           platforms: linux/amd64,linux/arm64,linux/arm/v7,linux/arm/v6,linux/386,linux/ppc64le
+          build-args: |
+            TRMD_COMMIT_HASH=${{ env.COMMIT_HASH }}
+            TRMD_BUILD_TIME=${{ env.BUILD_TIME }}
           tags: |
             ${{ secrets.DOCKER_HUB_USERNAME }}/telegram_restricted_media_downloader:${{ github.ref_name }}
             ${{ secrets.DOCKER_HUB_USERNAME }}/telegram_restricted_media_downloader:latest
