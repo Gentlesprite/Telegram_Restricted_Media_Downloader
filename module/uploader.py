@@ -110,7 +110,7 @@ class TelegramUploader:
         file_total_parts: int = upload_task.file_total_parts
         if not missing_parts:
             # 所有分片都已上传,准备发送消息。
-            log.info(_('All parts uploaded, sending the message...').format())
+            log.info(_('All parts uploaded, sending the message...'))
         else:
             log.info(_('Parts to upload: {missing}/{total}').format(missing=len(missing_parts), total=file_total_parts))
         # 上传缺失的分片。
@@ -284,12 +284,12 @@ class TelegramUploader:
                     try:
                         media_group = await upload_task.get_media_group()
                         if not media_group:
-                            log.info(_('[Upload Worker] Warning: media_group is empty.').format())
+                            log.info(_('[Upload Worker] Warning: media_group is empty.'))
                             continue
 
                         media_group_id = media_group[0].media_group_id
                         if not media_group_id:
-                            log.info(_('[Upload Worker] Warning: media_group_id is empty.').format())
+                            log.info(_('[Upload Worker] Warning: media_group_id is empty.'))
                             # 如果不是媒体组，则作为单条消息发送。
                             await self.send_media(media, upload_task)
                             continue

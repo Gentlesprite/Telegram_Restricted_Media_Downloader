@@ -654,8 +654,7 @@ class Bot:
                 await client.send_message(
                     chat_id=requester,
                     reply_parameters=ReplyParameters(message_id=message.id),
-                    text=_(
-                        '⬇️Use the following command to assign a download task\n`/download https://t.me/x/x`').format(),
+                    text=_('⬇️Use the following command to assign a download task\n`/download https://t.me/x/x`'),
                     link_preview_options=Bot.LINK_PREVIEW_OPTIONS
                 )
         elif len(text) <= 25 or text == '/download https://t.me/x/x' or text.endswith('.txt'):

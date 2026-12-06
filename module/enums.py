@@ -1135,10 +1135,10 @@ class GetStdioParams:
         while True:
             enable_bot = console.input(_('Enable 「the bot」 (requires bot_token)? - 「y|n」(default n):')).strip().lower()
             if enable_bot in ('n', ''):
-                console.print(_('Set to not enable 「the bot」.').format(), style=ProcessConfig.stdio_style('bot_token'))
+                console.print(_('Set to not enable 「the bot」.'), style=ProcessConfig.stdio_style('bot_token'))
                 return {'enable_bot': False}
             elif enable_bot == 'y':
-                console.print(_('Please configure 「bot_token」.').format(), style=ProcessConfig.stdio_style('bot_token'))
+                console.print(_('Please configure 「bot_token」.'), style=ProcessConfig.stdio_style('bot_token'))
                 return {'enable_bot': True}
             else:
                 log.warning(_('Unexpected parameter "{enable_bot}", supported values - 「{valid_format}」!').format(
@@ -1377,9 +1377,8 @@ class GetStdioParams:
             last_record: str = 'n'
         else:
             last_record = GetStdioParams.UNDEFINED
-        t = _(
-            'Set 「is_shutdown」 to 「y」, the system will shut down after download!').format()  # v1.3.0 修复配置is_shutdown参数时显示错误。
-        f = _('Set 「is_shutdown」 to 「n」').format()
+        t = _('Set 「is_shutdown」 to 「y」, the system will shut down after download!')  # v1.3.0 修复配置is_shutdown参数时显示错误。
+        f = _('Set 「is_shutdown」 to 「n」')
         default_prompt: str = _('(default n)') if last_record == GetStdioParams.UNDEFINED else ''
         while True:
             try:
@@ -1567,10 +1566,10 @@ class GetStdioParams:
             if is_proxy == 'y':
                 username = console.input(_('Enter 「the username」:')).strip()
                 password = console.input(_('Enter 「the password」:')).strip()
-                console.print(_('Set to:「proxy requires authentication」').format(), style=style)
+                console.print(_('Set to:「proxy requires authentication」'), style=style)
                 return {'username': username, 'password': password, 'record_flag': True}
             elif is_proxy in ('n', ''):
-                console.print(_('Set to:「proxy does not require authentication」').format(), style=style)
+                console.print(_('Set to:「proxy does not require authentication」'), style=style)
                 return {'username': None, 'password': None, 'record_flag': True}
             else:
                 log.warning(_('Unexpected parameter "{is_proxy}", supported values - 「{valid_format}」!').format(

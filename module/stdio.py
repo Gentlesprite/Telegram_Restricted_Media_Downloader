@@ -134,7 +134,7 @@ class StatisticalTable:
              ]
         ]
         if len(table_data) < 3:
-            log.error(_('Failed to output the count table due to "invalid table data"').format())
+            log.error(_('Failed to output the count table due to "invalid table data"'))
             return False
         check_count: int = 0
         for row in table_data:
@@ -142,7 +142,7 @@ class StatisticalTable:
                 if isinstance(count, int):
                     check_count += count
         if check_count == 0:
-            log.debug(_('Failed to generate the count table due to "no downloads"').format())
+            log.debug(_('Failed to generate the count table due to "no downloads"'))
             return False
         title: str = _('Media download statistics')
         header: tuple = (_('Type & status'), _('Successful download'), _('Failed download'), _('Skipped download'),
@@ -285,7 +285,7 @@ class StatisticalTable:
         """打印统计的上传信息的表格。"""
         tasks = list(upload_tasks)
         if not tasks:
-            log.debug(_('Failed to generate the upload table due to "no uploads"').format())
+            log.debug(_('Failed to generate the upload table due to "no uploads"'))
             return False
         meta_table_title: str = _('Upload task statistics')
         meta_table_header: tuple = (

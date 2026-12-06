@@ -918,7 +918,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                         client=client,
                         message=message,
                         last_message_id=last_message.id,
-                        text=safe_message(_('🌫️No valid messages found').format())
+                        text=safe_message(_('🌫️No valid messages found'))
                     )
                     return None
                 invalid_id: list = []
@@ -1205,7 +1205,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                             chat_id=message.from_user.id,
                             reply_parameters=ReplyParameters(message_id=message.id),
                             link_preview_options=Bot.LINK_PREVIEW_OPTIONS,
-                            text=_('✅Added `listen-and-download` channel:\n').format())
+                            text=_('✅Added `listen-and-download` channel:\n'))
                     last_message: Union[pyrogram.types.Message, None] = await self.safe_edit_message(
                         client=client,
                         message=message,
@@ -3054,7 +3054,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 self.forward_limit_call = LimitCall(max_limit_call_times=FORWARD_LIMIT)
                 if self.gc.upload_delete:
                     console.log(
-                        _('When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen "restricted forwarding" is detected, download-then-upload is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n').format(),
+                        _('When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen "restricted forwarding" is detected, download-then-upload is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n'),
                         style='#FF4689'
                     )
         self.is_running = True
