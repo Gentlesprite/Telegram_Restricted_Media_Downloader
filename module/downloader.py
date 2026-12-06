@@ -1929,12 +1929,8 @@ class TelegramRestrictedMediaDownloader(Bot):
                 )
                 if self.uploader:
                     if with_upload and isinstance(with_upload, dict):
-                        try:
-                            media_group = message.get_media_group()
-                        except ValueError:
-                            media_group = None
                         with_upload['message_id'] = message.id
-                        with_upload['media_group'] = media_group
+                        with_upload['media_group'] = message.get_media_group() if getattr(message, 'media_group_id', False) else None  # @formatter:off
                         with_upload['caption'] = getattr(message, 'caption', None)
                         with_upload['caption_entities'] = getattr(message, 'caption_entities', None)
                         self.uploader.download_upload(
@@ -1979,12 +1975,8 @@ class TelegramRestrictedMediaDownloader(Bot):
                     )
                     if self.uploader:
                         if with_upload and isinstance(with_upload, dict):
-                            try:
-                                media_group = message.get_media_group()
-                            except ValueError:
-                                media_group = None
                             with_upload['message_id'] = message.id
-                            with_upload['media_group'] = media_group
+                            with_upload['media_group'] = message.get_media_group() if getattr(message, 'media_group_id', False) else None  # @formatter:off
                             with_upload['caption'] = getattr(message, 'caption', None)
                             with_upload['caption_entities'] = getattr(message, 'caption_entities', None)
                             self.uploader.download_upload(

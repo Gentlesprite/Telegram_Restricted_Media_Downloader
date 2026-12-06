@@ -480,7 +480,7 @@ class UploadTask:
                                 ))
                         elif value == UploadStatus.SUCCESS:
                             more = ''
-                            if self.send_as_media_group:
+                            if self.send_as_media_group and self.is_media_group:
                                 more += _(
                                     '(Waiting for all media uploads to finish before sending as a media group)').format()
                             if self.with_delete:

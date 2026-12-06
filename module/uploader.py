@@ -659,10 +659,12 @@ class TelegramUploader:
         if file_path in UploadTask.UPLOADING_KEYS:
             entry = UploadTask.UPLOADING_KEYS[file_path]
             await entry['event'].wait()
-            if (entry['success']
+            if (
+                    entry['success']
                     and entry['media'] is not None
-                    and not (upload_task.is_media_group and upload_task.send_as_media_group)):
-                return await self.reuse_upload(upload_task, entry['media'])
+                    and not (upload_task.is_media_group and upload_task.send_as_media_group)
+            ):  # 媒体组任务禁止复用,避免把同组其它成员错配到本任务频道;单文件与/upload任务可复用。
+                return await self.reuse_upload(upload_task, entry['media'])  # reuse_upload不写入上传记录,网页面板会少一条该任务的上传记录。
             UploadTask.UPLOADING_KEYS.pop(file_path, None)  # 主导任务失败,或本任务为媒体组(避免错组):本任务转为新的主导任务重新上传。
         # 成为该文件的主导上传任务,登记以便后续同文件任务复用。
         UploadTask.UPLOADING_KEYS[file_path] = {
