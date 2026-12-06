@@ -2140,6 +2140,8 @@ class TelegramRestrictedMediaDownloader(Bot):
             # 归属者取点击"开始下载"按钮的人(callback_query 发起者即命令发起者,私聊场景下一致),
             # 无需在 filter 配置里额外存 owner。
             owner = callback_query.from_user.id
+            # 登记创建者显示名,使本命令产生的通知与其它入口显示一致。
+            NoticeHub.add_owner(owner=owner, user=callback_query.from_user)
             active_keywords = [k for k, v in keyword_filter.keyword.items() if v]
             diy_download_type: list = [__ for __ in DownloadType()]  # 检索阶段即时创建下载任务共用,提前构造避免第三阶段重复定义。
             instant_album_groups: set = set()  # 已即时创建过任务的media_group_id,避免遍历结束后的补建循环重复创建。

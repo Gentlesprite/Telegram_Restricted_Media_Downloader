@@ -2027,6 +2027,8 @@ class Bot:
         if owner is None:
             if self.last_message is not None:
                 owner = self.last_message.from_user.id
+                # 登记回退创建者的显示名,避免通知只显示数字ID。
+                NoticeHub.add_owner(owner=owner, user=self.last_message.from_user)
                 log.warning(
                     _('done_notice has no requester, falling back to last_message (chat_id={chat_id}); please provide owner at the call site to avoid fallback.'))
             else:
@@ -4615,7 +4617,8 @@ class DownloadChatHandler(CallbackHandler):
             status = keyword_config.match_file_name
             # 标题与文件名至少保留一个参与匹配,否则关键词无法命中任何内容。
             if status and not keyword_config.match_caption:
-                await query.message.reply_text(_('⚠️Select at least one keyword matching condition (caption or file name)'))
+                await query.message.reply_text(
+                    _('⚠️Select at least one keyword matching condition (caption or file name)'))
                 return None
             keyword_config.match_file_name = not status
             try:
@@ -4670,7 +4673,8 @@ class DownloadChatHandler(CallbackHandler):
             status = keyword_config.match_caption
             # 标题与文件名至少保留一个参与匹配,否则关键词无法命中任何内容。
             if status and not keyword_config.match_file_name:
-                await query.message.reply_text(_('⚠️Select at least one keyword matching condition (caption or file name)'))
+                await query.message.reply_text(
+                    _('⚠️Select at least one keyword matching condition (caption or file name)'))
                 return None
             keyword_config.match_caption = not status
             try:

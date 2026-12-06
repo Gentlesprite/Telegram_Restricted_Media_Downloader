@@ -24,7 +24,7 @@ class NoticeHub:
             return
         first_name: str = str(getattr(user, 'first_name', '') or '')
         last_name: str = str(getattr(user, 'last_name', '') or '')
-        name: str = f'{first_name} {last_name}'.strip() or str(getattr(user, 'username', '') or '')
+        name: str = str(getattr(user, 'username', '') or '') or f'{first_name} {last_name}'.strip()
         if name:
             NoticeHub.OWNER_NAMES[str(owner)] = name
 
