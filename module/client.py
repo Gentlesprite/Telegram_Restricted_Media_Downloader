@@ -29,8 +29,11 @@ from pyrogram import (
 )
 from pyrogram.qrlogin import QRLogin
 from pyrogram.raw.core import TLObject
-from pyrogram.session.session import Result
 from pyrogram.errors.exceptions import PhoneNumberInvalid
+from pyrogram.session.session import (
+    Result,
+    AuthKeyNotFound
+)
 from pyrogram.crypto import (
     aes,
     mtproto
@@ -882,6 +885,8 @@ class TelegramRestrictedMediaDownloaderSession(Session):
 
         query_name = '.'.join(inner_query.QUALNAME.split('.')[1:])
         waiting_kind = WaitingKind.NONE
+        auth_key_gone = getattr(self, '_auth_key_gone', None)
+        wait_ready = getattr(self, '_wait_started_or_auth_key_gone', None)
         try:
             while True:
                 # 请求失败时底层可能正在重连,每次重试前都等待连接就绪。
@@ -889,9 +894,15 @@ class TelegramRestrictedMediaDownloaderSession(Session):
                 if show_waiting:
                     ConnectionStatus.enter_busy(_('Waiting for the client connection to be established.'))
                 try:
-                    await asyncio.wait_for(self.is_started.wait(), self.WAIT_TIMEOUT)
-                except asyncio.TimeoutError:
-                    pass
+                    if wait_ready is not None:
+                        await wait_ready()
+                    else:
+                        try:
+                            await asyncio.wait_for(self.is_started.wait(), self.WAIT_TIMEOUT)
+                        except asyncio.TimeoutError:
+                            pass
+                    if auth_key_gone is not None and auth_key_gone.is_set():
+                        raise AuthKeyNotFound(_('Auth key not found in the system. Try again or delete your session file and log in again with your phone number or bot token.'))
                 finally:
                     if show_waiting:
                         ConnectionStatus.leave_busy()

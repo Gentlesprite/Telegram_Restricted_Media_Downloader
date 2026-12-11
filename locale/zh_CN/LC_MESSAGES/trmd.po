@@ -1283,6 +1283,9 @@ msgstr "账号已失效,已删除旧会话文件,请重启软件。"
 msgid "Account invalid; manually delete the session directory: \"{session_directory}\", then restart the software."
 msgstr "账号已失效,请手动删除会话目录:\"{session_directory}\"后重启软件。"
 
+msgid "Auth key not found in the system. Try again or delete your session file and log in again with your phone number or bot token."
+msgstr "系统中未找到auth key。请重试,或删除会话文件后使用手机号码或bot token重新登录。"
+
 msgid "🔗 No valid link found, program exited."
 msgstr "🔗 没有找到有效链接,程序已退出。"
 
