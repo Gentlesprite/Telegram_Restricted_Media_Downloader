@@ -954,9 +954,9 @@ body.paused .dot.active {
     margin: 12px 0 4px;
 }
 
-/* 上传统计卡只有四项,仍按四列铺满,避免跟着下载统计卡变成六列而留空。 */
+/* 上传统计卡五项,按卡片数一行铺满,与下载侧"列数等于卡片数"的策略一致。 */
 #uploadStat {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
 }
 
 /* 选择器带上[data-filter]以匹配共用基础规则的特异性,保住卡片自身的内边距与圆角。 */
