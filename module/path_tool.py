@@ -359,27 +359,28 @@ def extract_full_extension(filename: Union[str, None]):
     return None
 
 
-def is_compressed_file(filename: Union[str, None]) -> bool:
+def is_split_archive(filename: Union[str, None]) -> bool:
+    """判断是否为分卷压缩包。
+
+    分卷必须保留原始文件名:加message_id前缀会让解压缩软件找不到续卷引用。
+    只认三类明确带卷号的命名,普通压缩包(含.tar.gz等多段扩展名)一律返回False:
+    1. 数字后缀卷号: xxx.zip.001 / xxx.7z.002 / xxx.rar.003 / xxx.tar.gz.004
+    2. 旧式卷号扩展: xxx.r00 / xxx.z01 / xxx.s02 / xxx.t03
+    3. part前缀卷号: xxx.part1.rar / xxx.part01.zip / xxx.part001.7z
+    4. 裸数字卷号: xxx.001 / xxx.002(HJSplit等字节分割器产物,三位以上避免与.s01两位编号冲突)。
     """
-    判断是否为压缩包文件。
-    """
-    if not filename:
+    if not filename or not isinstance(filename, str):
         return False
-
-    # 压缩文件扩展名模式。
-    compressed_patterns = [
-        # 单扩展名压缩格式。
-        r'\.(7z|rar|zip|tar|gz|bz2|xz|arj|cab|lzh|lzma|tgz|tbz2|txz|z|Z)$',
-        # 多段扩展名压缩格式。
-        r'\.(tar\.(gz|bz2|xz)|7z\.\d+|rar\.\d+|zip\.\d+)$',
-        # 旧格式分卷。
-        r'\.(r\d+|z\d+|s\d+|t\d+)$'
+    name = filename.strip()
+    split_patterns = [
+        r'\.(7z|rar|zip|tar(\.(gz|bz2|xz))?)\.\d+$',
+        r'\.[rzst]\d{2,}$',
+        r'\.part\d+\.(7z|rar|zip|tar(\.(gz|bz2|xz))?)$',
+        r'\.\d{3,}$'
     ]
-
-    for pattern in compressed_patterns:
-        if re.search(pattern, filename, re.IGNORECASE):
+    for pattern in split_patterns:
+        if re.search(pattern, name, re.IGNORECASE):
             return True
-
     return False
 
 

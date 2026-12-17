@@ -36,8 +36,8 @@ from module.enums import (
 from module.path_tool import (
     get_extension,
     validate_title,
+    is_split_archive,
     truncate_filename,
-    is_compressed_file,
     extract_full_extension
 )
 
@@ -340,9 +340,9 @@ class DownloadFileName:
                 return self.get_photo_filename()
             elif _mime_type:
                 origin_filename = getattr(document_obj, 'file_name', None)
-                if origin_filename and is_compressed_file(origin_filename):
+                if origin_filename and is_split_archive(origin_filename):
                     log.warning(
-                        _('Compressed file "{filename}" detected; the original filename was kept to ensure integrity (e.g. split archives). Handle name conflicts manually.').format(
+                        _('Split archive "{filename}" detected; the original filename was kept to preserve volume references. Handle name conflicts manually.').format(
                             filename=origin_filename
                         ))
                     return origin_filename
