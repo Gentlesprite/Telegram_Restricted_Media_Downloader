@@ -321,7 +321,7 @@ function groupStatCells(stat) {
         '<span class="cell-remain">' + remainText(remain) + '</span>';
 }
 
-function taskRow(task) {
+function taskRow(task, date) {
     var done = task.percent >= 100;
     // 传输中的任务在全局暂停时改显"已暂停",速度栏由speedText统一显示为破折号。
     var statusText = done ? _('Success') : (lastPaused ? _('Paused') : _('Downloading'));
@@ -329,7 +329,9 @@ function taskRow(task) {
     // data-task-id 供"列表结构未变时就地更新进度",避免每秒整表重建。
     return '<div class="task-row" data-task-id="' + escAttr(task.id) + '">' +
         '<span class="cell-name"><span class="ficon">' + esc(task.type || '📄') + '</span>' +
-        '<span class="fname" title="' + escAttr(task.filename) + '">' + esc(task.filename) + '</span></span>' +
+        '<span class="fname" title="' + escAttr(task.filename) + '">' + esc(task.filename) + '</span>' +
+        (date ? '<span class="gcount">' + esc(date) + '</span>' : '') +
+        '</span>' +
         progressCell(task.percent) +
         '<span class="cell-size">' + dash(task.info) + '</span>' +
         '<span class="cell-speed">' + speedText(task.speed) + '</span>' +
@@ -481,7 +483,7 @@ function linkBlock(link, live) {
     for (var i = 0; i < members.length; i++) {
         var member = members[i];
         var task = member.state === 'downloading' ? live[member.task_id] : null;
-        html += task ? taskRow(task) : memberRow(member);  // 下载中的成员直接复用进度条任务行。
+        html += task ? taskRow(task, member.date) : memberRow(member);  // 下载中的成员直接复用进度条任务行。
     }
     if (members.length === 0) {
         html += '<div class="more">' + _('No messages for this link.') + '</div>';
