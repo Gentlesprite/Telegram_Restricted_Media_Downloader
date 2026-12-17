@@ -107,7 +107,7 @@ body {
 .stat div[data-filter],
 .support-btn,
 .menu-btn,
-#toggleAll,
+#toggleDownload,
 #toggleUpload,
 #toggleStorage {
     padding: 12px 14px;
@@ -127,7 +127,7 @@ body {
 .side-item:hover,
 .support-btn:hover,
 .menu-btn:hover,
-#toggleAll:hover,
+#toggleDownload:hover,
 #toggleUpload:hover,
 #toggleStorage:hover {
     border-color: var(--accent);
@@ -343,7 +343,7 @@ body.paused .logo:hover {
 .side-item:active,
 .support-btn:active,
 .menu-btn:active,
-#toggleAll:active,
+#toggleDownload:active,
 #toggleUpload:active,
 #toggleStorage:active {
     background: rgba(56, 249, 215, .1);
@@ -791,7 +791,7 @@ body.paused .dot.active {
 .side-item,
 .support-btn,
 .menu-btn,
-#toggleAll,
+#toggleDownload,
 #toggleUpload,
 #toggleStorage,
 .tab,
@@ -825,7 +825,7 @@ body.paused .dot.active {
 }
 
 /* 连接状态行:夹在“总进度/速度”行与进度条之间,上下间距与上方保持一致。 */
-#overallStatus, #uploadStatus {
+#downloadStatus, #uploadStatus {
     margin-bottom: 8px;
 }
 
@@ -1058,7 +1058,7 @@ body.paused .dot.active {
 }
 
 /* 折叠与刷新按钮套用dock视觉,但沿用原有尺寸与字重,避免被撑大。 */
-#toggleAll,
+#toggleDownload,
 #toggleUpload,
 #toggleStorage {
     padding: 4px 12px;

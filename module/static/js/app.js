@@ -28,12 +28,12 @@ function applyI18n() {
 
     document.querySelector('#downloadSummary .label').textContent = _('Overall progress');
     document.querySelector('#uploadSummary .label').textContent = _('Overall progress');
-    document.getElementById('overallExtra').textContent = _('No speed');
+    document.getElementById('downloadExtra').textContent = _('No speed');
     document.getElementById('uploadExtra').textContent = _('No speed');
 
     document.querySelector('#page-download .gcount > span:first-child').textContent = _('In progress');
     document.querySelector('#page-download .gcount > span:last-child').textContent = _('tasks');
-    document.getElementById('toggleAll').textContent = _('Collapse all');
+    document.getElementById('toggleDownload').textContent = _('Collapse all');
     document.querySelector('#headName .htext').textContent = _('Channel');
     document.querySelector('#page-download .h-progress .htext').textContent = _('Progress');
     document.querySelector('#headSize .htext').textContent = _('Done / Total');
@@ -161,7 +161,7 @@ var SECTIONS = {
 };
 var PAGES = SECTIONS.download.concat(SECTIONS.upload, SECTIONS.listener, SECTIONS.notice, SECTIONS.storage);  // 下载、上传、通知、记录各一个页面,监听页只在内部切换选项卡。
 var SUMMARY_IDS = {
-    download: {fill: 'overallFill', percent: 'overallPercent', info: 'overallInfo', extra: 'overallExtra', status: 'overallStatus'},
+    download: {fill: 'downloadFill', percent: 'downloadPercent', info: 'downloadInfo', extra: 'downloadExtra', status: 'downloadStatus'},
     upload: {fill: 'uploadFill', percent: 'uploadPercent', info: 'uploadInfo', extra: 'uploadExtra', status: 'uploadStatus'}
 };  // 下载与上传各自独立的总进度面板,避免相互覆盖。
 var SECTION_KEY = 'trmd_section';
@@ -597,7 +597,7 @@ function bindGroups() {
 }
 
 function syncToggleAll() {
-    document.getElementById('toggleAll').textContent = allCollapsed ? _('Expand all') : _('Collapse all');
+    document.getElementById('toggleDownload').textContent = allCollapsed ? _('Expand all') : _('Collapse all');
 }
 
 function syncToggleUpload() {
@@ -3212,7 +3212,7 @@ function render(data, force) {
     // 既避免把隐藏面板涂成0%,也免去每秒对隐藏元素的无谓写入。
     if (currentSection === 'download') {
         renderOverall(data.summary, downloads, SUMMARY_IDS.download);
-        renderStat('stat', [
+        renderStat('downloadStat', [
             statCell(_('Success'), data.count.success, 'ok', 'success', 'download'),
             statCell(_('Failure'), data.count.failure, 'bad', 'failure', 'download'),
             statCell(_('Skip'), data.count.skip, 'skip', 'skip', 'download'),
@@ -4404,7 +4404,7 @@ switchSection(savedSection);
 switchListen(savedListen);
 currentNotice = NOTICE_TABS.indexOf(savedNotice) > -1 ? savedNotice : 'download';
 applyNoticeTab();  // 按保存的选项刷新高亮,此时尚未拉取数据,列表保持空态。
-document.getElementById('toggleAll').onclick = toggleAll;
+document.getElementById('toggleDownload').onclick = toggleAll;
 document.getElementById('toggleUpload').onclick = toggleUploadAll;
 initCols();  // 恢复上次的列宽并生成拖拽分隔条。
 bindPause();  // 绑定全局暂停/恢复按钮。
