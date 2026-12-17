@@ -1616,8 +1616,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 ))
             raise
         if cancelled:
-            safe_delete(temp_path)  # 取消时不保留未完成的分块缓存,避免下次下载误当作断点续传。
-            return file_name
+            return file_name  # 缓存清理统一由完成回调负责。
         if compare_size is None or compare_file_size(a_size=downloaded, b_size=compare_size):
             __cache_temp_size: int = os.path.getsize(temp_path) if os.path.exists(temp_path) else 0
             result: str = safe_replace(origin_file=temp_path, overwrite_file=file_name).get('e_code')
@@ -1807,6 +1806,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                             download_type=valid_dtype
                         )
                     )
+                    # 复用现有item记录协程句柄,网页取消时直接cancel打断任意层级的限流等待。
+                    running_item: Union[dict, None] = task.items.get(message.id)
+                    if running_item is not None:
+                        running_item['task'] = _task
                     self.app.increase_task_num()
                     MetaData.print_current_task_num(
                         prompt=_('[Current download tasks]'),
@@ -1941,6 +1944,8 @@ class TelegramRestrictedMediaDownloader(Bot):
         # 网页取消:成员状态已在请求时置CANCELLED,此处只做计数与进度条收尾,不判定成功也不重试。
         if DownloadTask.is_cancelled(message, message.id):
             DownloadTask.clear_cancel_keys(message, message.id)
+            # 协程被直接cancel时不会走到resume_download末尾的清理,此处统一删除未完成缓存。
+            safe_delete(f'{temp_file_path}.temp')
             if task_id is not None:
                 self.app.decrease_task_num()
                 self.event.set()
@@ -3128,6 +3133,8 @@ class TelegramRestrictedMediaDownloader(Bot):
             result = await self.queue.get()
             try:
                 await result
+            except asyncio.CancelledError:
+                pass  # 网页取消会cancel下载协程,此处仅吞掉冒泡,收尾由完成回调负责。
             except PermissionError as e:
                 log.error(_(
                     'File permission error while processing download task: possibly the temporary '

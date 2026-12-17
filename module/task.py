@@ -346,10 +346,11 @@ class DownloadTask:
                 message = item.get('message')
                 if item.get('status') == DownloadStatus.DOWNLOADING:
                     dl_key: Union[tuple, None] = cls.download_key(message, key)
-                    if dl_key is None:
-                        cls.CANCELLED_KEYS.add(('single', key))
-                    else:
-                        cls.CANCELLED_KEYS.add(dl_key)
+                    cls.CANCELLED_KEYS.add(dl_key if dl_key is not None else ('single', key))
+                    # 复用item里登记的协程句柄,直接cancel打断任意层级的等待(含会话层FloodWait)。
+                    running: Union[object, None] = item.get('task')
+                    if running is not None:
+                        running.cancel()
                 else:
                     cls.DOWNLOADING_KEYS.discard(cls.download_key(message, key))
                 task.set_item_status(message_id=key, status=DownloadStatus.CANCELLED)
