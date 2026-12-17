@@ -3173,7 +3173,7 @@ class KeyboardButton:
                 year_style = pyrogram.enums.ButtonStyle.SUCCESS if _year == selected_year else pyrogram.enums.ButtonStyle.DEFAULT
                 row.append(pyrogram.types.RichMessageButton(
                     text=str(_year),
-                    callback_data=f'set_year_{_dtype}_{_year}_{month}',
+                    callback_data=f'{BotCallbackPrefix.SELECT_MONTH}{_dtype}_{_year}_{month}',
                     style=year_style
                 ))
             keyboard.append(pyrogram.types.InputRichBlockButtons(buttons=row))
@@ -3183,6 +3183,71 @@ class KeyboardButton:
                     text=BotButton.RETURN,
                     # 返回始终回到选中的年份,翻页不会改变它。
                     callback_data=f'set_year_{_dtype}_{selected_year}_{month}'
+                ),
+                pyrogram.types.RichMessageButton(
+                    text=BotButton.CANCEL_TASK,
+                    callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
+                    style=pyrogram.enums.ButtonStyle.DANGER
+                )
+            ])
+        )
+        # 传入chat_id时才挂载任务身份,避免影响其他复用此日历的场合。
+        if chat_id is not None:
+            keyboard = attach_task(keyboard, chat_id)
+        try:
+            await self.callback_query.message.edit_text(
+                rich_message=pyrogram.types.InputRichMessage(
+                    blocks=[
+                        pyrogram.types.InputRichBlockParagraph(
+                            text=rich_text(extract_message_text(self.callback_query.message))
+                        ),
+                        *keyboard
+                    ],
+                    skip_entity_detection=True
+                )
+            )
+        except MessageNotModified:
+            pass
+
+    async def month_keyboard(
+            self,
+            dtype: Union[CalenderKeyboard, str],
+            year: int,
+            month: int,
+            chat_id=None
+    ):
+        # 月份键盘以4列展示一年12个月,点击月份即回到该年该月的日历。
+        keyboard: list = []
+        if dtype == CalenderKeyboard.START_TIME_BUTTON:
+            _dtype = 'start'
+        elif dtype == CalenderKeyboard.END_TIME_BUTTON:
+            _dtype = 'end'
+        else:
+            return None
+        # 顶部年份按钮可点击,点击后回到年份选择面板,方便选错年份时重选。
+        keyboard.append(pyrogram.types.InputRichBlockButtons(buttons=[
+            pyrogram.types.RichMessageButton(
+                str(year),
+                callback_data=f'{BotCallbackPrefix.SELECT_YEAR}{_dtype}_{year}_{month}_{year}'
+            )
+        ]))
+        for row_start in range(1, 13, 4):
+            row = []
+            for _month in range(row_start, row_start + 4):
+                # 当前月份用绿色按钮标记,与其余月份区分。
+                month_style = pyrogram.enums.ButtonStyle.SUCCESS if _month == month else pyrogram.enums.ButtonStyle.DEFAULT
+                row.append(pyrogram.types.RichMessageButton(
+                    text=f'{_month:02d}',
+                    callback_data=f'{BotCallbackPrefix.SET_MONTH}{_dtype}_{year}_{_month}',
+                    style=month_style
+                ))
+            keyboard.append(pyrogram.types.InputRichBlockButtons(buttons=row))
+        keyboard.append(
+            pyrogram.types.InputRichBlockButtons(buttons=[
+                pyrogram.types.RichMessageButton(
+                    text=BotButton.RETURN,
+                    # 返回回到年份选择,并沿用当前选中的年份与月份。
+                    callback_data=f'{BotCallbackPrefix.SELECT_YEAR}{_dtype}_{year}_{month}_{year}'
                 ),
                 pyrogram.types.RichMessageButton(
                     text=BotButton.CANCEL_TASK,
@@ -4123,6 +4188,8 @@ class DownloadChatHandler(CallbackHandler):
         BotCallbackPrefix.ADJUST_STEP,
         BotCallbackPrefix.SELECT_YEAR,
         BotCallbackPrefix.SET_YEAR,
+        BotCallbackPrefix.SELECT_MONTH,
+        BotCallbackPrefix.SET_MONTH,
         BotCallbackPrefix.DROP_KEYWORD,
         BotCallbackPrefix.IGNORE_KEYWORD,
         BotCallbackPrefix.TOGGLE_TOPIC,
@@ -4344,12 +4411,53 @@ class DownloadChatHandler(CallbackHandler):
                 month = int(parts[-1])
                 selected_year = year
             await kb.year_keyboard(dtype=dtype, year=year, month=month, selected_year=selected_year, chat_id=chat_id)
-            log.info(_('Opened year selection, selected year: {year}, {month} month.').format(
+            log.info(_('Opened year selection, selected year: {year}, selected month: {month} month.').format(
                 year=selected_year,
                 month=month
             ))
         elif data.startswith(BotCallbackPrefix.SET_YEAR):
             # 选定年份后回到日历视图,回调数据形如"set_year_{start|end}_{所选年}_{当前月}"。
+            parts = data.split('_')
+            dtype = None
+            if 'start' in data:
+                dtype = CalenderKeyboard.START_TIME_BUTTON
+            elif 'end' in data:
+                dtype = CalenderKeyboard.END_TIME_BUTTON
+            year = int(parts[-2])
+            month = int(parts[-1])
+            start_time, end_time = self.__get_update_time(downloader, chat_id)
+            selected_time = start_time if dtype == CalenderKeyboard.START_TIME_BUTTON else end_time
+            selected_date = selected_time.strftime('%Y-%m-%d %H:%M:%S') if isinstance(
+                selected_time,
+                datetime.datetime
+            ) else None
+            await kb.calendar_keyboard(
+                year=year,
+                month=month,
+                dtype=dtype,
+                selected_date=selected_date,
+                chat_id=chat_id
+            )
+            log.info(_('Date switched to {year} year, {month} month.').format(year=year, month=month))
+        elif data.startswith(BotCallbackPrefix.SELECT_MONTH):
+            # 点击年份后打开月份选择,回调数据形如"select_month_{start|end}_{所选年}_{当前月}"。
+            parts = data.split('_')
+            dtype = None
+            if 'start' in data:
+                dtype = CalenderKeyboard.START_TIME_BUTTON
+            elif 'end' in data:
+                dtype = CalenderKeyboard.END_TIME_BUTTON
+            year = int(parts[-2])
+            month = int(parts[-1])
+            await kb.month_keyboard(dtype=dtype, year=year, month=month, chat_id=chat_id)
+            log.info(
+                _('Opened month selection, selected year: {year}, selected month: {month} month.').format(
+                    year=year,
+                    month=month
+                )
+            )
+        elif data.startswith(BotCallbackPrefix.SET_MONTH):
+            # 选定月份后回到日历,回调数据形如"set_month_{start|end}_{所选年}_{所选月}"。
             parts = data.split('_')
             dtype = None
             if 'start' in data:

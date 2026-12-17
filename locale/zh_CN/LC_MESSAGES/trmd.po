@@ -2717,8 +2717,11 @@ msgstr "❌`{prompt_string}`打印失败。\n(具体原因请前往终端查看�
 msgid "Date switched to {year} year, {month} month."
 msgstr "日期切换为{year}年,{month}月。"
 
-msgid "Opened year selection, selected year: {year}, {month} month."
-msgstr "打开年份选择,选中年份:{year}年,{month}月。"
+msgid "Opened year selection, selected year: {year}, selected month: {month} month."
+msgstr "打开年份选择,选中年份:{year}年,选中月份:{month}月。"
+
+msgid "Opened month selection, selected year: {year}, selected month: {month} month."
+msgstr "打开月份选择,选中年份:{year}年,选中月份:{month}月。"
 
 msgid "❌`{prompt_string}` export failed.\n(see the terminal for details)"
 msgstr "❌`{prompt_string}`导出失败。\n(具体原因请前往终端查看报错信息)"

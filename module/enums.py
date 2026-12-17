@@ -1730,6 +1730,8 @@ class BotCallbackPrefix:
     ADJUST_STEP: str = 'adjust_step_'
     SELECT_YEAR: str = 'select_year_'
     SET_YEAR: str = 'set_year_'
+    SELECT_MONTH: str = 'select_month_'
+    SET_MONTH: str = 'set_month_'
     DROP_KEYWORD: str = 'drop_keyword_'
     IGNORE_KEYWORD: str = 'ignore_keyword'
     TOGGLE_TOPIC: str = 'toggle_topic_'
