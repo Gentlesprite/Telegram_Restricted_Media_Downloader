@@ -60,6 +60,7 @@ from module import (
 from module.remote import rc
 from module.language import _
 from module.notice import NoticeHub
+from module.parser import PARSE_ARGS
 from module.config import GlobalConfig
 from module.path_tool import safe_scan_directory_file
 from module.stdio import (
@@ -84,7 +85,8 @@ from module.utils import (
     get_valid_chat_id,
     format_limited_text,
     parse_task_callback,
-    extract_message_text
+    extract_message_text,
+    is_production_environment
 )
 from module.enums import (
     Issues,
@@ -2195,7 +2197,7 @@ class Bot:
                 )
             )
             self.is_bot_running: bool = True
-            await self.send_message_to_bot(text='/start')
+            None if getattr(PARSE_ARGS, 'test', False) and is_production_environment() else await self.send_message_to_bot(text='/start')  # @formatter:off
             return _('🤖「Bot」started successfully ({bot_notice_state}).').format(
                 bot_notice_state=BotButton.CLOSE_NOTICE if self.gc.config.get(
                     BotCallbackText.NOTICE) else BotButton.OPEN_NOTICE
@@ -4463,7 +4465,7 @@ class DownloadChatHandler(CallbackHandler):
                 )
             )
         elif data.startswith(BotCallbackPrefix.SET_MONTH):
-            # 选定月份后回到日历,回调数据形如"set_month_{start|end}_{所选年}_{所选月}"。
+            # 选定月份后回到日历,回调数据形如set_month_{start|end}_{所选年}_{所选月}。
             parts = data.split('_')
             dtype = None
             if 'start' in data:
