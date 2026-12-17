@@ -679,11 +679,12 @@ class Web:
             item: dict = task.items.get(message_id) or {}
             meta: dict = self.format_queue_message(item, member.get('state')) if item else {}
             result.append({
-                'name': member.get('name') or meta.get('name') or _('Message {message_id}').format(
+                # 队列中的消息以实时解析的meta为准,避免默认占位名称遮挡真实文件名。
+                'name': meta.get('name') or member.get('name') or _('Message {message_id}').format(
                     message_id=message_id
                 ),
-                'size': member.get('size') or meta.get('size') or '',
-                'size_byte': int(member.get('size_byte') or 0),
+                'size': meta.get('size') or member.get('size') or '',
+                'size_byte': int(meta.get('size_byte') or member.get('size_byte') or 0),
                 'date': member.get('date') or meta.get('date') or '',
                 'state': member.get('state') or DownloadStatus.PENDING,
                 'task_id': member.get('task_id'),
@@ -703,15 +704,17 @@ class Web:
     def parse_queue_message(self, item: dict) -> dict:
         """解析排队消息的名称、大小与日期。"""
         message = item.get('message')
-        result: dict = {'name': _('Message ') + str(getattr(message, 'id', '')), 'size': '', 'date': ''}
+        result: dict = {'name': _('Message ') + str(getattr(message, 'id', '')), 'size': '', 'size_byte': 0, 'date': ''}
         try:
             result['date'] = str(getattr(message, 'date', '') or '')[:10]
             if self.app is None:
                 return result
             dtype: Union[str, None] = get_message_dtype(message, self.app.download_type)
             if dtype:
+                file_size: int = getattr(getattr(message, dtype), 'file_size', 0)
                 result['name'] = str(split_path(self.app.get_temp_file_path(message, dtype)).get('file_name'))
-                result['size'] = MetaData.suitable_units_display(getattr(getattr(message, dtype), 'file_size', 0))
+                result['size'] = MetaData.suitable_units_display(file_size)
+                result['size_byte'] = file_size
         except Exception as e:
             log.debug(_('Error parsing queued messages due to "{error}"').format(error=e))
         return result
