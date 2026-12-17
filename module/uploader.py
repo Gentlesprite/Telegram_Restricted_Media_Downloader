@@ -272,6 +272,14 @@ class TelegramUploader:
             try:
                 media, upload_task = await self.upload_queue.get()
 
+                # 分片上传完成后、worker取出前可能被网页取消:跳过不入cache、不发送,
+                # 否则已取消的成员仍会进media_group_cache,导致相册发出已取消的内容。
+                if upload_task.status == UploadStatus.CANCELLED:
+                    log.info(_('[Upload Worker] Skipped cancelled upload task, file="{file}".').format(
+                        file=upload_task.file_name
+                    ))
+                    continue
+
                 log.info(
                     _('[Upload Worker] Got upload task, chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}').format(
                         chat_id=upload_task.chat_id,
@@ -381,6 +389,13 @@ class TelegramUploader:
                     await self.pause_event.wait()
                     continue
                 await asyncio.sleep(1)  # 每1秒检查一次。
+
+                # 成员入cache后才被网页取消时,created_count已排除它,但cache里仍留着其media。
+                # 判定前同步剔除,避免collected_count偏大导致created==collected永不成立、整组相册卡死。
+                cache = media_group_cache.get(media_group_id, {})
+                for task in list(UploadTask.TASKS):
+                    if task.message_id in message_ids and task.status == UploadStatus.CANCELLED:
+                        cache.pop(task.message_id, None)
 
                 # 检查两个条件：
                 # 1. 所有需要上传的文件都已创建UploadTask（没有文件还在下载中）。
@@ -659,6 +674,9 @@ class TelegramUploader:
         if file_path in UploadTask.UPLOADING_KEYS:
             entry = UploadTask.UPLOADING_KEYS[file_path]
             await entry['event'].wait()
+            # 等待主导任务期间可能被网页取消:此时不能复用其媒体发出,也不能继续注册为新的主导任务。
+            if upload_task.status == UploadStatus.CANCELLED:
+                return
             if (
                     entry['success']
                     and entry['media'] is not None
@@ -675,6 +693,14 @@ class TelegramUploader:
         file_size = upload_task.file_size
         # 全局暂停时不占用上传名额,等待恢复后再继续;名额满时按原逻辑等待空位。
         while True:
+            if upload_task.status == UploadStatus.CANCELLED:
+                # 上面已登记UPLOADING_KEYS,提前退出必须配平,否则后续同文件任务永久等在这个event上。
+                entry = UploadTask.UPLOADING_KEYS.get(file_path)
+                if entry is not None:
+                    entry['success'] = False
+                    entry['event'].set()
+                    UploadTask.UPLOADING_KEYS.pop(file_path, None)
+                return
             if self.app.is_paused:
                 await self.pause_event.wait()
                 continue
@@ -707,6 +733,7 @@ class TelegramUploader:
                 )
             )
         )
+        upload_task._task_handle = _task  # 复用实例属性保存句柄,网页取消时直接cancel。
         _task.add_done_callback(
             partial(
                 self.upload_complete_callback,
@@ -791,8 +818,10 @@ class TelegramUploader:
                 entry['success'] = False
                 entry['event'].set()
             UploadTask.UPLOADING_KEYS.pop(upload_task.file_path, None)
-            if not isinstance(e, asyncio.CancelledError):
-                # 被取消的任务(如退出软件)不是终态,不登记记录。
+            if isinstance(e, asyncio.CancelledError):
+                # 网页取消时已由request_cancel置CANCELLED,此处不重复赋值、不登记记录。
+                pass
+            else:
                 self.__storage_upload(
                     upload_task=upload_task,
                     status=UploadStatus.FAILURE,

@@ -51,6 +51,7 @@ function applyI18n() {
     document.querySelector('#page-upload .h-speed .htext').textContent = _('Speed');
     document.querySelector('#page-upload .h-remain .htext').textContent = _('Remaining time');
     document.querySelector('#page-upload .h-status .htext').textContent = _('Status');
+    document.querySelector('#page-upload .h-action .htext').textContent = _('Action');
 
     document.querySelector('[data-listen="forward"]').textContent = _('Forward');
     document.querySelector('[data-listen="download"]').textContent = _('Download');
@@ -210,21 +211,24 @@ var UPLOAD_TEXT = {
     uploading: 'Uploading',
     success: 'Success',
     sent: 'Sent',
-    failure: 'Failure'
+    failure: 'Failure',
+    cancelled: 'Cancelled'
 };
 var UPLOAD_CLASS = {
     pending: 'status-pending',
     uploading: 'status-running',
     success: 'status-done',
     sent: 'status-done',
-    failure: 'status-failed'
+    failure: 'status-failed',
+    cancelled: 'status-cancelled'
 };
 var UPLOAD_ICON = {
     pending: '⏳',
     uploading: '📤',
     success: '✅',
     sent: '✅',
-    failure: '❌'
+    failure: '❌',
+    cancelled: '🚫'
 };
 var collapsed = {};
 var allCollapsed = false;
@@ -325,9 +329,9 @@ function groupStatCells(stat) {
         '<span class="cell-remain">' + remainText(remain) + '</span>';
 }
 
-// 取消按钮:data-cancel-scope区分生效范围,事件委托统一在#download上处理。
+// 取消按钮:data-cancel-scope区分生效范围,事件委托统一在#download与#upload上处理。
 // 独占下载表新增的末列"操作",与监听板块的按钮列对齐;不可取消时返回空单元格保持列数一致。
-function cancelButton(scope, link, messageId, chatId) {
+function cancelButton(scope, link, messageId, chatId, filePath) {
     var attrs = ' data-cancel-scope="' + scope + '"';
     if (link !== undefined && link !== null) {
         attrs += ' data-cancel-link="' + escAttr(link) + '"';
@@ -338,12 +342,27 @@ function cancelButton(scope, link, messageId, chatId) {
     if (cancelChatId(chatId) !== null) {
         attrs += ' data-cancel-chat="' + escAttr(chatId) + '"';
     }
+    if (filePath !== undefined && filePath !== null) {
+        attrs += ' data-cancel-file-path="' + escAttr(filePath) + '"';
+    }
+    // 上传侧的按钮提示用"取消上传",下载侧保持"取消下载"。
+    var tip = scope === 'upload' || scope === 'upload-channel' ? _('Cancel upload') : _('Cancel download');
     return '<span class="cell-action"><button class="btn-del btn-cancel" type="button" title="' +
-        escAttr(_('Cancel download')) + '"' + attrs + '>✖</button></span>';
+        escAttr(tip) + '"' + attrs + '>✖</button></span>';
 }
 
 function emptyActionCell() {
     return '<span class="cell-action"></span>';
+}
+
+function filesCancelled(files) {
+    var n = 0;
+    for (var i = 0; i < (files || []).length; i++) {
+        if ((files[i].state || 'pending') === 'cancelled') {
+            n += 1;
+        }
+    }
+    return n;
 }
 
 function cancelChatId(value) {
@@ -755,7 +774,8 @@ var UPLOAD_EMPTY_TEXT = {
     success: 'No successful uploads.',
     failure: 'No failed uploads.',
     uploading: 'No uploads in progress.',
-    pending: 'No queued uploads.'
+    pending: 'No queued uploads.',
+    cancelled: 'No cancelled uploads.'
 };
 
 function statCell(label, value, cls, filter, scope) {
@@ -821,11 +841,14 @@ function matchUploadState(file, filter) {
     if (filter === 'failure') {
         return state === 'failure';
     }
+    if (filter === 'cancelled') {
+        return state === 'cancelled';
+    }
     if (filter === 'uploading') {
         return !uploadDone(file) && state === 'uploading';
     }
     if (filter === 'pending') {
-        return !uploadDone(file) && state !== 'failure' && state !== 'uploading';
+        return !uploadDone(file) && state !== 'failure' && state !== 'cancelled' && state !== 'uploading';
     }
     return true;  // 文件总数等:不过滤。
 }
@@ -2694,7 +2717,7 @@ async function cancelTask(scope, link, messageId, chatId) {
     }
     cancelling = true;
     try {
-        var res = await fetch('/api/task/cancel', {
+        var res = await fetch('/api/download/cancel', {
             method: 'POST',
             headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
             body: JSON.stringify(payload)
@@ -2725,6 +2748,62 @@ function bindCancel() {
             target.getAttribute('data-cancel-link'),
             target.getAttribute('data-cancel-message'),
             target.getAttribute('data-cancel-chat')
+        );
+    }, true);
+}
+
+var cancellingUpload = false;
+
+async function cancelUploadTask(scope, chatId, filePath) {
+    if (cancellingUpload) {
+        return;
+    }
+    var payload = {};
+    var confirmText;
+    if (scope === 'upload') {
+        payload.file_path = filePath;
+        confirmText = _('Cancel this upload?');
+    } else {
+        payload.chat_id = chatId;
+        confirmText = _('Cancel all uploads in this channel?');
+    }
+    var ok = await askConfirm(confirmText, _('Cancel upload'));
+    if (!ok) {
+        return;
+    }
+    cancellingUpload = true;
+    try {
+        var res = await fetch('/api/upload/cancel', {
+            method: 'POST',
+            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!data.status) {
+            window.alert(_('Operation failed due to "{error}"').replace('{error}', data.e_code || _('Unknown error.')));
+        }
+    } catch (e) {
+        window.alert(_('Operation failed due to "{error}"').replace('{error}', _('Unable to connect to the program')));
+    }
+    cancellingUpload = false;
+    refresh();
+}
+
+function bindCancelUpload() {
+    var box = document.getElementById('upload');
+    if (!box) {
+        return;
+    }
+    box.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.classList || !target.classList.contains('btn-cancel')) {
+            return;
+        }
+        event.stopPropagation();
+        cancelUploadTask(
+            target.getAttribute('data-cancel-scope'),
+            target.getAttribute('data-cancel-chat'),
+            target.getAttribute('data-cancel-file-path')
         );
     }, true);
 }
@@ -2800,18 +2879,19 @@ function getUploadGroups(tasks) {
         group.percent = group.total_byte ?
             Math.round(group.done_byte / group.total_byte * 1000) / 10 : 0;
         group.stat = groupStat(group.files, {});
+        group.remaining = group.count - group.complete - group.failed - filesCancelled(group.files);
     }
     return groups;
 }
 
 function uploadSummary(tasks) {
-    var total = 0;  // 总量只统计未失败的上传文件,失败文件退出进度基数。
+    var total = 0;  // 总量只统计未失败未取消的上传文件,两者退出进度基数。
     var done = 0;
     var speed = 0;
     for (var i = 0; i < tasks.length; i++) {
         var file = tasks[i];
-        if (file.state === 'failure') {
-            continue;  // 失败文件不再计入总量与速度,避免进度被拉低。
+        if (file.state === 'failure' || file.state === 'cancelled') {
+            continue;
         }
         var size = Number(file.size_byte) || 0;
         total += size;
@@ -2832,11 +2912,13 @@ function uploadSummary(tasks) {
 }
 
 function uploadCount(tasks) {
-    var count = {success: 0, failure: 0, uploading: 0, pending: 0, active: 0};
+    var count = {success: 0, failure: 0, uploading: 0, pending: 0, cancelled: 0, active: 0};
     for (var i = 0; i < tasks.length; i++) {
         var state = tasks[i].state;
         if (state === 'failure') {
             count.failure += 1;
+        } else if (state === 'cancelled') {
+            count.cancelled += 1;
         } else if (uploadDone(tasks[i])) {
             count.success += 1;
         } else {
@@ -2869,6 +2951,7 @@ function uploadRow(file) {
         progress = '<span class="cell-progress"><span class="pct dash">—</span></span>';
     }
     // data-upload-id 供"上传列表结构未变时就地更新进度",避免每秒整表重建。
+    var cancel = state === 'pending' || state === 'uploading' ? cancelButton('upload', null, null, null, file.path) : emptyActionCell();
     return '<div class="task-row member-row" data-upload-id="' +
         escAttr(file.task_id || file.path || file.file) + '">' +
         '<span class="cell-name"><span class="ficon">' + (UPLOAD_ICON[state] || '⏳') + '</span>' +
@@ -2878,6 +2961,7 @@ function uploadRow(file) {
         '<span class="cell-speed">' + speedText(file.speed) + '</span>' +
         '<span class="cell-remain">' + remainText(file.remaining) + '</span>' +
         '<span class="cell-status ' + cls + '" title="' + escAttr(file.error) + '">' + text + '</span>' +
+        cancel +
         '</div>';
 }
 
@@ -2911,6 +2995,8 @@ function uploadBlock(group) {
         groupStatCells(group.stat) +
         // 组头不显示汇总状态,真实状态只在最内层文件行显示。
         '<span class="cell-status status-idle">—</span>' +
+        // 有未完成文件时显示频道级取消,未分组频道没有有效chat_id不显示。
+        (group.remaining && group.channel !== UNGROUPED_NAME ? cancelButton('upload-channel', null, null, group.channel) : emptyActionCell()) +
         '</div>' +
         '<div class="group-body"' + (isCollapsed ? ' style="display:none"' : '') + '>';
     for (var i = 0; i < files.length; i++) {
@@ -2980,7 +3066,8 @@ function renderUpload(uploads) {
         statCell(_('Success'), count.success, 'ok', 'success', 'upload'),
         statCell(_('Failure'), count.failure, 'bad', 'failure', 'upload'),
         statCell(_('Uploading'), count.uploading, 'status-running', 'uploading', 'upload'),
-        statCell(_('Pending'), count.pending, 'queue', 'pending', 'upload')
+        statCell(_('Pending'), count.pending, 'queue', 'pending', 'upload'),
+        statCell(_('Cancelled'), count.cancelled, 'status-cancelled', 'cancelled', 'upload')
     ]);
     return count.active;
 }
@@ -4322,6 +4409,7 @@ document.getElementById('toggleUpload').onclick = toggleUploadAll;
 initCols();  // 恢复上次的列宽并生成拖拽分隔条。
 bindPause();  // 绑定全局暂停/恢复按钮。
 bindCancel();  // 绑定取消下载按钮(顶层、内层、最内层)。
+bindCancelUpload();  // 绑定取消上传按钮(频道、单文件)。
 initNameTip();  // 悬停文件名时显示完整名称。
 initBackgroundGradient();  // 启动 Telegram 风格的动画渐变背景。
 

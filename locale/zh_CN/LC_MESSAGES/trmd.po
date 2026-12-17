@@ -3089,6 +3089,9 @@ msgstr "取消"
 msgid "Cancel download"
 msgstr "取消下载"
 
+msgid "Cancel upload"
+msgstr "取消上传"
+
 msgid "Cancel this download?"
 msgstr "确定取消该下载任务?"
 
@@ -3097,6 +3100,15 @@ msgstr "确定取消该链接下的全部下载任务?"
 
 msgid "Cancel all downloads in this channel?"
 msgstr "确定取消该频道下的全部下载任务?"
+
+msgid "Cancel this upload?"
+msgstr "确定取消该上传任务?"
+
+msgid "Cancel all uploads in this channel?"
+msgstr "确定取消该频道下的全部上传任务?"
+
+msgid "No cancelled uploads."
+msgstr "暂无已取消的上传任务。"
 
 msgid "OK"
 msgstr "确定"

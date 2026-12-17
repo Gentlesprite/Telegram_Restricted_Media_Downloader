@@ -108,6 +108,7 @@ class UploadStatus:
     SUCCESS: str = 'success'
     FAILURE: str = 'failure'
     SENT: str = 'sent'
+    CANCELLED: str = 'cancelled'
 
 
 class NoticeType:

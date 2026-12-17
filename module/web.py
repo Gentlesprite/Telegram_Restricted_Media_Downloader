@@ -137,8 +137,10 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_set_config()
         elif self.path.startswith('/api/pause'):
             self.__response_set_pause()  # 三个历史路径等价:统一入口,多项改动只落盘一次。
-        elif self.path.startswith('/api/task/cancel'):
+        elif self.path.startswith('/api/download/cancel'):
             self.__response_cancel_task()
+        elif self.path.startswith('/api/upload/cancel'):
+            self.__response_cancel_upload()
         else:
             self.send_error(404)
 
@@ -405,6 +407,22 @@ class WebHandler(BaseHTTPRequestHandler):
                 link=payload.get('link'),
                 message_id=payload.get('message_id'),
                 chat_id=payload.get('chat_id')
+            )
+        self.__response_body(
+            body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
+    def __response_cancel_upload(self) -> None:
+        """处理取消上传任务的请求。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        payload: dict = self.__read_json()
+        if web is None:
+            body: dict = {'status': False, 'e_code': _('Web panel not ready.')}
+        else:
+            body: dict = web.cancel_upload_task(
+                chat_id=payload.get('chat_id'),
+                file_path=payload.get('file_path')
             )
         self.__response_body(
             body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
@@ -1060,6 +1078,30 @@ class Web:
         if loop is None or not loop.is_running():
             return {'status': False, 'e_code': _('Downloader not running, cannot cancel tasks.')}
         loop.call_soon_threadsafe(self.downloader.cancel_task_from_web, link, message_id, chat_id)
+        return {'status': True}
+
+    def cancel_upload_task(
+            self,
+            chat_id: Union[str, int, None] = None,
+            file_path: Union[str, None] = None
+    ) -> dict:
+        """按网页面板请求取消上传任务。
+
+        与下载取消同理,通过call_soon_threadsafe投递到事件循环线程执行。
+
+        Args:
+            chat_id: 频道ID,单独给出时取消该频道下全部上传。
+            file_path: 文件路径,给出时取消单个上传任务;两者均不给出时取消全部。
+
+        Returns:
+            dict: status为是否受理成功,失败时e_code为失败原因。
+        """
+        if self.downloader is None:
+            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+        loop: Union[AbstractEventLoop, None] = self.downloader.loop
+        if loop is None or not loop.is_running():
+            return {'status': False, 'e_code': _('Downloader not running, cannot cancel tasks.')}
+        loop.call_soon_threadsafe(self.downloader.cancel_upload_from_web, chat_id, file_path)
         return {'status': True}
 
     @staticmethod

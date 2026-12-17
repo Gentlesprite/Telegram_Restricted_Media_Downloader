@@ -1447,6 +1447,14 @@ class TelegramRestrictedMediaDownloader(Bot):
         """由网页面板触发取消下载,只做状态标记,传输循环会在下一分块或暂停轮询时响应。"""
         return DownloadTask.request_cancel(link=link, message_id=message_id, chat_id=chat_id)
 
+    @staticmethod
+    def cancel_upload_from_web(
+            chat_id: Union[str, int, None] = None,
+            file_path: Union[str, None] = None
+    ) -> int:
+        """由网页面板触发取消上传,标记状态并cancel分片协程,worker会跳过已取消的任务。"""
+        return UploadTask.request_cancel(chat_id=chat_id, file_path=file_path)
+
     async def resume_download(
             self,
             message: pyrogram.types.Message,

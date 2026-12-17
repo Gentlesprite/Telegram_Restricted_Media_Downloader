@@ -1672,6 +1672,11 @@ body.resizing {
     --cols: minmax(0, 1fr) 210px 148px 92px 84px 64px 40px;
 }
 
+/* 上传表同样在状态列之后多一个操作列。 */
+.list-upload {
+    --cols: minmax(0, 1fr) 210px 148px 92px 84px 64px 40px;
+}
+
 /* 取消按钮现在独占末列,沿用btn-del尺寸,只保留flex-none防止被压缩。 */
 .btn-cancel {
     flex: none;

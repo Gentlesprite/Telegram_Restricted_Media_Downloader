@@ -527,6 +527,7 @@ class UploadTask:
         self.sha256: str = calc_sha256(file_path=self.file_path)
         self.prompt: str = ''
         self.task_id: Union[int, None] = None  # 进度条任务ID,供网页面板关联上传进度。
+        self._task_handle: Union[asyncio.Task, None] = None  # 上传协程句柄,网页取消时直接cancel打断等待。
 
     def __setattr__(self, name, value):
         if name.startswith('_'):
@@ -665,6 +666,33 @@ class UploadTask:
         self.file_part = []
         self.save_json()
 
+    @classmethod
+    def request_cancel(
+            cls,
+            chat_id: Union[str, int, None] = None,
+            file_path: Union[str, None] = None
+    ) -> int:
+        """请求取消上传,返回实际取消的任务数。
+
+        chat_id给出时取消该频道下全部上传,file_path给出时取消单个文件;两者均不给取消全部。
+        排队中的任务直接置CANCELLED,上传中的任务同时cancel协程句柄打断分片上传。
+        媒体组成员被取消后,send_media_group的计数与worker收集会自动跳过,不会卡死相册。
+        """
+        cancelled: int = 0
+        for task in list(cls.TASKS):
+            if task.status not in (UploadStatus.PENDING, UploadStatus.UPLOADING):
+                continue
+            if chat_id is not None and str(task.chat_id) != str(chat_id):
+                continue
+            if file_path is not None and task.file_path != file_path:
+                continue
+            task.status = UploadStatus.CANCELLED
+            handle = task._task_handle
+            if handle is not None and not handle.done():
+                handle.cancel()
+            cancelled += 1
+        return cancelled
+
     @staticmethod
     def has_pending_media_group_tasks(
             message_ids: Optional[set] = None,
@@ -707,7 +735,8 @@ class UploadTask:
 
         count = 0
         for task in UploadTask.TASKS:
-            if task.message_id in message_ids and task.status not in (UploadStatus.SENT, UploadStatus.FAILURE):
+            if task.message_id in message_ids and task.status not in (UploadStatus.SENT, UploadStatus.FAILURE,
+                                                                      UploadStatus.CANCELLED):
                 count += 1
 
         return count
