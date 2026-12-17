@@ -1448,8 +1448,8 @@ class TelegramRestrictedMediaDownloader(Bot):
                 result: str = safe_replace(origin_file=file_name, overwrite_file=temp_path).get('e_code')
                 log.warning(result) if result is not None else None
                 log.warning(
-                    _('Incomplete file, size: {get_file_size_file_name_}/{compare_size}; renaming as cache: "{file_name}" -> "{temp_path}".').format(
-                        get_file_size_file_name_=get_file_size(file_name),
+                    _('Incomplete file, size: {file_size}/{compare_size}; renaming as cache: "{file_name}" -> "{temp_path}".').format(
+                        file_size=get_file_size(file_name),
                         compare_size=compare_size,
                         file_name=file_name,
                         temp_path=temp_path
