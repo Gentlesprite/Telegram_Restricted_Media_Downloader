@@ -277,7 +277,7 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
 
         while True:
             first_name = (await ainput(_('Enter the [#f08a5d]「first name」[/#f08a5d]:'))).strip()
-            last_name = (await ainput(_('Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip): '))).strip()
+            last_name = (await ainput(_('Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip):'))).strip()
 
             try:
                 signed_up = await self.sign_up(

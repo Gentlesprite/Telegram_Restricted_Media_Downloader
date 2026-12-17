@@ -695,8 +695,8 @@ msgstr "请输入[#f08a5d]「恢复代码」[/#f08a5d]:"
 msgid "Enter the [#f08a5d]「first name」[/#f08a5d]:"
 msgstr "输入[#f08a5d]「名字」[/#f08a5d]:"
 
-msgid "Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip): "
-msgstr "输入[#f9ed69]「姓氏」[/#f9ed69](为空代表跳过): "
+msgid "Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip):"
+msgstr "输入[#f9ed69]「姓氏」[/#f9ed69](为空代表跳过):"
 
 msgid "Reconnecting"
 msgstr "正在重连"
