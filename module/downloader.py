@@ -1605,8 +1605,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                                 seconds=amount
                             )
                         )
-                        await asyncio.sleep(amount)
-                        ConnectionStatus.leave_flood()
+                        try:
+                            await asyncio.sleep(amount)
+                        finally:
+                            ConnectionStatus.leave_flood()  # 取消打断sleep时也必须配对,否则限流计数泄漏、状态栏永久残留。
         except PermissionError as e:
             log.error(
                 _('Unable to open temporary file "{temp_path}" in "{mode}" mode due to "{error}"').format(
