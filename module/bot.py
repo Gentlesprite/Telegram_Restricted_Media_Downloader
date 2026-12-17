@@ -1169,6 +1169,7 @@ class Bot:
         ]
         if web is not None:
             web_link: str = f'{web.protocol}://{web.LOCAL_IP}:{web.port}'
+            login_link: str = f'{web_link}/login?token={web.token}'
             blocks.append(pyrogram.types.InputRichBlockSectionHeading(
                 text=_('🌐 Web configuration'),
                 size=1
@@ -1194,6 +1195,11 @@ class Bot:
                     [
                         pyrogram.types.RichBlockTableCell(text=_('Link')),
                         pyrogram.types.RichBlockTableCell(text=pyrogram.types.RichTextUrl(text=web_link, url=web_link))
+                    ],
+                    [
+                        pyrogram.types.RichBlockTableCell(text=_('Passwordless login link')),
+                        pyrogram.types.RichBlockTableCell(
+                            text=pyrogram.types.RichTextUrl(text=login_link, url=login_link))
                     ]
                 ],
                 is_bordered=True,

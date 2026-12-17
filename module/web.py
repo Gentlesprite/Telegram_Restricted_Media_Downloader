@@ -102,6 +102,9 @@ class WebHandler(BaseHTTPRequestHandler):
         if self.path.startswith('/trmd.mo'):
             self.__response_mo()
             return
+        if urlparse(self.path).path == '/login':
+            self.__response_login_link()
+            return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
             if self.__check_auth() is False:  # noqa.
@@ -221,6 +224,19 @@ class WebHandler(BaseHTTPRequestHandler):
             content_type='application/json; charset=utf-8',
             status=200 if ok else 401
         )
+
+    def __response_login_link(self) -> None:
+        """处理一键登录链接:令牌有效则下发长期Cookie并重定向首页,同时记住登录态。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        query: dict = parse_qs(urlparse(self.path).query)
+        token: str = (query.get('token') or [''])[0]
+        if web is not None and web.check_session(token):
+            self.remember_session = True
+        self.send_response(302)
+        self.send_header('Location', '/')
+        self.send_header('Content-Length', '0')
+        self.__response_session_cookie()
+        self.end_headers()
 
     def __response_session_cookie(self) -> None:
         """下发或清除Cookie。
@@ -593,7 +609,8 @@ class Web:
                 [_('Port'), self.port],
                 [_('Username'), self.username],
                 [_('Password'), self.password],
-                [_('Link'), f'{self.protocol}://{Web.LOCAL_IP}:{self.port}']
+                [_('Link'), f'{self.protocol}://{Web.LOCAL_IP}:{self.port}'],
+                [_('Passwordless login link'), f'{self.protocol}://{Web.LOCAL_IP}:{self.port}/login?token={self.token}']
             ],
             show_lines=True
         ).print_meta()

@@ -1454,6 +1454,9 @@ msgstr "下载器未运行，无法移除监听。"
 msgid "Web config"
 msgstr "Web配置"
 
+msgid "Passwordless login link"
+msgstr "免密登录链接"
+
 msgid "Web panel stopped."
 msgstr "网页面板已停止。"
 
