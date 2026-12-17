@@ -3071,6 +3071,9 @@ msgstr "频道 / 消息"
 msgid "Message ID"
 msgstr "消息ID"
 
+msgid "Completion date"
+msgstr "完成日期"
+
 msgid "Scan with WeChat or Alipay to support the author. Your support keeps this project going."
 msgstr "微信或支付宝扫码支持作者，您的支持是我持续更新的动力。"
 
