@@ -326,6 +326,7 @@ class StatisticalTable:
         success_tasks = len([t for t in tasks if t.status == UploadStatus.SUCCESS])
         failure_tasks = len([t for t in tasks if t.status == UploadStatus.FAILURE])
         sent_tasks = len([t for t in tasks if t.status == UploadStatus.SENT])
+        cancelled_tasks = len([t for t in tasks if t.status == UploadStatus.CANCELLED])
         delete_tasks = len([t for t in tasks if getattr(t, 'with_delete', False)])
         total_tasks = len(tasks)
         total_size = sum(task.file_size for task in tasks)
@@ -335,6 +336,7 @@ class StatisticalTable:
             [_('Success'), success_tasks],
             [_('Failure'), failure_tasks],
             [_('Sent'), sent_tasks],
+            [_('Cancelled'), cancelled_tasks],
             [_('Auto-delete'), delete_tasks],
             [_('Total'), total_tasks]
         ]
