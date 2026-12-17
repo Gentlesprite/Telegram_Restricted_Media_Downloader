@@ -131,7 +131,7 @@ class DownloadTask:
             task.update_member(  # 登记链接成员,包括下载完成后仍需展示的消息。
                 message_id=key,
                 status=DownloadStatus.PENDING if re_enqueue else None,
-                date=str(getattr(_message, 'date', '') or '')[:10]
+                date=str(getattr(_message, 'date', '') or '')
             )
             item: Union[dict, None] = task.items.get(key)
             if item is None:

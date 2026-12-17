@@ -706,7 +706,7 @@ class Web:
         message = item.get('message')
         result: dict = {'name': _('Message ') + str(getattr(message, 'id', '')), 'size': '', 'size_byte': 0, 'date': ''}
         try:
-            result['date'] = str(getattr(message, 'date', '') or '')[:10]
+            result['date'] = str(getattr(message, 'date', '') or '')
             if self.app is None:
                 return result
             dtype: Union[str, None] = get_message_dtype(message, self.app.download_type)

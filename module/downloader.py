@@ -1751,7 +1751,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                         name=file_name,
                         size=format_file_size,
                         size_byte=sever_file_size,
-                        date=str(getattr(message, 'date', '') or '')[:10],
+                        date=str(getattr(message, 'date', '') or ''),
                         task_id=task_id
                     )
                     _task = self.loop.create_task(
@@ -1814,7 +1814,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                             name=file_name,
                             size=format_file_size,
                             size_byte=sever_file_size,
-                            date=str(getattr(message, 'date', '') or '')[:10],
+                            date=str(getattr(message, 'date', '') or ''),
                             note=_error
                         )
                     else:
@@ -1918,7 +1918,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                         name=file_name,
                         size=format_file_size,
                         size_byte=sever_file_size,
-                        date=str(getattr(message, 'date', '') or '')[:10]
+                        date=str(getattr(message, 'date', '') or '')
                     )
                 self.storage_download(
                     message=message,
@@ -1964,7 +1964,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                             name=file_name,
                             size=format_file_size,
                             size_byte=sever_file_size,
-                            date=str(getattr(message, 'date', '') or '')[:10]
+                            date=str(getattr(message, 'date', '') or '')
                         )
                     self.storage_download(
                         message=message,
