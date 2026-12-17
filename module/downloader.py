@@ -1438,6 +1438,15 @@ class TelegramRestrictedMediaDownloader(Bot):
                 error=e
             ))
 
+    @staticmethod
+    def cancel_task_from_web(
+            link: Union[str, int, None] = None,
+            message_id: Union[int, str, None] = None,
+            chat_id: Union[int, str, None] = None
+    ) -> int:
+        """由网页面板触发取消下载,只做状态标记,传输循环会在下一分块或暂停轮询时响应。"""
+        return DownloadTask.request_cancel(link=link, message_id=message_id, chat_id=chat_id)
+
     async def resume_download(
             self,
             message: pyrogram.types.Message,
@@ -1482,6 +1491,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                         compare_size=compare_size
                     ))
         downloaded = os.path.getsize(temp_path) if os.path.exists(temp_path) else 0  # 获取已下载的字节数。
+        cancelled: bool = False  # 网页发起取消时中止后续写入,保留已接收分块交由完成回调清理。
         if downloaded == 0:
             mode = 'wb'
         else:
@@ -1531,12 +1541,27 @@ class TelegramRestrictedMediaDownloader(Bot):
                                 download_type=download_type
                         )) as chunks:
                             async for chunk in chunks:
+                                # 网页取消:立即停止写入,不把未完成的分块落盘为正式文件。
+                                if DownloadTask.is_cancelled(message, getattr(message, 'id', None)):
+                                    cancelled = True
+                                    break
                                 # 全局暂停时挂起当前传输,恢复后从中断处继续。
-                                if self.app.is_paused:
-                                    await self.pause_event.wait()
+                                # 用超时轮询而非纯wait,使暂停期间发起的取消能在半个轮询周期内响应。
+                                while self.app.is_paused:
+                                    try:
+                                        await asyncio.wait_for(self.pause_event.wait(), timeout=0.5)
+                                    except asyncio.TimeoutError:
+                                        pass
+                                    if DownloadTask.is_cancelled(message, getattr(message, 'id', None)):
+                                        cancelled = True
+                                        break
+                                if cancelled:
+                                    break
                                 f.write(chunk)
                                 downloaded += len(chunk)
                                 progress(downloaded, *progress_args)
+                        if cancelled:
+                            break
                         break
                     except AuthBytesInvalid as e:
                         log.warning(
@@ -1590,6 +1615,9 @@ class TelegramRestrictedMediaDownloader(Bot):
                     error=e
                 ))
             raise
+        if cancelled:
+            safe_delete(temp_path)  # 取消时不保留未完成的分块缓存,避免下次下载误当作断点续传。
+            return file_name
         if compare_size is None or compare_file_size(a_size=downloaded, b_size=compare_size):
             __cache_temp_size: int = os.path.getsize(temp_path) if os.path.exists(temp_path) else 0
             result: str = safe_replace(origin_file=temp_path, overwrite_file=file_name).get('e_code')
@@ -1903,13 +1931,22 @@ class TelegramRestrictedMediaDownloader(Bot):
             diy_download_type,
             _future
     ):
-        # 下载结束(成功/跳过/失败)后释放该消息的占用标记,允许其他任务继续处理同一条消息。
+        # 下载结束(成功/跳过/失败/取消)后释放该消息的占用标记,允许其他任务继续处理同一条消息。
         dl_key = DownloadTask.download_key(message)
         if dl_key is not None:
             DownloadTask.DOWNLOADING_KEYS.discard(dl_key)
         download_task: Union[DownloadTask, None] = DownloadTask.get(link)
         if download_task is not None:
             download_task.remove_item(message_id=message.id)  # 处理完毕,从队列中移除。
+        # 网页取消:成员状态已在请求时置CANCELLED,此处只做计数与进度条收尾,不判定成功也不重试。
+        if DownloadTask.is_cancelled(message, message.id):
+            DownloadTask.clear_cancel_keys(message, message.id)
+            if task_id is not None:
+                self.app.decrease_task_num()
+                self.event.set()
+                self.pb.progress.remove_task(task_id=task_id)
+                self.queue.task_done()  # 与排队下载任务的queue.get配对,跳过路径未入队不能调用。
+            return None, None
         if task_id is None:
             if retry_count == 0:
                 console.log(

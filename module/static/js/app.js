@@ -40,6 +40,7 @@ function applyI18n() {
     document.querySelector('#page-download .h-speed .htext').textContent = _('Speed');
     document.querySelector('#page-download .h-remain .htext').textContent = _('Remaining time');
     document.querySelector('#page-download .h-status .htext').textContent = _('Status');
+    document.querySelector('#page-download .h-action .htext').textContent = _('Action');
 
     document.querySelector('#page-upload .gcount > span:first-child').textContent = _('In progress');
     document.querySelector('#page-upload .gcount > span:last-child').textContent = _('tasks');
@@ -180,21 +181,24 @@ var STATE_TEXT = {
     downloading: 'Downloading',
     success: 'Success',
     skip: 'Skip',
-    failure: 'Failure'
+    failure: 'Failure',
+    cancelled: 'Cancelled'
 };
 var STATE_CLASS = {
     pending: 'status-pending',
     downloading: 'status-running',
     success: 'status-done',
     skip: 'status-skip',
-    failure: 'status-failed'
+    failure: 'status-failed',
+    cancelled: 'status-cancelled'
 };
 var STATE_ICON = {
     pending: '⏳',
     downloading: '📥',
     success: '✅',
     skip: '⏭',
-    failure: '❌'
+    failure: '❌',
+    cancelled: '🚫'
 };
 
 var HEAD_LABELS = ['Channel', 'Channel / Link', 'Channel / Link / Name'];  // 表头首列随当前展开的层级变化。
@@ -321,7 +325,32 @@ function groupStatCells(stat) {
         '<span class="cell-remain">' + remainText(remain) + '</span>';
 }
 
-function taskRow(task, date) {
+// 取消按钮:data-cancel-scope区分生效范围,事件委托统一在#download上处理。
+// 独占下载表新增的末列"操作",与监听板块的按钮列对齐;不可取消时返回空单元格保持列数一致。
+function cancelButton(scope, link, messageId, chatId) {
+    var attrs = ' data-cancel-scope="' + scope + '"';
+    if (link !== undefined && link !== null) {
+        attrs += ' data-cancel-link="' + escAttr(link) + '"';
+    }
+    if (messageId !== undefined && messageId !== null) {
+        attrs += ' data-cancel-message="' + escAttr(messageId) + '"';
+    }
+    if (cancelChatId(chatId) !== null) {
+        attrs += ' data-cancel-chat="' + escAttr(chatId) + '"';
+    }
+    return '<span class="cell-action"><button class="btn-del btn-cancel" type="button" title="' +
+        escAttr(_('Cancel download')) + '"' + attrs + '>✖</button></span>';
+}
+
+function emptyActionCell() {
+    return '<span class="cell-action"></span>';
+}
+
+function cancelChatId(value) {
+    return value !== undefined && value !== null && value !== '' && value !== UNGROUPED_NAME ? value : null;
+}
+
+function taskRow(task, date, link, messageId) {
     var done = task.percent >= 100;
     // 传输中的任务在全局暂停时改显"已暂停",速度栏由speedText统一显示为破折号。
     var statusText = done ? _('Success') : (lastPaused ? _('Paused') : _('Downloading'));
@@ -337,10 +366,11 @@ function taskRow(task, date) {
         '<span class="cell-speed">' + speedText(task.speed) + '</span>' +
         '<span class="cell-remain">' + remainText(task.remaining) + '</span>' +
         '<span class="cell-status ' + statusClass + '">' + statusText + '</span>' +
+        cancelButton('message', link, messageId) +
         '</div>';
 }
 
-function memberRow(item) {
+function memberRow(item, link) {
     var state = item.state || 'pending';
     var text = _(STATE_TEXT[state] || 'Pending');
     var cls = STATE_CLASS[state] || 'status-pending';
@@ -353,6 +383,8 @@ function memberRow(item) {
     } else {
         progress = '<span class="cell-progress"><span class="pct dash">—</span></span>';
     }
+    // 仅排队与下载中的消息可取消,终态消息保留空操作单元格以维持列数。
+    var cancel = state === 'pending' || state === 'downloading' ? cancelButton('message', link, item.message_id) : emptyActionCell();
     return '<div class="task-row member-row">' +
         '<span class="cell-name"><span class="ficon">' + (STATE_ICON[state] || '⏳') + '</span>' +
         '<span class="fname" title="' + escAttr(item.name) + '">' + esc(item.name) + '</span>' +
@@ -363,6 +395,7 @@ function memberRow(item) {
         '<span class="cell-speed">—</span>' +
         '<span class="cell-remain">—</span>' +
         '<span class="cell-status ' + cls + '">' + text + '</span>' +
+        cancel +
         '</div>';
 }
 
@@ -430,12 +463,15 @@ function channelBlock(group, live) {
         '<span class="ficon">📺</span>' +
         '<span class="gname" title="' + escAttr(_(group.name || group.channel)) + '">' +
         esc(_(group.name || group.channel)) + '</span>' +
-        '<span class="gcount">' + _('{count} link(s)').replace('{count}', group.count) + '</span></span>' +
+        '<span class="gcount">' + _('{count} link(s)').replace('{count}', group.count) + '</span>' +
+        '</span>' +
         progressCell(group.percent) +
         '<span class="cell-size">' + countText(group.complete, group.member, group.remaining, group.failed) + '</span>' +
         groupStatCells(stat) +
         // 组头不显示汇总状态,真实状态只在最内层成员行显示。
         '<span class="cell-status status-idle">—</span>' +
+        // 未分组频道没有有效chat_id,不显示频道级取消,避免误触发全局取消。
+        (group.remaining && group.channel !== UNGROUPED_NAME ? cancelButton('channel', null, null, group.channel) : emptyActionCell()) +
         '</div>' +
         '<div class="group-body"' + (isCollapsed ? ' style="display:none"' : '') + '>';
     var body = '';
@@ -472,18 +508,20 @@ function linkBlock(link, live) {
         '<span class="cell-name"><span class="arrow"></span>' +
         '<span class="ficon">🔗</span>' +
         '<span class="fname" title="' + escAttr(link.link) + '">' + esc(link.link) + '</span>' +
-        '<span class="gcount">' + _('{pending} pending / {total} total').replace('{pending}', link.queue_total || 0).replace('{total}', link.total || 0) + '</span></span>' +
+        '<span class="gcount">' + _('{pending} pending / {total} total').replace('{pending}', link.queue_total || 0).replace('{total}', link.total || 0) + '</span>' +
+        '</span>' +
         progressCell(link.percent) +
         '<span class="cell-size">' + countText(link.complete, link.member, link.remaining, link.failed) + '</span>' +
         groupStatCells(stat) +
         // 组头不显示汇总状态,真实状态只在最内层成员行显示。
         '<span class="cell-status status-idle">—</span>' +
+        (link.queue_total ? cancelButton('link', link.link) : emptyActionCell()) +
         '</div>' +
         '<div class="group-body"' + (isCollapsed ? ' style="display:none"' : '') + '>';
     for (var i = 0; i < members.length; i++) {
         var member = members[i];
         var task = member.state === 'downloading' ? live[member.task_id] : null;
-        html += task ? taskRow(task, member.date) : memberRow(member);  // 下载中的成员直接复用进度条任务行。
+        html += task ? taskRow(task, member.date, link.link, member.message_id) : memberRow(member, link.link);  // 下载中的成员直接复用进度条任务行。
     }
     if (members.length === 0) {
         html += '<div class="more">' + _('No messages for this link.') + '</div>';
@@ -709,6 +747,7 @@ var DOWNLOAD_EMPTY_TEXT = {
     success: 'No successful downloads.',
     failure: 'No failed downloads.',
     skip: 'No skipped downloads.',
+    cancelled: 'No cancelled downloads.',
     active: 'No downloads in progress.',
     queue: 'No queued downloads.'
 };
@@ -744,6 +783,9 @@ function matchDownloadState(member) {
     }
     if (filter === 'skip') {
         return state === 'skip';
+    }
+    if (filter === 'cancelled') {
+        return state === 'cancelled';
     }
     if (filter === 'active') {
         return state === 'downloading';
@@ -2627,6 +2669,66 @@ async function setPause(paused) {
     refresh();  // 切换后刷新快照,与后端状态对齐。
 }
 
+var cancelling = false;  // 取消请求进行中时忽略重复点击,避免同一批任务被反复提交。
+
+async function cancelTask(scope, link, messageId, chatId) {
+    if (cancelling) {
+        return;
+    }
+    var payload = {};
+    var confirmText;
+    if (scope === 'message') {
+        payload.link = link;
+        payload.message_id = messageId;
+        confirmText = _('Cancel this download?');
+    } else if (scope === 'link') {
+        payload.link = link;
+        confirmText = _('Cancel all downloads in this link?');
+    } else if (scope === 'channel') {
+        payload.chat_id = chatId;
+        confirmText = _('Cancel all downloads in this channel?');
+    }
+    var ok = await askConfirm(confirmText, _('Cancel download'));
+    if (!ok) {
+        return;
+    }
+    cancelling = true;
+    try {
+        var res = await fetch('/api/task/cancel', {
+            method: 'POST',
+            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (!data.status) {
+            window.alert(_('Operation failed due to "{error}"').replace('{error}', data.e_code || _('Unknown error.')));
+        }
+    } catch (e) {
+        window.alert(_('Operation failed due to "{error}"').replace('{error}', _('Unable to connect to the program')));
+    }
+    cancelling = false;
+    refresh();  // 取消后立即刷新,让已取消的成员状态尽快显示。
+}
+
+function bindCancel() {
+    var box = document.getElementById('download');
+    // 必须用捕获阶段:分组条的onclick绑定在自身,冒泡到#download前就已触发折叠;
+    // 捕获阶段先于目标自身处理,stopPropagation才能真正阻止折叠。
+    box.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.classList || !target.classList.contains('btn-cancel')) {
+            return;
+        }
+        event.stopPropagation();
+        cancelTask(
+            target.getAttribute('data-cancel-scope'),
+            target.getAttribute('data-cancel-link'),
+            target.getAttribute('data-cancel-message'),
+            target.getAttribute('data-cancel-chat')
+        );
+    }, true);
+}
+
 function renderPauseState(isPaused) {
     var btn = document.getElementById('btnPause');
     // 暂停标志挂在 body 上,供徽标等纯 CSS 元素取色,不必为它们单独写 JS 改样式。
@@ -3028,7 +3130,8 @@ function render(data, force) {
             statCell(_('Failure'), data.count.failure, 'bad', 'failure', 'download'),
             statCell(_('Skip'), data.count.skip, 'skip', 'skip', 'download'),
             statCell(_('Downloading'), downloads, 'status-running', 'active', 'download'),
-            statCell(_('Pending'), countQueueMembers(data.links), 'queue', 'queue', 'download')
+            statCell(_('Pending'), countQueueMembers(data.links), 'queue', 'queue', 'download'),
+            statCell(_('Cancelled'), data.count.cancelled, 'status-cancelled', 'cancelled', 'download')
         ]);
     }
     lastUploadActive = renderUpload(data.uploads || []);
@@ -4218,6 +4321,7 @@ document.getElementById('toggleAll').onclick = toggleAll;
 document.getElementById('toggleUpload').onclick = toggleUploadAll;
 initCols();  // 恢复上次的列宽并生成拖拽分隔条。
 bindPause();  // 绑定全局暂停/恢复按钮。
+bindCancel();  // 绑定取消下载按钮(顶层、内层、最内层)。
 initNameTip();  // 悬停文件名时显示完整名称。
 initBackgroundGradient();  // 启动 Telegram 风格的动画渐变背景。
 

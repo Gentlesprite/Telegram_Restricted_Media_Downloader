@@ -3086,6 +3086,18 @@ msgstr "确认操作"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Cancel download"
+msgstr "取消下载"
+
+msgid "Cancel this download?"
+msgstr "确定取消该下载任务?"
+
+msgid "Cancel all downloads in this link?"
+msgstr "确定取消该链接下的全部下载任务?"
+
+msgid "Cancel all downloads in this channel?"
+msgstr "确定取消该频道下的全部下载任务?"
+
 msgid "OK"
 msgstr "确定"
 
@@ -3145,6 +3157,9 @@ msgstr "暂无失败的下载任务。"
 
 msgid "No skipped downloads."
 msgstr "暂无跳过的下载任务。"
+
+msgid "No cancelled downloads."
+msgstr "暂无已取消的下载任务。"
 
 msgid "No downloads in progress."
 msgstr "暂无下载中的任务。"
@@ -3271,6 +3286,9 @@ msgstr "{pending}个未完成 / 共{total}个"
 
 msgid "Paused"
 msgstr "已暂停"
+
+msgid "Cancelled"
+msgstr "已取消"
 
 msgid "Testing speed"
 msgstr "正在测速"

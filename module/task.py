@@ -47,6 +47,7 @@ class DownloadTask:
     ORDER: list = []  # 链接首次出现的顺序,调度器按此顺序派发。
     DOWNLOADING_KEYS: set = set()  # (chat_id, message_id) -> 正在下载中的消息,防止不同链接(如媒体组与组内单条?single)并发下载同一消息导致数据竞争。
     PENDING_ENQUEUE: set = set()  # 已发起解析但尚未入队的链接,解析期间该消息在任务体系中不存在任何对象,供上传侧媒体组轮询判定"是否还有成员未入队"。
+    CANCELLED_KEYS: set = set()  # (chat_id, message_id) -> 网页发起取消的下载消息,resume_download每收到一块即检查并中止,完成回调据此跳过成功判定与重试。
 
     def __init__(self, link: Union[str, int]):
         self.link: str = str(link)
@@ -57,6 +58,7 @@ class DownloadTask:
         self.file_name: set = set()
         self.error_msg: dict = {}
         self.fail_id: set = set()  # 已彻底失败(重试耗尽)的消息ID。
+        self.cancel_id: set = set()  # 已由网页取消的消息ID,与fail_id一样退出进度基数但不计入成功或失败统计。
         self.items: dict = {}  # 消息ID -> 待下载消息(dict,字段见add_item)。
         self.member_info: dict = {}  # 消息ID -> 该链接下消息的展示信息与状态,完成后不移除。
         self.max_retry: int = 0  # 该任务锁定的下载重试上限(首次创建时写入,重试沿用);0表示尚未锁定。
@@ -66,6 +68,11 @@ class DownloadTask:
     def fail_num(self) -> int:
         """彻底失败(重试耗尽)的文件数。"""
         return len(self.fail_id)
+
+    @property
+    def cancel_num(self) -> int:
+        """已取消的文件数。"""
+        return len(self.cancel_id)
 
     @classmethod
     def get_or_create(cls, link: Union[str, int]) -> 'DownloadTask':
@@ -114,6 +121,7 @@ class DownloadTask:
             if retry_count != 0 and key != retry_id:
                 continue  # 重试时只保留需要重试的那条消息,避免整个媒体组被重复排队。
             task.remove_fail(message_id=key)  # 重新排队(含重试)时,清除该消息的失败记录。
+            task.cancel_id.discard(key)  # 重新排队时清除此前的取消标记,避免进度基数被多扣。
             existing: Union[dict, None] = task.items.get(key)
             current_status: Optional[str] = existing.get('status') if existing else None
             # 正在下载中的消息不降级为排队:避免面板把"下载中"误显示为"队列中",也避免被调度器重复拉起。
@@ -301,6 +309,65 @@ class DownloadTask:
         而提前发出不完整的相册,迟到的成员再被单独发送,故解析期间在此登记。
         """
         return bool(cls.PENDING_ENQUEUE)
+
+    @classmethod
+    def is_cancelled(cls, message: Union['pyrogram.types.Message', None],
+                     message_id: Union[int, str, None] = None) -> bool:
+        """判断消息是否已被网页取消,用于传输循环逐块检查。"""
+        key: Union[tuple, None] = cls.download_key(message, message_id)
+        if key is None:
+            message_id = int(message_id) if isinstance(message_id, (int, str)) else getattr(message, 'id', None)
+            return message_id is not None and ('single', message_id) in cls.CANCELLED_KEYS
+        return key in cls.CANCELLED_KEYS
+
+    @classmethod
+    def request_cancel(
+            cls,
+            link: Union[str, int, None] = None,
+            message_id: Union[int, str, None] = None,
+            chat_id: Union[int, str, None] = None
+    ) -> int:
+        """请求取消下载,返回实际标记的待取消消息数。
+
+        link与message_id均给出时取消单条消息,只给出link时取消该链接,均不给出时取消全部。
+        排队中的消息直接置为CANCELLED,下载中的消息登记到CANCELLED_KEYS由传输循环中止。
+        """
+        cancelled: int = 0
+        for task in list(cls.TASKS.values()):
+            if link is not None and task.link != str(link):
+                continue
+            if chat_id is not None and str(task.chat_id) != str(chat_id):
+                continue
+            for key, item in list(task.items.items()):
+                if message_id is not None and key != int(message_id):
+                    continue
+                if item.get('status') not in (DownloadStatus.PENDING, DownloadStatus.DOWNLOADING):
+                    continue
+                message = item.get('message')
+                if item.get('status') == DownloadStatus.DOWNLOADING:
+                    dl_key: Union[tuple, None] = cls.download_key(message, key)
+                    if dl_key is None:
+                        cls.CANCELLED_KEYS.add(('single', key))
+                    else:
+                        cls.CANCELLED_KEYS.add(dl_key)
+                else:
+                    cls.DOWNLOADING_KEYS.discard(cls.download_key(message, key))
+                task.set_item_status(message_id=key, status=DownloadStatus.CANCELLED)
+                task.cancel_id.add(key)
+                cancelled += 1
+        return cancelled
+
+    @classmethod
+    def clear_cancel_keys(cls, message: Union['pyrogram.types.Message', None],
+                          message_id: Union[int, str, None] = None) -> None:
+        """下载结束(成功或取消)后清除该消息的取消登记,避免残留标记影响后续重试。"""
+        key: Union[tuple, None] = cls.download_key(message, message_id)
+        if key is not None:
+            cls.CANCELLED_KEYS.discard(key)
+        inner_id: Union[int, None] = int(message_id) if isinstance(message_id, (int, str)) else getattr(message, 'id',
+                                                                                                        None)
+        if inner_id is not None:
+            cls.CANCELLED_KEYS.discard(('single', inner_id))
 
     def add_file_name(self, file_name: str) -> None:
         """记录已完成的文件名,并同步完成数。"""

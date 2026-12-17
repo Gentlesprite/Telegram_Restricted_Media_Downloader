@@ -99,6 +99,7 @@ class DownloadStatus:
     FAILURE: str = 'failure'
     SKIP: str = 'skip'
     RETRY: str = 'retry'
+    CANCELLED: str = 'cancelled'
 
 
 class UploadStatus:

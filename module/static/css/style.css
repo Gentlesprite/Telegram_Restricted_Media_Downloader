@@ -15,6 +15,7 @@
     --danger: #ff5c7a;
     --warn: #ffc857;
     --info: #7fb3ff;  /* 队列蓝,统计卡的"队列"数字同色 */
+    --cancelled: #b39ddb;  /* 取消紫,统计卡的"已取消"数字与列表"已取消"文案共用,与其余状态色区分 */
     --paused: #ff9f43;  /* 暂停橙,顶栏按钮与列表"已暂停"共用,避免两处各用各的色 */
     --paused-rgb: 255, 159, 67;  /* 暂停橙的 RGB 分量,供半透明背景与边框使用 */
     --cols: minmax(0, 1fr) 210px 148px 92px 84px 64px;
@@ -948,9 +949,14 @@ body.paused .dot.active {
 /* 统计 */
 .stat {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 10px;
     margin: 12px 0 4px;
+}
+
+/* 上传统计卡只有四项,仍按四列铺满,避免跟着下载统计卡变成六列而留空。 */
+#uploadStat {
+    grid-template-columns: repeat(4, 1fr);
 }
 
 /* 选择器带上[data-filter]以匹配共用基础规则的特异性,保住卡片自身的内边距与圆角。 */
@@ -1661,6 +1667,16 @@ body.resizing {
     color: var(--danger);
 }
 
+/* 下载表在状态列之后多一个操作列,与监听板块的末列对齐方式一致。 */
+.list-download {
+    --cols: minmax(0, 1fr) 210px 148px 92px 84px 64px 40px;
+}
+
+/* 取消按钮现在独占末列,沿用btn-del尺寸,只保留flex-none防止被压缩。 */
+.btn-cancel {
+    flex: none;
+}
+
 /* 分组 */
 .group {
     border-bottom: 1px solid rgba(36, 43, 57, .6);
@@ -1883,6 +1899,10 @@ body.resizing {
     color: var(--danger);
 }
 
+.status-cancelled {
+    color: var(--cancelled);
+}
+
 .status-skip {
     color: var(--warn);
 }
@@ -1997,6 +2017,10 @@ body.resizing {
 
 @media (max-width: 620px) {
     .stat {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    #uploadStat {
         grid-template-columns: repeat(2, 1fr);
     }
 }

@@ -137,6 +137,8 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_set_config()
         elif self.path.startswith('/api/pause'):
             self.__response_set_pause()  # 三个历史路径等价:统一入口,多项改动只落盘一次。
+        elif self.path.startswith('/api/task/cancel'):
+            self.__response_cancel_task()
         else:
             self.send_error(404)
 
@@ -392,6 +394,23 @@ class WebHandler(BaseHTTPRequestHandler):
             content_type='application/json; charset=utf-8'
         )
 
+    def __response_cancel_task(self) -> None:
+        """处理取消下载任务的请求。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        payload: dict = self.__read_json()
+        if web is None:
+            body: dict = {'status': False, 'e_code': _('Web panel not ready.')}
+        else:
+            body: dict = web.cancel_task(
+                link=payload.get('link'),
+                message_id=payload.get('message_id'),
+                chat_id=payload.get('chat_id')
+            )
+        self.__response_body(
+            body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
     def __response_static(self) -> None:
         """返回网页模板与静态目录下的文件。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
@@ -635,8 +654,8 @@ class Web:
         }
 
     def get_count(self) -> dict:
-        """聚合下载任务的成功、失败、跳过数量。"""
-        count: dict = {'success': 0, 'failure': 0, 'skip': 0}
+        """聚合下载任务的成功、失败、跳过与取消数量。"""
+        count: dict = {'success': 0, 'failure': 0, 'skip': 0, 'cancelled': 0}
         if self.app is None:
             return count
         for name, value in list(vars(self.app).items()):
@@ -653,6 +672,7 @@ class Web:
         for _task in list(DownloadTask.TASKS.values()):
             if -1 in _task.fail_id:
                 count['failure'] += 1
+            count['cancelled'] += len(_task.cancel_id)
         return count
 
     def get_link_progress(self) -> list:
@@ -663,11 +683,13 @@ class Web:
                 member_num: int = int(task.member_num or 0)
                 complete_num: int = int(task.complete_num or 0)
                 fail_num: int = int(task.fail_num or 0)
+                cancel_num: int = int(task.cancel_num or 0)
                 members: list = self.get_members(task=task)
                 unfinished: int = len(
                     [i for i in members if i.get('state') in Web.UNFINISHED_STATE]
                 )
-                base_num: int = max(member_num - fail_num, 0)  # 彻底失败的成员退出进度基数,避免进度永远到不了100%。
+                # 彻底失败与主动取消的成员都退出进度基数,避免进度永远到不了100%。
+                base_num: int = max(member_num - fail_num - cancel_num, 0)
                 result.append({
                     'link': str(link),
                     'channel': str(task.chat_id or ''),
@@ -675,7 +697,8 @@ class Web:
                     'complete': complete_num,
                     'member': member_num,
                     'failed': fail_num,
-                    'remaining': max(member_num - complete_num - fail_num, 0),
+                    'cancelled': cancel_num,
+                    'remaining': max(member_num - complete_num - fail_num - cancel_num, 0),
                     'queue': members,
                     'queue_total': unfinished,
                     'total': len(members),
@@ -705,6 +728,7 @@ class Web:
                 'date': member.get('date') or meta.get('date') or '',
                 'state': member.get('state') or DownloadStatus.PENDING,
                 'task_id': member.get('task_id'),
+                'message_id': message_id,
                 'note': member.get('note') or ''
             })
         return result
@@ -1011,6 +1035,33 @@ class Web:
         loop.call_soon_threadsafe(apply, paused)  # 投递到事件循环线程执行,无需等待即可确认已入队。
         return {'status': True}
 
+    def cancel_task(
+            self,
+            link: Union[str, int, None] = None,
+            message_id: Union[int, str, None] = None,
+            chat_id: Union[int, str, None] = None
+    ) -> dict:
+        """按网页面板请求取消下载任务。
+
+        取消需要标记任务状态并登记传输取消键,必须在下载器的事件循环线程内完成,
+        因此通过call_soon_threadsafe把请求投递到事件循环执行。
+
+        Args:
+            link: 链接,与message_id同时给出时取消该链接下指定消息,单独给出时取消整个链接。
+            message_id: 消息ID,需与link同时给出。
+            chat_id: 频道ID,单独给出时取消该频道下全部下载;三者均不给出时取消全部。
+
+        Returns:
+            dict: status为是否受理成功,失败时e_code为失败原因。
+        """
+        if self.downloader is None:
+            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+        loop: Union[AbstractEventLoop, None] = self.downloader.loop
+        if loop is None or not loop.is_running():
+            return {'status': False, 'e_code': _('Downloader not running, cannot cancel tasks.')}
+        loop.call_soon_threadsafe(self.downloader.cancel_task_from_web, link, message_id, chat_id)
+        return {'status': True}
+
     @staticmethod
     def __check_number_pair(
             values: Union[dict, None],
@@ -1279,8 +1330,8 @@ class Web:
             for member in link.get('queue') or []:
                 state: str = str(member.get('state') or '')
                 note: str = str(member.get('note') or '')
-                if state == DownloadStatus.FAILURE:
-                    continue  # 彻底失败的成员不再计入总量与速度,避免进度被拉低或无法归零。
+                if state in (DownloadStatus.FAILURE, DownloadStatus.CANCELLED):
+                    continue  # 彻底失败与主动取消的成员不再计入总量与速度,避免进度被拉低或无法归零。
                 if state == DownloadStatus.SKIP and note:
                     continue  # 不支持或被忽略的类型(已取消)的跳过成员不再计入总量,因为它们本就不会被下载;文件已存在(已下载)的跳过不带note,仍计入总量。
                 size: int = int(member.get('size_byte') or 0)
