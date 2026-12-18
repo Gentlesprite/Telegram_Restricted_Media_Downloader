@@ -1251,10 +1251,10 @@ msgid "🌫️No valid messages found"
 msgstr "🌫️没有找到任何有效的消息"
 
 msgid "(For private or topic channels, the current account must join the source channel, and the target channel must allow uploads)"
-msgstr "(私密频道或话题频道必须让当前账号加入转发频道,并且目标频道需有上传文件的权限)"
+msgstr "(私密频道或话题频道必须让当前账号加入源频道,并且目标频道需有上传文件的权限)"
 
 msgid "✅Added `listen-and-download` channel:\n"
-msgstr "✅新增`监听下载频道`频道:\n"
+msgstr "✅新增`监听下载频道`:\n"
 
 msgid "✅Added `listen-and-forward` channel:\n{listen_link} ➡️ {target_link}"
 msgstr "✅新增`监听转发`频道:\n{listen_link} ➡️ {target_link}"
@@ -1485,10 +1485,10 @@ msgid "Failed to view listen info.\n(See the terminal for details)"
 msgstr "查看监听信息失败\n(具体原因请前往终端查看报错信息)"
 
 msgid "✅The 「QR code」 for payment has been sent to your 「terminal」 and 「chat」. Thank you for your support!"
-msgstr "✅收款「二维码」已发送至您的「终端」与「对话框」十分感谢您的支持!"
+msgstr "✅收款「二维码」已发送至您的「终端」与「对话框」。十分感谢您的支持!"
 
 msgid "✅The 「QR code」 for payment has been sent to your 「terminal」. Thank you for your support!"
-msgstr "✅收款「二维码」已发送至您的「终端」十分感谢您的支持!"
+msgstr "✅收款「二维码」已发送至您的「终端」。十分感谢您的支持!"
 
 msgid "Failed to enable or disable bot message notifications.\n(See the terminal for details)"
 msgstr "启用或禁用机器人消息通知失败\n(具体原因请前往终端查看报错信息)"
@@ -2301,7 +2301,7 @@ msgid "Shut down on exit {s_s}."
 msgstr "退出后关机已{s_s}。"
 
 msgid "✅`{prompt_string}` has been sent to your 「terminal」 and 「exported」 as a table.\n(Check the `{folder}` folder in the software directory)"
-msgstr "✅`{prompt_string}`已发送至您的「终端」并已「导出」为表格请注意查收。\n(请查看软件目录下`{folder}`文件夹)"
+msgstr "✅`{prompt_string}`已发送至您的「终端」并已「导出」为表格,请注意查收。\n(请查看软件目录下`{folder}`文件夹)"
 
 msgid "Export {t_t} on exit {s_t}."
 msgstr "退出后导出{t_t}已{s_t}。"
@@ -2406,7 +2406,7 @@ msgid "Enter 「api_hash」, last record: 「{last_record}」:"
 msgstr "请输入「api_hash」上一次的记录是:「{last_record}」:"
 
 msgid "Unable to create file: \"{links_file_path}\", check permissions due to \"{error}\""
-msgstr "无法创建文件:\"{links_file_path}\"请排查权限问题,原因:\"{error}\""
+msgstr "无法创建文件:\"{links_file_path}\",请排查权限问题,原因:\"{error}\""
 
 msgid "System proxy auto-filled 「hostname」 as: 「{value}」"
 msgstr "已从系统代理自动获取「hostname」为:「{value}」"
@@ -3183,10 +3183,10 @@ msgid "No messages for this link."
 msgstr "该链接暂无消息。"
 
 msgid "No download records."
-msgstr "暂无下载存储。"
+msgstr "暂无下载存储记录。"
 
 msgid "No upload records."
-msgstr "暂无上传存储。"
+msgstr "暂无上传存储记录。"
 
 msgid "No download records match the filters."
 msgstr "没有符合筛选条件的下载记录。"
