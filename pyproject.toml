@@ -24,6 +24,9 @@ dependencies = [
 [project.scripts]
 TRMD = "trmd.__main__:main"
 
+[tool.uv]
+package = false
+
 [tool.setuptools.dynamic]
 version = {attr = "trmd.__version__"}
 
