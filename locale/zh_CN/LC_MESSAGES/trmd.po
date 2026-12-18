@@ -2121,19 +2121,19 @@ msgid "「Exit tip」: save the parameters just entered? - 「{valid_format}」:
 msgstr "「退出提示」是否需要保存当前已填写的参数? - 「{valid_format}」:"
 
 msgid "Unexpected parameter \"{is_save_config}\", supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{is_save_config}\",支持的参数 - \"{valid_format}\""
+msgstr "意外的参数:\"{is_save_config}\",支持的参数 - 「{valid_format}」"
 
 msgid "An existing configuration was found. Reconfigure it? (will be backed up) - 「{valid_format}」"
 msgstr "检测到已配置完成的配置文件,是否需要重新配置?(配置文件将自动备份) - 「{valid_format}」"
 
 msgid "Unexpected parameter \"{is_re_config}\", supported values - 「{valid_format}」(default n)"
-msgstr "意外的参数:\"{is_re_config}\",支持的参数 - \"{valid_format}\"(默认n)"
+msgstr "意外的参数:\"{is_re_config}\",支持的参数 - 「{valid_format}」(默认n)"
 
 msgid "Unexpected parameter \"{is_change_account}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{is_change_account}\",支持的参数 - \"{valid_format}\"!"
+msgstr "意外的参数:\"{is_change_account}\",支持的参数 - 「{valid_format}」!"
 
 msgid "Unexpected parameter \"{choice}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{choice}\",支持的参数 - \"{valid_format}\"!"
+msgstr "意外的参数:\"{choice}\",支持的参数 - 「{valid_format}」!"
 
 msgid "「session_directory」 set to:{session_directory}."
 msgstr "「会话文件夹的路径」设置为:{session_directory}。"
@@ -2142,7 +2142,7 @@ msgid "Unexpected parameter \"{api_hash}\", not 「a {valid_length}-digit」 「
 msgstr "意外的参数:\"{api_hash}\",不是一个「{valid_length}位」的「值」!请重新输入!"
 
 msgid "Unexpected parameter \"{enable_bot}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{enable_bot}\",支持的参数 - \"{valid_format}\"!"
+msgstr "意外的参数:\"{enable_bot}\",支持的参数 - 「{valid_format}」!"
 
 msgid "Enter the current account 「bot_token」 last record was:「{last_record}」:"
 msgstr "请输入当前账号的「bot_token」上一次的记录是:「{last_record}」:"
@@ -2154,7 +2154,7 @@ msgid "Enter the 「full path」 of the media link file 「links」. Last record
 msgstr "请输入需要下载的媒体「链接」的「完整路径」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」{bot_notice}:"
 
 msgid "Unexpected parameter \"{links_file_path}\", the file path must end with 「{valid_format}」, please re-enter!"
-msgstr "意外的参数:\"{links_file_path}\",文件路径必须以\"{valid_format}\"结尾,请重新输入!"
+msgstr "意外的参数:\"{links_file_path}\",文件路径必须以「{valid_format}」结尾,请重新输入!"
 
 msgid "Unexpected parameter \"{links_file_path}\", the file 「must exist」 (case-sensitive), please re-enter!"
 msgstr "意外的参数:\"{links_file_path}\",文件「必须存在」(区分大小写),请重新输入!"
@@ -2187,40 +2187,40 @@ msgid "Use 「is_shutdown」 to shut down automatically after download? Last rec
 msgstr "下载完成后是否「自动关机」。上一次的记录是:「{last_record}」 - 「{valid_format}」{default_prompt}:"
 
 msgid "Unexpected parameter \"{is_shutdown}\", supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{is_shutdown}\",支持的参数 - \"{valid_format}\""
+msgstr "意外的参数:\"{is_shutdown}\",支持的参数 - 「{valid_format}」"
 
 msgid "Use 「enable_proxy」 to enable the proxy? Last record:「{ep_notice}」format - 「{valid_format}」{default_prompt}:"
 msgstr "是否需要使用「代理」。上一次的记录是:「{ep_notice}」格式 - 「{valid_format}」{default_prompt}:"
 
 msgid "Unexpected parameter \"{enable_proxy}\", please enter a valid value! Supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{enable_proxy}\",请输入有效参数!支持的参数 - \"{valid_format}\"!"
+msgstr "意外的参数:\"{enable_proxy}\",请输入有效参数!支持的参数 - 「{valid_format}」!"
 
 msgid "Enter 「scheme」, the proxy protocol. Last record:「{last_record}」format - 「{fmt_valid_format}」:"
 msgstr "请输入「代理类型」。上一次的记录是:「{last_record}」格式 - 「{fmt_valid_format}」:"
 
 msgid "Unexpected parameter \"{scheme}\", please enter a valid proxy scheme! Supported values - 「{fmt_valid_format}」!"
-msgstr "意外的参数:\"{scheme}\",请输入有效的代理类型!支持的参数 - \"{fmt_valid_format}\"!"
+msgstr "意外的参数:\"{scheme}\",请输入有效的代理类型!支持的参数 - 「{fmt_valid_format}」!"
 
 msgid "Enter 「hostname」, the IP address for the proxy with scheme \"{scheme}\". Last record:「{last_record}」format - 「{valid_format}」:"
-msgstr "请输入代理类型为:\"{scheme}\"的「ip地址」。上一次的记录是:\"{last_record}\"格式 - \"{valid_format}\":"
+msgstr "请输入代理类型为:\"{scheme}\"的「ip地址」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」:"
 
 msgid "\"{hostname}\" is not 「an IP address」, please enter a valid IPv4 address! Supported values - 「{valid_format}」!"
-msgstr "\"{hostname}\"不是一个「ip地址」,请输入有效的ipv4地址!支持的参数 - \"{valid_format}\"!"
+msgstr "\"{hostname}\"不是一个「ip地址」,请输入有效的ipv4地址!支持的参数 - 「{valid_format}」!"
 
 msgid "Enter 「port」, the proxy port for IP \"{hostname}\" with scheme \"{scheme}\". Last record:「{last_record}」format - 「{valid_format}」:"
-msgstr "请输入ip地址为:\"{hostname}\",代理类型为:\"{scheme}\"的「代理端口」。上一次的记录是:\"{last_record}\"格式 - \"{valid_format}\":"
+msgstr "请输入ip地址为:\"{hostname}\",代理类型为:\"{scheme}\"的「代理端口」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」:"
 
 msgid "Unexpected parameter \"{port}\", the port must be between 「{valid_format}」!"
-msgstr "意外的参数:\"{port}\",端口号必须在\"{valid_format}\"之间!"
+msgstr "意外的参数:\"{port}\",端口号必须在「{valid_format}」之间!"
 
 msgid "Unexpected parameter \"{port}\", please enter a valid integer! Supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{port}\",请输入一个有效的整数!支持的参数 - \"{valid_format}\""
+msgstr "意外的参数:\"{port}\",请输入一个有效的整数!支持的参数 - 「{valid_format}」"
 
 msgid "Does the proxy require 「authentication」? - 「{valid_format}」(default n):"
 msgstr "代理是否需要「认证」? - 「{valid_format}」(默认n):"
 
 msgid "Unexpected parameter \"{is_proxy}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{is_proxy}\",支持的参数 - \"{valid_format}\"!"
+msgstr "意外的参数:\"{is_proxy}\",支持的参数 - 「{valid_format}」!"
 
 msgid "🚛Loading {load_name}, please wait. . ."
 msgstr "🚛请稍后{load_name}加载中. . ."
@@ -2382,7 +2382,7 @@ msgid "「links」 set to: 「{links_file_path}」"
 msgstr "已设置「links」为:「{links_file_path}」"
 
 msgid "Unexpected parameter: \"{links_file_path}\", the file path must end with 「{valid_format}」 and 「must exist」, please re-enter due to \"{error}\""
-msgstr "意外的参数:\"{links_file_path}\",文件路径必须以\"{valid_format}\"结尾,并且「必须存在」,请重新输入!原因:\"{error}\""
+msgstr "意外的参数:\"{links_file_path}\",文件路径必须以「{valid_format}」结尾,并且「必须存在」,请重新输入!原因:\"{error}\""
 
 msgid "「max_download_task」 set to: 「{max_tasks}」"
 msgstr "已设置「max_download_task」为:「{max_tasks}」"
