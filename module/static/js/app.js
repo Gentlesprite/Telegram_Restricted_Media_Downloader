@@ -98,9 +98,9 @@ function applyI18n() {
     document.getElementById('confirmOk').textContent = _('OK');
 
     document.querySelector('#loginModal .modal-title').textContent = _('Login required');
-    document.querySelector('label[for="loginUser"]').textContent = _('Account:');
+    document.querySelector('label[for="loginUser"]').textContent = _('Username');
     document.getElementById('loginUser').placeholder = _('Enter account');
-    document.querySelector('label[for="loginPass"]').textContent = _('Password:');
+    document.querySelector('label[for="loginPass"]').textContent = _('Password');
     document.getElementById('loginPass').placeholder = _('Enter password');
     document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
     document.getElementById('loginSubmit').textContent = _('Log in');

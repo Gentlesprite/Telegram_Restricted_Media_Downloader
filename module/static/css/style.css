@@ -603,8 +603,7 @@ body.paused .logo:hover {
 
 .login-label {
     flex: none;
-    min-width: 44px;  /* 用最小宽度而非定宽:定宽 44px 在火狐里会把"账号："逐字折行成竖排,
-                         最小宽度既保证两行标签对齐,也允许盒子随文字撑开。 */
+    min-width: 44px;  /* 用最小宽度而非定宽:定宽44px,最小宽度既保证两行标签对齐,也允许盒子随文字撑开。 */
     white-space: nowrap;
     color: var(--muted);
     font-size: 13px;
