@@ -25,7 +25,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN mkdir -p /app/TRMD /app/downloads /app/sessions /app/temp /app/form
 
 # 复制项目文件。
-COPY main.py .
 COPY trmd/ ./trmd/
 
 # 构建参数由CI传入,用于版本信息展示与镜像元数据。
@@ -52,4 +51,4 @@ EXPOSE 2921
 # --config: 用户配置存到挂载目录，容器重启不丢失。
 # 网页面板默认启用，端口默认为2921，可通过--port指定。
 # session_directory和temp_directory可在config.yaml中自行配置。
-CMD ["python", "main.py", "--config", "/app/TRMD/config.yaml", "--port", "2921"]
+CMD ["python", "-m", "trmd", "--config", "/app/TRMD/config.yaml", "--port", "2921"]

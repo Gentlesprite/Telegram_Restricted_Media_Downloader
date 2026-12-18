@@ -96,7 +96,7 @@ MIN_NUITKA_VERSION: tuple = (4, 3, 0)
 EXTENSION: str = '.exe' if PLATFORM == 'win32' else ''
 ICO_PATH: str = 'res/icon.ico'
 OUTPUT: str = 'output'
-SCRIPT_NAME: str = 'main.py'
+SCRIPT_NAME: str = 'trmd'
 YEARS: str = str(datetime.datetime.now().year)
 COPYRIGHT: str = f'Copyright (C) 2024-{YEARS} {AUTHOR}.All rights reserved.'
 

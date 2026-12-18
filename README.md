@@ -1055,7 +1055,7 @@ git clone https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader.g
 cd Telegram_Restricted_Media_Downloader
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-python main.py
+python -m trmd
 ```
 ## 对于Linux用户
 
@@ -1087,7 +1087,7 @@ pip3 install -r requirements.txt
 _运行程序（到这一步就安装完成并运行了，后面是注意事项）。_
 
 ```bash
-python3 main.py
+python3 -m trmd
 ```
 
 ### 注意事项
@@ -1098,7 +1098,7 @@ python3 main.py
 
 ```bash
 source venv/bin/activate
-python3 main.py
+python3 -m trmd
 ```
 
 _如果提示**没有安装pip**使用如下命令进行安装：_
@@ -1159,11 +1159,11 @@ _**长参数与短参数最终结果一致。**_
    - 对于生产环境用户（**需要先完成前置步骤**[_“3.0.在生产环境中运行”_](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader?tab=readme-ov-file#30%E5%9C%A8%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E4%B8%AD%E8%BF%90%E8%A1%8C)）：
 
      ```bash
-     python3 main.py -h
+     python3 -m trmd -h
      ```
 
      ```bash
-     python3 main.py --help
+     python3 -m trmd --help
      ```
 
    - 对于Windows用户：
@@ -1235,11 +1235,11 @@ _**长参数与短参数最终结果一致。**_
    - 对于生产环境用户（**需要先完成前置步骤**[_“3.0.在生产环境中运行”_](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader?tab=readme-ov-file#30%E5%9C%A8%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E4%B8%AD%E8%BF%90%E8%A1%8C)）：
    
      ```bash
-     python3 main.py -q
+     python3 -m trmd -q
      ```
      
      ```bash
-     python3 main.py --quiet
+     python3 -m trmd --quiet
      ```
      
    - 对于Windows用户：
@@ -1279,11 +1279,11 @@ _**长参数与短参数最终结果一致。**_
      以`Linux`系统为例（`Winodws`系统同理），此处假设用户配置文件位于`/home/username/files/example.yaml`。
 
      ```bash
-     python3 main.py -c /home/username/files/example.yaml
+     python3 -m trmd -c /home/username/files/example.yaml
      ```
 
      ```bash
-     python3 main.py --config /home/username/files/example.yaml
+     python3 -m trmd --config /home/username/files/example.yaml
      ```
 
    - 对于Windows用户：
@@ -1335,11 +1335,11 @@ _**长参数与短参数最终结果一致。**_
      以`Linux`系统为例（`Winodws`系统同理），此处假设会话文件位于`/home/username/files/session`。
 
      ```bash
-     python3 main.py -s /home/username/files/session
+     python3 -m trmd -s /home/username/files/session
      ```
 
      ```
-     python3 main.py --session /home/username/session
+     python3 -m trmd --session /home/username/session
      ```
 
    - 对于Windows用户：
@@ -1389,11 +1389,11 @@ _**长参数与短参数最终结果一致。**_
      以`Linux`系统为例（`Winodws`系统同理），此处假设缓存文件位于`/home/username/files/temp`。
    
      ```bash
-     python3 main.py -t /home/username/files/temp
+     python3 -m trmd -t /home/username/files/temp
      ```
    
      ```bash
-     python3 main.py --temp /home/username/temp
+     python3 -m trmd --temp /home/username/temp
      ```
    
    - 对于Windows用户：
@@ -1438,11 +1438,11 @@ _**长参数与短参数最终结果一致。**_
     此处假设使用`1024`端口。
   
     ```bash
-    python3 main.py -p 1024
+    python3 -m trmd -p 1024
     ```
   
     ```bash
-    python3 main.py --port 1024
+    python3 -m trmd --port 1024
     ```
   
   - 对于Windows用户：
@@ -1486,11 +1486,11 @@ _**长参数与短参数最终结果一致。**_
     此处假设使用`zh_CN`语言。
 
     ```bash
-    python3 main.py -l zh_CN
+    python3 -m trmd -l zh_CN
     ```
 
     ```bash
-    python3 main.py --language zh_CN
+    python3 -m trmd --language zh_CN
     ```
 
   - 对于Windows用户：
@@ -1612,13 +1612,13 @@ temp_directory: /app/temp
     -e TZ=Asia/Shanghai \
     -e LANG=zh_CN.UTF-8 \
     gentlesprite/telegram_restricted_media_downloader:latest \
-    python main.py --config /app/TRMD/config.yaml --port 2921
+    python -m trmd --config /app/TRMD/config.yaml --port 2921
   ```
 
 - 如果是通过`Windows`使用`wsl2`运行`docker`：
 
   ```bash
-  docker run -it --rm --name trmd -v ./config:/app/TRMD -v ./sessions:/app/sessions -v ./downloads:/app/downloads -v ./temp:/app/temp -v ./form:/app/form -p 2921:2921 -e TZ=Asia/Shanghai -e LANG=zh_CN.UTF-8 gentlesprite/telegram_restricted_media_downloader:latest python main.py --config /app/TRMD/config.yaml --port 2921
+  docker run -it --rm --name trmd -v ./config:/app/TRMD -v ./sessions:/app/sessions -v ./downloads:/app/downloads -v ./temp:/app/temp -v ./form:/app/form -p 2921:2921 -e TZ=Asia/Shanghai -e LANG=zh_CN.UTF-8 gentlesprite/telegram_restricted_media_downloader:latest python -m trmd --config /app/TRMD/config.yaml --port 2921
   ```
 
 - 如果已配置完成的情况下，直接创建并启动容器：
@@ -1635,13 +1635,13 @@ temp_directory: /app/temp
     -e TZ=Asia/Shanghai \
     -e LANG=zh_CN.UTF-8 \
     gentlesprite/telegram_restricted_media_downloader:latest \
-    python main.py --config /app/TRMD/config.yaml --port 2921
+    python -m trmd --config /app/TRMD/config.yaml --port 2921
   ```
 
 - 如果是通过`Windows`使用`wsl2`运行`docker`：
 
   ```bash
-  docker run -it -d --name trmd -v ./config:/app/TRMD -v ./sessions:/app/sessions -v ./downloads:/app/downloads -v ./temp:/app/temp -v ./form:/app/form -p 2921:2921 -e TZ=Asia/Shanghai -e LANG=zh_CN.UTF-8 gentlesprite/telegram_restricted_media_downloader:latest python main.py --config /app/TRMD/config.yaml --port 2921
+  docker run -it -d --name trmd -v ./config:/app/TRMD -v ./sessions:/app/sessions -v ./downloads:/app/downloads -v ./temp:/app/temp -v ./form:/app/form -p 2921:2921 -e TZ=Asia/Shanghai -e LANG=zh_CN.UTF-8 gentlesprite/telegram_restricted_media_downloader:latest python -m trmd --config /app/TRMD/config.yaml --port 2921
   ```
 
 方式2：

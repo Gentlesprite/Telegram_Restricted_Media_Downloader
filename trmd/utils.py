@@ -1010,7 +1010,7 @@ def get_executable_path() -> str:
 
 
 def get_work_directory() -> str:
-    """获取工作目录,打包环境取原始可执行文件所在目录,源码环境取入口脚本所在目录。"""
+    """获取工作目录,打包环境取原始可执行文件所在目录,源码环境取当前工作目录。"""
     if is_frozen():  # 单文件打包(Nuitka/Pyinstaller)会把文件解压到临时目录运行,sys.executable/__file__均可能指向临时目录。
         if is_nuitka():  # Nuitka单文件:sys.executable指向临时解压目录,只有sys.argv[0]才是原始exe真实路径。
             exe_path: str = sys.argv[0]
@@ -1020,9 +1020,7 @@ def get_work_directory() -> str:
                 exe_path = sys.argv[0]
         work_directory: str = os.path.dirname(os.path.abspath(exe_path))
     else:
-        work_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
-        if not os.path.isfile(os.path.join(work_directory, 'main.py')):
-            work_directory = os.getcwd()  # 控制台脚本入口目录无main.py,改用当前工作目录存放配置与缓存。
+        work_directory = os.getcwd()  # 源码与控制台脚本均使用当前工作目录存放配置与缓存。
     return work_directory
 
 
