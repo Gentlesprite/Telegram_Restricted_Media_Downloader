@@ -24,11 +24,11 @@ from typing import (
     Callable
 )
 
-from module import (
+from trmd import (
     log,
     console
 )
-from module.language import _
+from trmd.language import _
 
 
 class LinkType:

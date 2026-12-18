@@ -18,22 +18,22 @@ from typing import (
 
 import pyrogram
 
-from module import (
+from trmd import (
     log,
     console
 )
-from module.language import _
-from module.stdio import MetaData
-from module.parser import PARSE_ARGS
-from module.utils import (
+from trmd.language import _
+from trmd.stdio import MetaData
+from trmd.parser import PARSE_ARGS
+from trmd.utils import (
     get_work_directory,
     normalize_msgid
 )
-from module.path_tool import (
+from trmd.path_tool import (
     safe_delete,
     calc_sha256
 )
-from module.enums import (
+from trmd.enums import (
     NoticeType,
     UploadStatus,
     DownloadStatus

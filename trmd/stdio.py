@@ -37,7 +37,7 @@ from enum import Enum
 import pyrogram
 from pyrogram import __version__ as pyrogram_version  # noqa.
 
-from module import (
+from trmd import (
     log,
     console,
     README,
@@ -46,15 +46,15 @@ from module import (
     __copyright__,
     VERSION_WITH_COMMIT
 )
-from module.remote import rc
-from module.language import _
-from module.utils import (
+from trmd.remote import rc
+from trmd.language import _
+from trmd.utils import (
     is_docker,
     check_update,
     normalize_msgid,
     get_terminal_width
 )
-from module.enums import (
+from trmd.enums import (
     Banner,
     UploadStatus,
     ProcessConfig,

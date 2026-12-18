@@ -10,7 +10,7 @@ import threading
 
 from typing import Union
 
-from module import (
+from trmd import (
     log,
     console,
     yaml,
@@ -21,20 +21,20 @@ from module import (
     GLOBAL_CONFIG_NAME,
     GLOBAL_CONFIG_PATH
 )
-from module.language import (
+from trmd.language import (
     _,
     lang
 )
-from module.parser import PARSE_ARGS
-from module.path_tool import (
+from trmd.parser import PARSE_ARGS
+from trmd.path_tool import (
     gen_backup_config,
     safe_scan_directory_file
 )
-from module.enums import (
+from trmd.enums import (
     ProcessConfig,
     GetStdioParams
 )
-from module.utils import (
+from trmd.utils import (
     ctrl_c,
     get_work_directory
 )

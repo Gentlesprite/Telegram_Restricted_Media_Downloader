@@ -20,10 +20,10 @@ from typing import (
     Tuple
 )
 
-from module import log
-from module.language import _
-from module.path_tool import safe_delete
-from module.enums import DownloadStatus
+from trmd import log
+from trmd.language import _
+from trmd.path_tool import safe_delete
+from trmd.enums import DownloadStatus
 
 
 class StorageType:

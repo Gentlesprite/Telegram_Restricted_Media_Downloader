@@ -5,14 +5,14 @@
 # File:parser.py
 import argparse
 
-from module.language import _
-from module import (
+from trmd.language import _
+from trmd import (
     console,
     VERSION_SEMVER,
     SOFTWARE_SHORT_NAME,
     TestLevel
 )
-from module.enums import (
+from trmd.enums import (
     Banner,
     WebMeta,
     GradientColor

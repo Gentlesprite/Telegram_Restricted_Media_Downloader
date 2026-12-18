@@ -7,7 +7,7 @@ import datetime
 
 from typing import Union
 
-from module.enums import NoticeType
+from trmd.enums import NoticeType
 
 
 class NoticeHub:

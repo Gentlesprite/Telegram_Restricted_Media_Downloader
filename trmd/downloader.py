@@ -51,45 +51,45 @@ from pyrogram.errors.exceptions.unauthorized_401 import (
     SessionRevoked,
     AuthKeyUnregistered
 )
-from module import (
+from trmd import (
     log,
     console,
     FORWARD_LIMIT,
     REQUIRE_KURIGRAM_VERSION
 )
-from module.web import Web
-from module.remote import rc
-from module.language import _
-from module.filter import Filter
-from module.app import Application
-from module.notice import NoticeHub
-from module.parser import PARSE_ARGS
-from module.uploader import TelegramUploader
-from module.client import TelegramRestrictedMediaDownloaderClient
-from module.task import (
+from trmd.web import Web
+from trmd.remote import rc
+from trmd.language import _
+from trmd.filter import Filter
+from trmd.app import Application
+from trmd.notice import NoticeHub
+from trmd.parser import PARSE_ARGS
+from trmd.uploader import TelegramUploader
+from trmd.client import TelegramRestrictedMediaDownloaderClient
+from trmd.task import (
     DownloadTask,
     UploadTask
 )
-from module.stdio import (
+from trmd.stdio import (
     MetaData,
     ProgressBar,
     Base64Image,
     ConnectionStatus
 )
-from module.bot import (
+from trmd.bot import (
     Bot,
     CallbackData,
     KeyboardButton,
     CallbackContext,
     dispatch_callback_data
 )
-from module.storage import (
+from trmd.storage import (
     StorageType,
     TRMDStorage,
     StorageDatabase,
     build_storage_database
 )
-from module.enums import (
+from trmd.enums import (
     Emoji,
     Issues,
     LinkType,
@@ -104,7 +104,7 @@ from module.enums import (
     BotCallbackText,
     SaveDirectoryPrefix
 )
-from module.path_tool import (
+from trmd.path_tool import (
     split_path,
     safe_delete,
     safe_replace,
@@ -114,7 +114,7 @@ from module.path_tool import (
     is_file_duplicate,
     move_to_save_directory
 )
-from module.utils import (
+from trmd.utils import (
     ChatInfo,
     LimitCall,
     ListenTopicFilter,

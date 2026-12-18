@@ -12,7 +12,7 @@ from typing import Union
 from pathlib import Path
 from shutil import which
 
-from module import (
+from trmd import (
     __version__,
     AUTHOR,
     SOFTWARE_SHORT_NAME
@@ -30,7 +30,7 @@ def ready_nuitka() -> None:
 
 def ready_web() -> list:
     web_directories: list = []
-    for relative_directory in ('module/templates', 'module/static'):
+    for relative_directory in ('trmd/templates', 'trmd/static'):
         path = str(Path(relative_directory).resolve())
         if not os.path.isdir(path):
             print(f'未找到网页面板的资源目录:"{path}"。')

@@ -33,27 +33,27 @@ from pyrogram.errors.exceptions.bad_request_400 import ChannelPrivate as Channel
 from pyrogram.errors.exceptions.not_acceptable_406 import ChannelPrivate as ChannelPrivate_406
 from pymediainfo import MediaInfo
 
-from module import (
+from trmd import (
     log,
     console
 )
-from module.language import _
-from module.task import UploadTask
-from module.enums import UploadStatus
-from module.path_tool import get_mime_from_extension
-from module.storage import (
+from trmd.language import _
+from trmd.task import UploadTask
+from trmd.enums import UploadStatus
+from trmd.path_tool import get_mime_from_extension
+from trmd.storage import (
     StorageType,
     TRMDStorage
 )
-from module.stdio import (
+from trmd.stdio import (
     MetaData,
     ProgressBar
 )
-from module.path_tool import (
+from trmd.path_tool import (
     split_path,
     safe_delete
 )
-from module.utils import (
+from trmd.utils import (
     ChatInfo,
     parse_link,
     is_allow_upload,

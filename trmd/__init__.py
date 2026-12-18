@@ -13,7 +13,7 @@ from logging.handlers import RotatingFileHandler
 
 import yaml
 
-from module.language import _
+from trmd.language import _
 from rich.console import Console
 from rich.logging import RichHandler
 
@@ -140,7 +140,7 @@ FORWARD_LIMIT = 33  # 每分钟允许的最大转发次数。
 AUTHOR = 'Gentlesprite'
 __version__ = '2.2.4'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2026-12-18 02:24:48'
+__update_date__ = '2026-12-18 22:34:54'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author=AUTHOR)  # @formatter:off
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)
 SOFTWARE_FULL_NAME = 'Telegram Restricted Media Downloader'
@@ -229,7 +229,7 @@ class PyrogramQuietFilter(logging.Filter):
         'pyrogram.connection',
         'pyrogram.dispatcher',
         'pyrogram.methods.advanced.invoke',
-        'module.client.invoke'
+        'trmd.client.invoke'
     )
 
     def filter(self, record: logging.LogRecord) -> bool:

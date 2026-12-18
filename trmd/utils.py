@@ -42,8 +42,8 @@ from urllib.parse import (
 from pyrogram.types.messages_and_media import ReplyParameters
 from pyrogram.errors.exceptions.bad_request_400 import MsgIdInvalid
 
-from module.language import _
-from module import (
+from trmd.language import _
+from trmd import (
     log,
     console,
     __update_date__,
@@ -56,7 +56,7 @@ from module import (
     REFERRAL_RECORD_PATH,
     REQUIRE_KURIGRAM_VERSION
 )
-from module.enums import (
+from trmd.enums import (
     Link,
     LinkType,
     DownloadType,
@@ -64,7 +64,7 @@ from module.enums import (
     BotCallbackPrefix,
     SaveDirectoryPrefix
 )
-from module.parser import PARSE_ARGS
+from trmd.parser import PARSE_ARGS
 
 
 def safe_index(
@@ -1263,7 +1263,7 @@ class LimitCall:  # https://github.com/tangyoha/telegram_media_downloader/blob/m
 
     async def wait(self):
         """达到时间窗口内的最大调用次数时,等待至下一个时间窗口。"""
-        from module.stdio import ConnectionStatus
+        from trmd.stdio import ConnectionStatus
         waiting = False
         while True:
             now = time.time()

@@ -14,16 +14,16 @@ from urllib.request import (
     urlopen
 )
 
-from module import (
+from trmd import (
     log,
     AUTHOR,
     __version__,
     APPDATA_PATH,
     SOFTWARE_SHORT_NAME
 )
-from module.language import _
-from module.parser import PARSE_ARGS
-from module.utils import (
+from trmd.language import _
+from trmd.parser import PARSE_ARGS
+from trmd.utils import (
     get_branch,
     is_production_environment
 )

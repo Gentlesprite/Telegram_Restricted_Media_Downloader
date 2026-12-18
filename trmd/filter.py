@@ -9,7 +9,7 @@ from typing import Optional
 
 import pyrogram
 
-from module.enums import (
+from trmd.enums import (
     DownloadType,
     DownloadTypeFilter
 )

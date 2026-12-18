@@ -58,27 +58,27 @@ from pyrogram.file_id import (
     ThumbnailSource
 )
 
-from module import (
+from trmd import (
     log,
     console,
     __version__,
     DOWNLOAD_TIMEOUT,
     SOFTWARE_SHORT_NAME
 )
-from module.utils import (
+from trmd.utils import (
     ainput,
     clear_terminal_line,
     AdjustableSemaphore
 )
-from module.enums import (
+from trmd.enums import (
     WaitingKind,
     DownloadType
 )
-from module.stdio import (
+from trmd.stdio import (
     MetaData,
     ConnectionStatus
 )
-from module.language import _
+from trmd.language import _
 
 
 class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):

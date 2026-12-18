@@ -48,7 +48,7 @@ from pyrogram.types.bots_and_keyboards import (
     CallbackQuery
 )
 
-from module import (
+from trmd import (
     __version__,
     __copyright__,
     __license__,
@@ -57,21 +57,21 @@ from module import (
     VERSION_SEMVER,
     SOFTWARE_SHORT_NAME
 )
-from module.remote import rc
-from module.language import _
-from module.notice import NoticeHub
-from module.parser import PARSE_ARGS
-from module.config import GlobalConfig
-from module.path_tool import safe_scan_directory_file
-from module.stdio import (
+from trmd.remote import rc
+from trmd.language import _
+from trmd.notice import NoticeHub
+from trmd.parser import PARSE_ARGS
+from trmd.config import GlobalConfig
+from trmd.path_tool import safe_scan_directory_file
+from trmd.stdio import (
     MetaData,
     ConnectionStatus
 )
-from module.task import (
+from trmd.task import (
     DownloadTask,
     UploadTask
 )
-from module.utils import (
+from trmd.utils import (
     is_docker,
     rich_text,
     parse_link,
@@ -88,7 +88,7 @@ from module.utils import (
     extract_message_text,
     is_production_environment
 )
-from module.enums import (
+from trmd.enums import (
     Issues,
     BotButton,
     BotMessage,

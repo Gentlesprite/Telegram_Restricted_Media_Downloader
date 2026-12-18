@@ -31,34 +31,34 @@ from http.server import (
 
 from pyrogram import __version__ as pyrogram_version  # noqa.
 
-from module import (
+from trmd import (
     log,
     console,
     VERSION_WITH_COMMIT
 )
-from module.remote import rc
-from module.language import (
+from trmd.remote import rc
+from trmd.language import (
     _,
     lang,
     Language
 )
-from module.notice import NoticeHub
-from module.parser import PARSE_ARGS
-from module.path_tool import split_path
-from module.storage import (
+from trmd.notice import NoticeHub
+from trmd.parser import PARSE_ARGS
+from trmd.path_tool import split_path
+from trmd.storage import (
     StorageType,
     TRMDStorage
 )
-from module.stdio import (
+from trmd.stdio import (
     MetaData,
     PanelTable,
     ConnectionStatus
 )
-from module.task import (
+from trmd.task import (
     UploadTask,
     DownloadTask
 )
-from module.utils import (
+from trmd.utils import (
     ChatInfo,
     is_frozen,
     is_docker,
@@ -71,7 +71,7 @@ from module.utils import (
     get_work_directory,
     gen_random_credential
 )
-from module.enums import (
+from trmd.enums import (
     Issues,
     WebMeta,
     UploadStatus,
@@ -498,8 +498,8 @@ class Web:
     # templates:存放HTML页面,新增页面时需在此登记模板名称以便路由。
     # static:存放静态资源,按类型分子目录(css、js、img、fonts、vendor),
     # 页面里用相对于站点根的路径引用,如"css/style.css"。
-    TEMPLATE_DIRECTORY: str = os.path.join('module', 'templates')
-    STATIC_DIRECTORY: str = os.path.join('module', 'static')
+    TEMPLATE_DIRECTORY: str = os.path.join('trmd', 'templates')
+    STATIC_DIRECTORY: str = os.path.join('trmd', 'static')
     INDEX_FILE: str = 'index.html'
     TEMPLATE_FILES: tuple = ('index.html',)  # 模板目录提供的页面,其余请求一律按静态资源处理。
     UNGROUPED: str = _('Ungrouped')

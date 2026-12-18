@@ -13,27 +13,27 @@ from functools import wraps
 
 import pyrogram
 
-from module import (
+from trmd import (
     console,
     log,
     SOFTWARE_FULL_NAME,
     SOFTWARE_SHORT_NAME,
     VERSION_WITH_COMMIT
 )
-from module.language import _
-from module.config import UserConfig
-from module.stdio import StatisticalTable
-from module.client import TelegramRestrictedMediaDownloaderClient
+from trmd.language import _
+from trmd.config import UserConfig
+from trmd.stdio import StatisticalTable
+from trmd.client import TelegramRestrictedMediaDownloaderClient
 
-from module.utils import (
+from trmd.utils import (
     get_message_dtype,
     AdjustableSemaphore
 )
-from module.enums import (
+from trmd.enums import (
     DownloadType,
     DownloadStatus
 )
-from module.path_tool import (
+from trmd.path_tool import (
     get_extension,
     validate_title,
     is_split_archive,
