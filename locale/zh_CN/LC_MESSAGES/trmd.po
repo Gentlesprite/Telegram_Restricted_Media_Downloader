@@ -1437,19 +1437,19 @@ msgid "Save directory cannot be empty."
 msgstr "保存目录不能为空。"
 
 msgid "Downloader not running, cannot pause."
-msgstr "下载器未运行，无法暂停。"
+msgstr "下载器未运行,无法暂停。"
 
 msgid "Web panel not linked to downloader."
 msgstr "网页面板未关联下载器。"
 
 msgid "Config not loaded, cannot pause."
-msgstr "配置未加载，无法暂停。"
+msgstr "配置未加载,无法暂停。"
 
 msgid "Remove listener timed out, please retry later."
-msgstr "移除监听超时，请稍后重试。"
+msgstr "移除监听超时,请稍后重试。"
 
 msgid "Downloader not running, cannot remove listener."
-msgstr "下载器未运行，无法移除监听。"
+msgstr "下载器未运行,无法移除监听。"
 
 msgid "Web config"
 msgstr "Web配置"
@@ -1989,7 +1989,7 @@ msgid "[Upload Worker] Error due to \"{error}\""
 msgstr "[Upload Worker]错误,原因:\"{error}\""
 
 msgid "[Upload Worker] Sending media group \"{group_id}\" created {created}/{total} tasks, waiting for download..."
-msgstr "[Upload Worker]发送媒体组\"{group_id}\"已创建{created}/{total}个任务，等待下载..."
+msgstr "[Upload Worker]发送媒体组\"{group_id}\"已创建{created}/{total}个任务,等待下载..."
 
 msgid "[Upload Worker] Warning: media_group is empty."
 msgstr "[Upload Worker]警告:media_group为空。"
@@ -2964,7 +2964,7 @@ msgid "Pause"
 msgstr "暂停"
 
 msgid "Disconnected from TRMD. Please check whether TRMD is still running."
-msgstr "已与TRMD断开连接，请确认TRMD是否仍在运行。"
+msgstr "已与TRMD断开连接,请确认TRMD是否仍在运行。"
 
 msgid "Buy proxy"
 msgstr "购买代理"
@@ -3078,7 +3078,7 @@ msgid "Completion date"
 msgstr "完成日期"
 
 msgid "Scan with WeChat or Alipay to support the author. Your support keeps this project going."
-msgstr "微信或支付宝扫码支持作者，您的支持是我持续更新的动力。"
+msgstr "微信或支付宝扫码支持作者,您的支持是我持续更新的动力。"
 
 msgid "Confirm action"
 msgstr "确认操作"
