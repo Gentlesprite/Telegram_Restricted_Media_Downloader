@@ -1,11 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
-name = "Telegram_Restricted_Media_Downloader"
-authors = [{name = "Gentlesprite", email = "Gentlesprites@outlook.com"}]
-version = "2.2.4"
+name = "trmd"
+dynamic = ["version"]
 description = "Telegram downloader (TRMD): Supports resumable downloads and uploads. Bot supports commands/links for downloading, forwarding, listening, uploading, and upload-after-download of non-downloadable Telegram content via API."
 readme = "README.md"
-requires-python = ">=3.10.0"
+requires-python = ">=3.10.0,<3.16.0"
 license = "GPL-3.0-or-later"
+authors = [{name = "Gentlesprite", email = "Gentlesprites@outlook.com"}]
 dependencies = [
     "kurigram==2.2.28",
     "kuricrypt==0.1.2",
@@ -15,4 +19,22 @@ dependencies = [
     "pyyaml>=6.0.3",
     "qrcode>=8.2",
     "rich==15.0.0",
+]
+
+[project.scripts]
+TRMD = "trmd.__main__:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "trmd.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["trmd*"]
+
+[tool.setuptools.package-data]
+trmd = [
+    "templates/*",
+    "static/css/*",
+    "static/img/*",
+    "static/js/*",
+    "locale/*/LC_MESSAGES/*",
 ]

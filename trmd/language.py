@@ -20,7 +20,7 @@ from typing import (
 
 
 class Language:
-    LOCALE_DIRECTORY: str = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'locale')
+    LOCALE_DIRECTORY: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locale')
     SUPPORTED: Dict[str, Dict[str, List[str]]] = {
         'zh_CN': {
             'aliases': [

@@ -68,7 +68,6 @@ from trmd.utils import (
     reset_web_session,
     normalize_msgid,
     get_message_dtype,
-    get_work_directory,
     gen_random_credential
 )
 from trmd.enums import (
@@ -498,8 +497,8 @@ class Web:
     # templates:存放HTML页面,新增页面时需在此登记模板名称以便路由。
     # static:存放静态资源,按类型分子目录(css、js、img、fonts、vendor),
     # 页面里用相对于站点根的路径引用,如"css/style.css"。
-    TEMPLATE_DIRECTORY: str = os.path.join('trmd', 'templates')
-    STATIC_DIRECTORY: str = os.path.join('trmd', 'static')
+    TEMPLATE_DIRECTORY: str = 'templates'
+    STATIC_DIRECTORY: str = 'static'
     INDEX_FILE: str = 'index.html'
     TEMPLATE_FILES: tuple = ('index.html',)  # 模板目录提供的页面,其余请求一律按静态资源处理。
     UNGROUPED: str = _('Ungrouped')
@@ -564,11 +563,11 @@ class Web:
     @staticmethod
     def get_web_directory() -> tuple:
         """获取网页模板目录与静态资源目录,打包环境取资源解压目录。"""
-        base_directory: str = get_work_directory()
+        package_directory: str = os.path.dirname(os.path.abspath(__file__))
         if is_frozen():
-            base_directory = getattr(sys, '_MEIPASS', sys.prefix)  # noqa.
-        template_directory: str = os.path.join(base_directory, Web.TEMPLATE_DIRECTORY)
-        static_directory: str = os.path.join(base_directory, Web.STATIC_DIRECTORY)
+            package_directory = os.path.join(getattr(sys, '_MEIPASS', sys.prefix), 'trmd')  # noqa.
+        template_directory: str = os.path.join(package_directory, Web.TEMPLATE_DIRECTORY)
+        static_directory: str = os.path.join(package_directory, Web.STATIC_DIRECTORY)
         log.info(_('Web template directory: "{template_dir}", static resource directory: "{static_dir}".').format(
             template_dir=template_directory,
             static_dir=static_directory

@@ -1021,6 +1021,8 @@ def get_work_directory() -> str:
         work_directory: str = os.path.dirname(os.path.abspath(exe_path))
     else:
         work_directory = os.path.dirname(os.path.abspath(sys.argv[0]))
+        if not os.path.isfile(os.path.join(work_directory, 'main.py')):
+            work_directory = os.getcwd()  # 控制台脚本入口目录无main.py,改用当前工作目录存放配置与缓存。
     return work_directory
 
 

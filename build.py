@@ -40,7 +40,7 @@ def ready_web() -> list:
 
 
 def ready_locale() -> list:
-    relative_directory: str = 'locale'
+    relative_directory: str = 'trmd/locale'
     path: str = str(Path(relative_directory).resolve())
     if not os.path.isdir(path):
         print(f'未找到语言资源目录:"{path}"。')
