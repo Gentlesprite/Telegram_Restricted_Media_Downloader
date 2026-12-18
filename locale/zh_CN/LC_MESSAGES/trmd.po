@@ -2243,14 +2243,14 @@ msgstr "⚠️`{origin_link}`\n{channel}存在内容保护限制,转发任务已
 msgid "`{named_link}`\n🚛Already in the listening list."
 msgstr "`{named_link}`\n🚛已经在监听列表中。"
 
-msgid "🔄Processing forwarded content `{message_id}`..."
-msgstr "🔄正在处理转发内容`{message_id}`..."
+msgid "🔄Processing forwarded content `{link}`..."
+msgstr "🔄正在处理转发内容`{link}`..."
 
-msgid "✅Download task `{message_id}` created."
-msgstr "✅已创建下载任务`{message_id}`。"
+msgid "✅Download task `{link}` created."
+msgstr "✅已创建下载任务`{link}`。"
 
-msgid "❌Unable to create download task `{message_id}`\n{error}"
-msgstr "❌无法创建下载任务`{message_id}`\n{error}"
+msgid "❌Unable to create download task `{link}`\n{error}"
+msgstr "❌无法创建下载任务`{link}`\n{error}"
 
 msgid "Incomplete file, size: {file_size}/{compare_size}; renaming as cache: \"{file_name}\" -> \"{temp_path}\"."
 msgstr "不完整的文件,大小:{file_size}/{compare_size},更改文件名作为缓存:\"{file_name}\" -> \"{temp_path}\"。"
