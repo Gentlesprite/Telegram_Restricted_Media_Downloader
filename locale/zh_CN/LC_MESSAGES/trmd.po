@@ -1289,7 +1289,7 @@ msgstr "🔗 没有找到有效链接,程序已退出。"
 msgid "🔗 No valid link found."
 msgstr "🔗 没有找到有效链接。"
 
-msgid "When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen \"restricted forwarding\" is detected, download-then-upload is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n"
+msgid "When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen \"restricted forwarding\" is detected, \"download-then-upload\" is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n"
 msgstr "在使用转发(/forward)、监听转发(/listen_forward)、上传(/upload)、递归上传(/upload_r)时:\n当检测到\"受限转发\"时,自动采用\"下载后上传\"的方式,并在完成后删除本地文件。\n如需关闭,前往机器人[帮助页面]->[设置]->[上传设置]进行修改。\n"
 
 msgid "⌨️ Keyboard interrupt by user."
@@ -2741,7 +2741,7 @@ msgstr "[{client_name}]请求频繁,\"{query_name}\"要求等待{seconds}秒后�
 msgid "[{client_name}] Waiting for {seconds} seconds before continuing (required by \"{query_name}\")."
 msgstr "[{client_name}]\"{query_name}\"要求等待{seconds}秒后继续运行。"
 
-msgid "Retrying \"{query_name}\" due to: {error}."
+msgid "Retrying \"{query_name}\" due to: \"{error}\"."
 msgstr "由于\"{error}\"导致无法调用\"{query_name}\",正在尝试重连。"
 
 msgid "Message {message_id}"
@@ -2853,7 +2853,7 @@ msgid "「📤Upload task」[Resume]:\"{file}\"."
 msgstr "「📤上传任务」[断点续传]:\"{file}\"。"
 
 msgid "Error in listen forward due to \"{error}\" The channel nature may have changed, including but not limited to (channel dissolved, channel name changed, channel type changed, the account has no upload permission in the target channel, the account was removed from the current channel)."
-msgstr "监听转发出现错误,原因:{error}频道性质可能发生改变,包括但不限于(频道解散、频道名改变、频道类型改变、该账户没有在目标频道上传的权限、该账号被当前频道移除)。"
+msgstr "监听转发出现错误,原因:\"{error}\"频道性质可能发生改变,包括但不限于(频道解散、频道名改变、频道类型改变、该账户没有在目标频道上传的权限、该账号被当前频道移除)。"
 
 msgid "Unexpected field value: \"{name}={value}\", using default: \"{default}\"."
 msgstr "字段值异常:\"{name}={value}\",使用默认值:\"{default}\"。"

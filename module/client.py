@@ -939,7 +939,7 @@ class TelegramRestrictedMediaDownloaderSession(Session):
 
                     await asyncio.sleep(amount)
                 except (OSError, InternalServerError, ServiceUnavailable) as e:
-                    log.info(_('Retrying "{query_name}" due to: {error}.').format(
+                    log.info(_('Retrying "{query_name}" due to: "{error}".').format(
                         query_name=query_name,
                         error=str(e) or repr(e)
                     ))

@@ -3065,7 +3065,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 self.forward_limit_call = LimitCall(max_limit_call_times=FORWARD_LIMIT)
                 if self.gc.upload_delete:
                     console.log(
-                        _('When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen "restricted forwarding" is detected, download-then-upload is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n'),
+                        _('When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen "restricted forwarding" is detected, "download-then-upload" is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n'),
                         style='#FF4689'
                     )
         self.is_running = True
