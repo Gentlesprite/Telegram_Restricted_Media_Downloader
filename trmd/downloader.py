@@ -170,7 +170,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         self.web_remove_listen: set = set()  # 网页面板发起的移除监听命令,机器人识别后直接移除,不再发送二次确认按钮。
         self.media_group_ids_cache: dict = {}  # 媒体组成员id列表缓存,键为 media_group_id,避免同组多条消息重复调用get_media_group()。
         self.my_id: int = 0
-        self.web: Web = Web(progress=self.pb.progress, app=self.app, downloader=self)  # 网页面板默认启用,端口由--port参数指定。
+        self.web: Web = Web(self)  # 网页面板默认启用,端口由--port参数指定。
         self.storage_database: Union[StorageDatabase, None] = None  # 网页存储数据库,保存下载与上传存储。
         self.pending_storage_tasks: Set[asyncio.Task] = set()  # 待落库的存储任务,退出前统一等待,避免丢失最后的存储。
         self.chat_progress_trackers: Set[asyncio.Task] = set()  # /download_chat后台进度跟踪协程,事件循环对task仅持弱引用,显式保存防中途回收。

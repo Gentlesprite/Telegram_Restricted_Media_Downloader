@@ -512,14 +512,13 @@ class Web:
     )  # 尚未出结果的消息状态。
     LOCAL_IP: str = get_local_ip()
 
-    def __init__(self, progress, app=None, downloader=None):
-        self.progress = progress
-        self.app = app
-        self.downloader = downloader  # 下载器实例,用于读取已注册的监听信息。
+    def __init__(self, downloader):
+        self.downloader = downloader  # 下载器实例,用于读取app,进度条与监听信息。
         self.cache_size_stamp: float = 0.0  # 上次统计缓存目录大小的时刻,用于节流。
         self.cache_size_value: int = 0  # 上次统计出的缓存目录字节数。
         self.filled_chat_ids: set = set()  # 已补全过标题的频道ID,避免重复扫描与重复回写。
-        self.has_bot = bool(app and getattr(app, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。
+        self.has_bot = bool(
+            downloader and getattr(downloader.app, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。
         self.credential: dict = gen_random_credential()
         self.protocol: str = 'http'
         self.ip: str = '0.0.0.0'
@@ -673,9 +672,9 @@ class Web:
     def get_count(self) -> dict:
         """聚合下载任务的成功、失败、跳过与取消数量。"""
         count: dict = {'success': 0, 'failure': 0, 'skip': 0, 'cancelled': 0}
-        if self.app is None:
+        if self.downloader.app is None:
             return count
-        for name, value in list(vars(self.app).items()):
+        for name, value in list(vars(self.downloader.app).items()):
             if not isinstance(value, set):
                 continue
             if name.startswith('success_'):
@@ -765,12 +764,13 @@ class Web:
         result: dict = {'name': _('Message ') + str(getattr(message, 'id', '')), 'size': '', 'size_byte': 0, 'date': ''}
         try:
             result['date'] = str(getattr(message, 'date', '') or '')
-            if self.app is None:
+            if self.downloader.app is None:
                 return result
-            dtype: Union[str, None] = get_message_dtype(message, self.app.download_type)
+            dtype: Union[str, None] = get_message_dtype(message, self.downloader.app.download_type)
             if dtype:
                 file_size: int = getattr(getattr(message, dtype), 'file_size', 0)
-                result['name'] = str(split_path(self.app.get_temp_file_path(message, dtype)).get('file_name'))
+                result['name'] = str(
+                    split_path(self.downloader.app.get_temp_file_path(message, dtype)).get('file_name'))
                 result['size'] = MetaData.suitable_units_display(file_size)
                 result['size_byte'] = file_size
         except Exception as e:
@@ -849,7 +849,7 @@ class Web:
             dict: 磁盘的 directory、total、used、free、percent 及展示文本,
                   外加缓存目录的 cache_directory、cache_size、cache_text。
         """
-        directory: str = self.app.save_directory if self.app else ''
+        directory: str = self.downloader.app.save_directory if self.downloader.app else ''
         root: str = ''
         if directory:
             if sys.platform == 'win32':
@@ -900,7 +900,7 @@ class Web:
         Returns:
             dict: cache_directory、cache_size(字节)、cache_text(展示文本)。
         """
-        directory: str = self.app.temp_directory if self.app else ''
+        directory: str = self.downloader.app.temp_directory if self.downloader.app else ''
         result: dict = {
             'cache_directory': directory,
             'cache_size': 0,
@@ -1033,7 +1033,7 @@ class Web:
         Returns:
             dict: status为是否切换成功,失败时e_code为失败原因。
         """
-        if self.app is None:
+        if self.downloader.app is None:
             return {'status': False, 'e_code': _('Config not loaded, cannot pause.')}
         if self.downloader is None:
             return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
@@ -1043,7 +1043,7 @@ class Web:
 
         def apply(_paused: bool) -> None:
             # 同一闭包内顺序切换标志与事件,避免HTTP线程读到不一致的中间状态。
-            self.app.is_paused = _paused
+            self.downloader.app.is_paused = _paused
             if _paused:
                 self.downloader.pause_event.clear()
             else:
@@ -1192,7 +1192,7 @@ class Web:
             download: 最大下载并发数。
             upload: 最大上传并发数。
         """
-        client = getattr(self.app, 'client', None)
+        client = getattr(self.downloader.app, 'client', None)
         if client is None:
             return
         try:
@@ -1246,7 +1246,7 @@ class Web:
             dict: status为是否成功,失败时e_code为失败原因(多项问题时以换行分隔);
                 目录待确认时额外返回need_confirm为True。
         """
-        if self.app is None:
+        if self.downloader.app is None:
             return {'status': False, 'e_code': _('Config not loaded, cannot modify.')}
         error_parts: list = []
         need_confirm: bool = False  # 目录不存在;待其它错误都排除后再请求前端二次确认。
@@ -1281,33 +1281,33 @@ class Web:
                     'e_code': _('Directory "{directory}" does not exist. Create it?').format(
                         directory=directory
                     )}
-        save_config: dict = copy.deepcopy(self.app.config)  # 先在副本上改动:落盘失败时原配置不受影响。
+        save_config: dict = copy.deepcopy(self.downloader.app.config)  # 先在副本上改动:落盘失败时原配置不受影响。
         if directory is not None:
             save_config['save_directory'] = directory
         if tasks is not None:
             save_config['max_tasks'] = tasks
         if retries is not None:
             save_config['max_retries'] = retries
-        if not self.app.save_config(save_config):  # 多项改动合并后,整个请求只在这里写一次配置文件。
+        if not self.downloader.app.save_config(save_config):  # 多项改动合并后,整个请求只在这里写一次配置文件。
             return {'status': False, 'e_code': _('Config file save failed, please retry later.')}
-        self.app.config = save_config
+        self.downloader.app.config = save_config
         if directory is not None:
-            self.app.save_directory = directory
+            self.downloader.app.save_directory = directory
         if tasks is not None:
-            self.app.max_download_task = tasks['download']
-            self.app.max_upload_task = tasks['upload']
+            self.downloader.app.max_download_task = tasks['download']
+            self.downloader.app.max_upload_task = tasks['upload']
             self.__adjust_client_semaphores(tasks['download'], tasks['upload'])
             self.__wake_upload_waiters()  # 提高上传并发后,排队中的任务才会重新检查额度并开始上传。
         if retries is not None:
-            self.app.max_download_retries = retries['download']
-            self.app.max_upload_retries = retries['upload']
+            self.downloader.app.max_download_retries = retries['download']
+            self.downloader.app.max_upload_retries = retries['upload']
         log.info(
             _('Runtime config modified successfully, save directory: "{save_dir}", download concurrency: "{download_tasks}", upload concurrency: "{upload_tasks}", download retries: "{download_retries}", upload retries: "{upload_retries}".').format(
-                save_dir=self.app.save_directory,
-                download_tasks=self.app.max_download_task,
-                upload_tasks=self.app.max_upload_task,
-                download_retries=self.app.max_download_retries,
-                upload_retries=self.app.max_upload_retries
+                save_dir=self.downloader.app.save_directory,
+                download_tasks=self.downloader.app.max_download_task,
+                upload_tasks=self.downloader.app.max_upload_task,
+                download_retries=self.downloader.app.max_download_retries,
+                upload_retries=self.downloader.app.max_upload_retries
             ))
         return {'status': True}
 
@@ -1412,7 +1412,7 @@ class Web:
     def get_tasks(self) -> list:
         """读取进度条中正在进行的任务。"""
         tasks: list = []
-        for task in self.progress.tasks:
+        for task in self.downloader.pb.progress.tasks:
             item: dict = {
                 'id': task.id,
                 'type': str(task.description),
@@ -1447,16 +1447,16 @@ class Web:
             tasks: list = [item for item in all_tasks if item.get('id') not in upload_ids]  # 上传进度条任务不纳入下载统计。
             result: dict = {
                 'count': self.get_count(),
-                'is_paused': bool(self.app.is_paused) if self.app else False,  # 全局暂停状态,供前端展示与切换。
+                'is_paused': bool(self.downloader.app.is_paused) if self.downloader.app else False,  # 全局暂停状态,供前端展示与切换。
                 'outer_links': self.get_outer_links(),  # 顶栏菜单使用的外部链接。
-                'save_directory': self.app.save_directory if self.app else '',
+                'save_directory': self.downloader.app.save_directory if self.downloader.app else '',
                 'max_tasks': {
-                    'download': self.app.max_download_task if self.app else 3,
-                    'upload': self.app.max_upload_task if self.app else 3
+                    'download': self.downloader.app.max_download_task if self.downloader.app else 3,
+                    'upload': self.downloader.app.max_upload_task if self.downloader.app else 3
                 },
                 'max_retries': {
-                    'download': self.app.max_download_retries if self.app else 5,
-                    'upload': self.app.max_upload_retries if self.app else 3
+                    'download': self.downloader.app.max_download_retries if self.downloader.app else 5,
+                    'upload': self.downloader.app.max_upload_retries if self.downloader.app else 3
                 },
                 'tasks': tasks,
                 'uploads': uploads,
@@ -1475,16 +1475,16 @@ class Web:
             log.debug(_('Error generating progress data due to "{error}"').format(error=e))
             result: dict = {
                 'count': {'success': 0, 'failure': 0, 'skip': 0},
-                'is_paused': bool(self.app.is_paused) if self.app else False,  # 全局暂停状态,供前端展示与切换。
+                'is_paused': bool(self.downloader.app.is_paused) if self.downloader.app else False,  # 全局暂停状态,供前端展示与切换。
                 'outer_links': self.get_outer_links(),
-                'save_directory': self.app.save_directory if self.app else '',
+                'save_directory': self.downloader.app.save_directory if self.downloader.app else '',
                 'max_tasks': {
-                    'download': self.app.max_download_task if self.app else 3,
-                    'upload': self.app.max_upload_task if self.app else 3
+                    'download': self.downloader.app.max_download_task if self.downloader.app else 3,
+                    'upload': self.downloader.app.max_upload_task if self.downloader.app else 3
                 },
                 'max_retries': {
-                    'download': self.app.max_download_retries if self.app else 5,
-                    'upload': self.app.max_upload_retries if self.app else 3
+                    'download': self.downloader.app.max_download_retries if self.downloader.app else 5,
+                    'upload': self.downloader.app.max_upload_retries if self.downloader.app else 3
                 },
                 'tasks': [],
                 'uploads': [],
