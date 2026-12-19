@@ -120,7 +120,6 @@ if __name__ == '__main__':
         build_command += '--low-memory ' if '--low-memory' in sys.argv else ''
         build_command += '--remove-output ' if '--remove-output' in sys.argv else ''
         build_command += '--include-package-data=pyrogram --include-package=kuricrypt '  # noqa.
-        build_command += '--include-module=_json --include-module=_bisect ' if PLATFORM in ('linux', 'darwin') else ''
         build_command += ''.join(map(lambda d: f'--include-data-dir="{d[0]}"="{d[1]}" ', ready_web() + ready_locale()))
         build_command += f'--force-runtime-environment-variable=TRMD_COMMIT_HASH={commit_hash} ' if commit_hash else ''
         build_command += f'--force-runtime-environment-variable=TRMD_BUILD_TIME={datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H%M%SZ")} '
