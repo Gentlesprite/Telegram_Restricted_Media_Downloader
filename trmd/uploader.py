@@ -775,7 +775,7 @@ class TelegramUploader:
         # 不做 UploadTask.TASKS.discard:与正常上传一致地保留在任务集中,供网页面板与统计表展示。
         return None
 
-    def __storage_upload(
+    def storage_upload(
             self,
             upload_task: UploadTask,
             status: str,
@@ -822,7 +822,7 @@ class TelegramUploader:
                 # 网页取消时已由request_cancel置CANCELLED,此处不重复赋值、不登记记录。
                 pass
             else:
-                self.__storage_upload(
+                self.storage_upload(
                     upload_task=upload_task,
                     status=UploadStatus.FAILURE,
                     error_msg=upload_task.error_msg or str(e) or _('Upload failed.')
@@ -846,7 +846,7 @@ class TelegramUploader:
         self.event.set()
         safe_delete(file_path) if upload_task.with_delete else None
         upload_task.status = UploadStatus.SUCCESS
-        self.__storage_upload(upload_task=upload_task, status=UploadStatus.SUCCESS)
+        self.storage_upload(upload_task=upload_task, status=UploadStatus.SUCCESS)
         MetaData.print_current_task_num(
             prompt=_('[Current upload tasks]'),
             num=self.current_task_num
