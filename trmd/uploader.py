@@ -62,25 +62,25 @@ from trmd.utils import (
 )
 
 
-class TelegramUploader:
+class TRMDUploader:
     def __init__(
             self,
-            download_object
+            downloader
     ):
-        self.downloader = download_object  # 下载器实例,网页记录经它统一落库。
-        self.app = download_object.app
+        self.downloader = downloader  # 下载器实例,网页记录经它统一落库。
+        self.app = downloader.app
         self.client: pyrogram.Client = self.app.client
-        self.loop: asyncio.AbstractEventLoop = download_object.loop
+        self.loop: asyncio.AbstractEventLoop = downloader.loop
         self.event: asyncio.Event = asyncio.Event()
-        self.pb: ProgressBar = download_object.pb
+        self.pb: ProgressBar = downloader.pb
         self.is_premium: bool = self.client.me.is_premium
         self.current_task_num: int = 0
-        self.is_bot_running = download_object.is_bot_running
-        self.pause_event = download_object.pause_event  # 复用下载器的全局暂停事件,保证下载与上传状态一致。
+        self.is_bot_running = downloader.is_bot_running
+        self.pause_event = downloader.pause_event  # 复用下载器的全局暂停事件,保证下载与上传状态一致。
         self.upload_queue: asyncio.Queue = asyncio.Queue()
         self.valid_link_cache = {}
-        UploadTask.NOTIFY = download_object.done_notice
-        UploadTask.DIRECTORY_NAME = os.path.join(UploadTask.DIRECTORY_NAME, str(download_object.my_id))
+        UploadTask.NOTIFY = downloader.done_notice
+        UploadTask.DIRECTORY_NAME = os.path.join(UploadTask.DIRECTORY_NAME, str(downloader.my_id))
         asyncio.create_task(self.send_media_worker())
 
     @property

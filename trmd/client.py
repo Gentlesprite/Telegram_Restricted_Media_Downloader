@@ -81,7 +81,7 @@ from trmd.stdio import (
 from trmd.language import _
 
 
-class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
+class TRMDClient(pyrogram.Client):
 
     def _rebuild_loop_bound_state(self) -> None:
         """2.2.27的start()会把两个传输信号量重建为普通asyncio.Semaphore,
@@ -485,7 +485,7 @@ class TelegramRestrictedMediaDownloaderClient(pyrogram.Client):
             else:
                 auth_key = await self.storage.auth_key()
 
-        session = TelegramRestrictedMediaDownloaderSession(
+        session = TRMDSession(
             self,
             dc_id,
             server_address,
@@ -858,7 +858,7 @@ async def get_chunk(
     return messages
 
 
-class TelegramRestrictedMediaDownloaderSession(Session):
+class TRMDSession(Session):
     START_TIMEOUT = 10
     WAIT_TIMEOUT = 35
     SLEEP_THRESHOLD = 10

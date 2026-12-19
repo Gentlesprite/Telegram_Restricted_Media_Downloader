@@ -23,7 +23,7 @@ from trmd import (
 from trmd.language import _
 from trmd.config import UserConfig
 from trmd.stdio import StatisticalTable
-from trmd.client import TelegramRestrictedMediaDownloaderClient
+from trmd.client import TRMDClient
 
 from trmd.utils import (
     get_message_dtype,
@@ -54,10 +54,10 @@ class Application:
         self.current_task_num: int = 0
         self.is_paused: bool = False  # 全局暂停开关,为真时调度器不再派发新下载/上传,转发操作亦等待恢复。
 
-    def build_client(self) -> TelegramRestrictedMediaDownloaderClient:
+    def build_client(self) -> TRMDClient:
         """用填写的配置文件,构造pyrogram客户端。"""
         os.makedirs(self.user_config.work_directory, exist_ok=True)
-        client = TelegramRestrictedMediaDownloaderClient(
+        client = TRMDClient(
             name=SOFTWARE_FULL_NAME.replace(' ', ''),
             api_id=self.user_config.api_id,
             api_hash=self.user_config.api_hash,

@@ -21,7 +21,7 @@ from trmd.enums import (
 argparse._ = _
 
 
-class TelegramRestrictedMediaDownloaderArgumentParser(argparse.ArgumentParser):
+class TRMDArgumentParser(argparse.ArgumentParser):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.add_argument(
@@ -102,4 +102,4 @@ class TelegramRestrictedMediaDownloaderArgumentParser(argparse.ArgumentParser):
         super().print_help(file)
 
 
-PARSE_ARGS = TelegramRestrictedMediaDownloaderArgumentParser(add_help=False).parse_args()
+PARSE_ARGS = TRMDArgumentParser(add_help=False).parse_args()

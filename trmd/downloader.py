@@ -64,8 +64,8 @@ from trmd.filter import Filter
 from trmd.app import Application
 from trmd.notice import NoticeHub
 from trmd.parser import PARSE_ARGS
-from trmd.uploader import TelegramUploader
-from trmd.client import TelegramRestrictedMediaDownloaderClient
+from trmd.uploader import TRMDUploader
+from trmd.client import TRMDClient
 from trmd.task import (
     DownloadTask,
     UploadTask
@@ -147,7 +147,7 @@ from trmd.utils import (
 )
 
 
-class TelegramRestrictedMediaDownloader(Bot):
+class TRMDDownloader(Bot):
 
     def __init__(self):
         super().__init__()
@@ -164,7 +164,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         self.running_log: Set[bool] = set()
         self.running_log.add(self.is_running)
         self.pb: ProgressBar = ProgressBar()
-        self.uploader: Union[TelegramUploader, None] = None
+        self.uploader: Union[TRMDUploader, None] = None
         self.cd: Union[CallbackData, None] = None
         self.forward_limit_call: Union[LimitCall, None] = None  # 转发频率限制器,避免转发过快触发风控。
         self.web_remove_listen: set = set()  # 网页面板发起的移除监听命令,机器人识别后直接移除,不再发送二次确认按钮。
@@ -3097,7 +3097,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         if self.app.user_config.bot_token:
             result = await self.start_bot(
                 self.app.client,
-                TelegramRestrictedMediaDownloaderClient(
+                TRMDClient(
                     name=self.BOT_NAME,
                     api_hash=self.app.user_config.api_hash,
                     api_id=self.app.user_config.api_id,
@@ -3111,7 +3111,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             self.web.start()  # 配置机器人时,在打印"机器人启动成功"之前先启动网页面板(打印访问信息表格)。
             console.log(result, style='#B1DB74' if self.is_bot_running else '#FF4689')
             if self.is_bot_running:
-                self.uploader = TelegramUploader(download_object=self)
+                self.uploader = TRMDUploader(downloader=self)
                 self.cd = CallbackData()
                 self.forward_limit_call = LimitCall(max_limit_call_times=FORWARD_LIMIT)
                 if self.gc.upload_delete:

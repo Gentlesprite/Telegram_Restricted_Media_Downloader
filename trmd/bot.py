@@ -199,7 +199,7 @@ class Bot:
 
     @staticmethod
     async def require_root(
-            downloader: 'TelegramRestrictedMediaDownloader',  # noqa.
+            downloader: 'TRMDDownloader',  # noqa.
             query: CallbackQuery
     ) -> bool:
         """非root时编辑当前消息给出提示并返回True,避免二次answer导致提示失效。"""
@@ -3440,7 +3440,7 @@ class CallbackData:
 @dataclass
 class CallbackContext:
     """回调处理上下文,聚合handler需要访问的对象,避免闭包捕获。"""
-    downloader: 'TelegramRestrictedMediaDownloader'  # noqa.
+    downloader: 'TRMDDownloader'  # noqa.
     client: pyrogram.Client
     query: CallbackQuery
     kb: KeyboardButton
