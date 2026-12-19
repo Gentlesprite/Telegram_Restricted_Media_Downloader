@@ -518,7 +518,7 @@ class Web:
         self.cache_size_value: int = 0  # 上次统计出的缓存目录字节数。
         self.filled_chat_ids: set = set()  # 已补全过标题的频道ID,避免重复扫描与重复回写。
         self.has_bot = bool(
-            downloader and getattr(downloader.app, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。
+            downloader and getattr(downloader.app.user_config, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。
         self.credential: dict = gen_random_credential()
         self.protocol: str = 'http'
         self.ip: str = '0.0.0.0'
@@ -674,7 +674,7 @@ class Web:
         count: dict = {'success': 0, 'failure': 0, 'skip': 0, 'cancelled': 0}
         if self.downloader.app is None:
             return count
-        for name, value in list(vars(self.downloader.app).items()):
+        for name, value in list(vars(self.downloader.app.statistical_table).items()):
             if not isinstance(value, set):
                 continue
             if name.startswith('success_'):
