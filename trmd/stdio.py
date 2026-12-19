@@ -421,13 +421,13 @@ class StatisticalTable:
             return None
 
     @staticmethod
-    def print_config_table(app) -> None:
+    def print_config_table(user_config) -> None:
         """打印用户所填写配置文件的表格。"""
         try:
-            if app.enable_proxy:
+            if user_config.enable_proxy:
                 proxy_key: list = []
                 proxy_value: list = []
-                for i in app.proxy.items():
+                for i in user_config.proxy.items():
                     if i[0] not in ['enable_proxy', 'username', 'password']:
                         key, value = i
                         proxy_key.append(key)
@@ -439,13 +439,13 @@ class StatisticalTable:
                 error=e
             ))
         try:
-            if app.links and os.path.isdir(app.links):
+            if user_config.links and os.path.isdir(user_config.links):
                 log.warning(
                     _('"{links}" is a folder, not a .txt file, please re-enter the path to the media link text file.').format(
-                        links=app.links
+                        links=user_config.links
                     ))
             else:
-                with open(file=app.links, mode='r', encoding='UTF-8') as j:
+                with open(file=user_config.links, mode='r', encoding='UTF-8') as j:
                     res: list = [content.strip() for content in j.readlines() if content.strip()]
                 if res:
                     format_res: list = []
@@ -461,7 +461,7 @@ class StatisticalTable:
             log.warning(_('Unable to read the media link file; it may have been deleted.'))
         except (PermissionError, AttributeError) as e:  # v1.1.3 用户错误填写路径提示。
             log.error(_('Error reading "{links}" due to "{error}"').format(
-                links=app.links,
+                links=user_config.links,
                 error=e
             ))
         except Exception as e:
@@ -469,7 +469,7 @@ class StatisticalTable:
                 error=e
             ))
         try:
-            _dtype: list = app.download_type.copy()  # 浅拷贝赋值给_dtype,避免传入函数后改变原数据。
+            _dtype: list = user_config.download_type.copy()  # 浅拷贝赋值给_dtype,避免传入函数后改变原数据。
             data: list = [
                 [_('Video'),
                  ProcessConfig.get_dtype(_dtype).get('video', False)
@@ -508,40 +508,40 @@ class StatisticalTable:
             ))
 
     @staticmethod
-    def print_env_table(app):
+    def print_env_table(user_config):
         update_version: str = check_update(
             remote_version=rc.cached_config().get('version', __version__),
             local_version=__version__
         )
         log.info(
             _('Platform: "{platform}", Python version: "{python_version}", latest version: "{latest_version}", Pyrogram version: "{pyrogram_version}".').format(
-                platform=app.platform,
+                platform=user_config.platform,
                 python_version=sys.version.split()[0],
                 latest_version=update_version if update_version else __version__,
                 pyrogram_version=pyrogram_version
             ))
         log.info(
             _('User config file: "{config_path}", save directory: "{save_directory}", session directory: "{work_directory}", cache directory: "{temp_directory}".').format(
-                config_path=app.config_path,
-                save_directory=app.save_directory,
-                work_directory=app.work_directory,
-                temp_directory=app.temp_directory
+                config_path=user_config.config_path,
+                save_directory=user_config.save_directory,
+                work_directory=user_config.work_directory,
+                temp_directory=user_config.temp_directory
             ))
-        log.info(_('Use system proxy: "{enable_proxy}".').format(enable_proxy=app.enable_proxy))
+        log.info(_('Use system proxy: "{enable_proxy}".').format(enable_proxy=user_config.enable_proxy))
         PanelTable(
             title=_('Runtime environment'),
             header=(_('Name'), _('Value')),
             data=[
-                [_('Platform'), app.platform],
+                [_('Platform'), user_config.platform],
                 [_('Python version'), sys.version.split()[0]],
                 [_('TRMD version'),
                  f'{VERSION_WITH_COMMIT}({update_version}⬆)' if update_version else VERSION_WITH_COMMIT],
                 [_('Pyrogram version'), pyrogram_version],
-                [_('User config file'), app.config_path],
-                [_('Save directory'), app.save_directory],
-                [_('Session directory'), app.work_directory],
-                [_('Temp directory'), app.temp_directory],
-                [_('Use system proxy'), app.enable_proxy]
+                [_('User config file'), user_config.config_path],
+                [_('Save directory'), user_config.save_directory],
+                [_('Session directory'), user_config.work_directory],
+                [_('Temp directory'), user_config.temp_directory],
+                [_('Use system proxy'), user_config.enable_proxy]
             ],
             show_lines=True
         ).print_meta()

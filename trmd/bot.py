@@ -3477,7 +3477,7 @@ class NoticeHandler(CallbackHandler):
             n_p = _('Startup notice {n_s}.').format(n_s=n_s)
             log.info(n_p)
             console.log(n_p, style='#FF4689')
-            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.config)
+            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.user_config.config)
         except Exception as e:
             await query.message.reply_text(
                 _('Failed to enable or disable bot message notifications.\n(See the terminal for details)'))
@@ -3710,13 +3710,13 @@ class ShutdownHandler(CallbackHandler):
         query = ctx.query
         kb = ctx.kb
         try:
-            downloader.app.config['is_shutdown'] = not downloader.app.config.get('is_shutdown')
-            downloader.app.save_config(downloader.app.config)
-            s_s = _('Enable') if downloader.app.config.get('is_shutdown') else _('Disabled')
+            downloader.app.user_config.config['is_shutdown'] = not downloader.app.user_config.config.get('is_shutdown')
+            downloader.app.user_config.save_config(downloader.app.user_config.config)
+            s_s = _('Enable') if downloader.app.user_config.config.get('is_shutdown') else _('Disabled')
             s_p = _('Shut down on exit {s_s}.').format(s_s=s_s)
             log.info(s_p)
             console.log(s_p, style='#FF4689')
-            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.config)
+            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.user_config.config)
         except Exception as e:
             await query.message.reply_text(
                 _('Failed to enable or disable auto shutdown.\n(See the terminal for details)'))
@@ -3738,11 +3738,11 @@ class SettingsHandler(CallbackHandler):
         downloader = ctx.downloader
         kb = ctx.kb
         if ctx.data == BotCallbackText.SETTING:
-            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.config)
+            await kb.toggle_setting_button(global_config=downloader.gc.config, user_config=downloader.app.user_config.config)
         elif ctx.data == BotCallbackText.EXPORT_TABLE:
             await kb.toggle_table_button(config=downloader.gc.config)
         elif ctx.data == BotCallbackText.DOWNLOAD_SETTING:
-            await kb.toggle_download_setting_button(user_config=downloader.app.config)
+            await kb.toggle_download_setting_button(user_config=downloader.app.user_config.config)
         elif ctx.data == BotCallbackText.UPLOAD_SETTING:
             await kb.toggle_upload_setting_button(global_config=downloader.gc.config)
         elif ctx.data == BotCallbackText.FORWARD_SETTING:
@@ -3776,17 +3776,17 @@ class TableHandler(CallbackHandler):
                 prompt_string = _('link statistics table')
                 false_text = _('🌫️No links to count.')
                 choice = BotCallbackText.EXPORT_LINK_TABLE
-                res = downloader.app.print_link_table(DownloadTask.TASKS, as_panels=True)
+                res = downloader.app.statistical_table.print_link_table(DownloadTask.TASKS, as_panels=True)
             elif data == BotCallbackText.COUNT_TABLE:
                 prompt_string = _('count statistics table')
                 false_text = _('🌫️No downloads yet.')
                 choice = BotCallbackText.EXPORT_COUNT_TABLE
-                res = downloader.app.print_count_table(as_panels=True)
+                res = downloader.app.statistical_table.print_count_table(as_panels=True)
             elif data == BotCallbackText.UPLOAD_TABLE:
                 prompt_string = _('upload statistics table')
                 false_text = _('🌫️No uploads yet.')
                 choice = BotCallbackText.EXPORT_UPLOAD_TABLE
-                res = downloader.app.print_upload_table(UploadTask.TASKS, as_panels=True)
+                res = downloader.app.statistical_table.print_upload_table(UploadTask.TASKS, as_panels=True)
             if res:
                 table_blocks = [panel.to_rich_table() for panel in res]
                 table_chars = sum(
@@ -3799,11 +3799,11 @@ class TableHandler(CallbackHandler):
                 else:
                     # 超限:降级为markdown分片发送,按钮单独一条rich消息。
                     if data == BotCallbackText.LINK_TABLE:
-                        chunks = downloader.app.print_link_table(DownloadTask.TASKS)
+                        chunks = downloader.app.statistical_table.print_link_table(DownloadTask.TASKS)
                     elif data == BotCallbackText.COUNT_TABLE:
-                        chunks = downloader.app.print_count_table()
+                        chunks = downloader.app.statistical_table.print_count_table()
                     else:
-                        chunks = downloader.app.print_upload_table(UploadTask.TASKS)
+                        chunks = downloader.app.statistical_table.print_upload_table(UploadTask.TASKS)
                     await downloader.send_rich_table(message=query.message, chunks=chunks)
                     await kb.choice_export_table_button(choice=choice)
                 return None
@@ -3838,15 +3838,15 @@ class TableHandler(CallbackHandler):
             if data == BotCallbackText.EXPORT_LINK_TABLE:
                 prompt_string = _('link statistics table')
                 folder = 'DownloadRecordForm'
-                res = downloader.app.print_link_table(link_tasks=DownloadTask.TASKS, export=True, only_export=True)
+                res = downloader.app.statistical_table.print_link_table(link_tasks=DownloadTask.TASKS, export=True, only_export=True)
             elif data == BotCallbackText.EXPORT_COUNT_TABLE:
                 prompt_string = _('count statistics table')
                 folder = 'DownloadRecordForm'
-                res = downloader.app.print_count_table(export=True, only_export=True)
+                res = downloader.app.statistical_table.print_count_table(export=True, only_export=True)
             elif data == BotCallbackText.EXPORT_UPLOAD_TABLE:
                 prompt_string = _('upload statistics table')
                 folder = 'UploadRecordForm'
-                res = downloader.app.print_upload_table(upload_tasks=UploadTask.TASKS, export=True, only_export=True)
+                res = downloader.app.statistical_table.print_upload_table(upload_tasks=UploadTask.TASKS, export=True, only_export=True)
             if res:
                 folder = 'form' if is_docker() else folder
                 await kb.back_table_button(text=_(
@@ -3956,9 +3956,9 @@ class DownloadTypeHandler(CallbackHandler):
                 self.__toggle_download_type(downloader, 'video_note')
             elif ctx.data == BotCallbackText.TOGGLE_DOWNLOAD_LIVE_PHOTO:
                 self.__toggle_download_type(downloader, 'live_photo')
-            downloader.app.config['download_type'] = downloader.app.download_type
-            downloader.app.save_config(downloader.app.config)
-            await kb.toggle_download_setting_button(downloader.app.config)
+            downloader.app.user_config.config['download_type'] = downloader.app.user_config.download_type
+            downloader.app.user_config.save_config(downloader.app.user_config.config)
+            await kb.toggle_download_setting_button(downloader.app.user_config.config)
         except ValueError:
             await query.message.reply_text(_('⚠️Select at least one download type'))
         except Exception as e:
@@ -3967,14 +3967,14 @@ class DownloadTypeHandler(CallbackHandler):
 
     @staticmethod
     def __toggle_download_type(downloader, param):
-        if param in downloader.app.download_type:
-            if len(downloader.app.download_type) == 1:
+        if param in downloader.app.user_config.download_type:
+            if len(downloader.app.user_config.download_type) == 1:
                 raise ValueError
             f_s = _('Disable')
-            downloader.app.download_type.remove(param)
+            downloader.app.user_config.download_type.remove(param)
         else:
             f_s = _('Enable')
-            downloader.app.download_type.append(param)
+            downloader.app.user_config.download_type.append(param)
         f_p = _('Download for "{f_s}" {param}.').format(f_s=f_s, param=param)
         console.log(f_p, style='#FF4689')
         log.info(f_p)

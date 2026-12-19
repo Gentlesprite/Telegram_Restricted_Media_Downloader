@@ -42,13 +42,13 @@ from trmd.path_tool import (
 )
 
 
-class Application(UserConfig, StatisticalTable):
+class Application:
     APP_VERSION: str = f'TRMD {VERSION_WITH_COMMIT}'
     DEVICE_MODEL: str = SOFTWARE_SHORT_NAME
 
     def __init__(self):
-        UserConfig.__init__(self)
-        StatisticalTable.__init__(self)
+        self.user_config = UserConfig()
+        self.statistical_table = StatisticalTable()
         self.client = self.build_client()
         self.check_download_type()
         self.current_task_num: int = 0
@@ -56,24 +56,24 @@ class Application(UserConfig, StatisticalTable):
 
     def build_client(self) -> TelegramRestrictedMediaDownloaderClient:
         """用填写的配置文件,构造pyrogram客户端。"""
-        os.makedirs(self.work_directory, exist_ok=True)
+        os.makedirs(self.user_config.work_directory, exist_ok=True)
         client = TelegramRestrictedMediaDownloaderClient(
             name=SOFTWARE_FULL_NAME.replace(' ', ''),
-            api_id=self.api_id,
-            api_hash=self.api_hash,
-            proxy=self.proxy if self.enable_proxy else None,
-            workdir=self.work_directory,
+            api_id=self.user_config.api_id,
+            api_hash=self.user_config.api_hash,
+            proxy=self.user_config.proxy if self.user_config.enable_proxy else None,
+            workdir=self.user_config.work_directory,
             app_version=Application.APP_VERSION,
             device_model=Application.DEVICE_MODEL
         )
         # 用容量可调的信号量,网页面板修改并发数时只调整额度,不会丢弃正在传输所占用的名额。
-        client.get_file_semaphore = AdjustableSemaphore(self.max_download_task)
-        client.save_file_semaphore = AdjustableSemaphore(self.max_upload_task)
+        client.get_file_semaphore = AdjustableSemaphore(self.user_config.max_download_task)
+        client.save_file_semaphore = AdjustableSemaphore(self.user_config.max_upload_task)
         return client
 
     def process_shutdown(self, second: int) -> None:
         """处理关机逻辑。"""
-        self.shutdown_task(second=second) if self.config.get('is_shutdown') else None
+        self.shutdown_task(second=second) if self.user_config.config.get('is_shutdown') else None
 
     def get_temp_file_path(
             self,
@@ -86,19 +86,19 @@ class Application(UserConfig, StatisticalTable):
             try:
                 chat_id: str = str(getattr(message.chat, 'id', 0))
                 if chat_id:
-                    temp_directory_with_chat_id: str = os.path.join(self.temp_directory, chat_id)
+                    temp_directory_with_chat_id: str = os.path.join(self.user_config.temp_directory, chat_id)
                     os.makedirs(temp_directory_with_chat_id, exist_ok=True)
                     _file: str = os.path.join(temp_directory_with_chat_id, validate_title(_file_name))
                 else:
                     raise ValueError(_('chat id is empty'))
             except Exception as e:
-                _file: str = os.path.join(self.temp_directory, validate_title(_file_name))
+                _file: str = os.path.join(self.user_config.temp_directory, validate_title(_file_name))
                 log.warning(_('Failed to get channel id while joining temporary path due to "{error}"').format(
                     error=e
                 ))
             return _file
 
-        os.makedirs(self.temp_directory, exist_ok=True)
+        os.makedirs(self.user_config.temp_directory, exist_ok=True)
         dt = DownloadFileName(message=message, download_type=dtype)
         if dtype in (DownloadType.VIDEO, DownloadType.VIDEO_NOTE):
             file_name: str = dt.get_video_filename()
@@ -141,36 +141,36 @@ class Application(UserConfig, StatisticalTable):
             file_name: str
     ):
         type_to_success = {
-            DownloadType.PHOTO: self.success_photo,
-            DownloadType.VIDEO: self.success_video,
-            DownloadType.DOCUMENT: self.success_document,
-            DownloadType.AUDIO: self.success_audio,
-            DownloadType.VOICE: self.success_voice,
-            DownloadType.ANIMATION: self.success_animation,
-            DownloadType.VIDEO_NOTE: self.success_video_note,
-            DownloadType.LIVE_PHOTO: self.success_live_photo
+            DownloadType.PHOTO: self.statistical_table.success_photo,
+            DownloadType.VIDEO: self.statistical_table.success_video,
+            DownloadType.DOCUMENT: self.statistical_table.success_document,
+            DownloadType.AUDIO: self.statistical_table.success_audio,
+            DownloadType.VOICE: self.statistical_table.success_voice,
+            DownloadType.ANIMATION: self.statistical_table.success_animation,
+            DownloadType.VIDEO_NOTE: self.statistical_table.success_video_note,
+            DownloadType.LIVE_PHOTO: self.statistical_table.success_live_photo
         }
 
         type_to_failure = {
-            DownloadType.PHOTO: self.failure_photo,
-            DownloadType.VIDEO: self.failure_video,
-            DownloadType.DOCUMENT: self.failure_document,
-            DownloadType.AUDIO: self.failure_audio,
-            DownloadType.VOICE: self.failure_voice,
-            DownloadType.ANIMATION: self.failure_animation,
-            DownloadType.VIDEO_NOTE: self.failure_video_note,
-            DownloadType.LIVE_PHOTO: self.failure_live_photo
+            DownloadType.PHOTO: self.statistical_table.failure_photo,
+            DownloadType.VIDEO: self.statistical_table.failure_video,
+            DownloadType.DOCUMENT: self.statistical_table.failure_document,
+            DownloadType.AUDIO: self.statistical_table.failure_audio,
+            DownloadType.VOICE: self.statistical_table.failure_voice,
+            DownloadType.ANIMATION: self.statistical_table.failure_animation,
+            DownloadType.VIDEO_NOTE: self.statistical_table.failure_video_note,
+            DownloadType.LIVE_PHOTO: self.statistical_table.failure_live_photo
         }
 
         type_to_skip = {
-            DownloadType.PHOTO: self.skip_photo,
-            DownloadType.VIDEO: self.skip_video,
-            DownloadType.DOCUMENT: self.skip_document,
-            DownloadType.AUDIO: self.skip_audio,
-            DownloadType.VOICE: self.skip_voice,
-            DownloadType.ANIMATION: self.skip_animation,
-            DownloadType.VIDEO_NOTE: self.skip_video_note,
-            DownloadType.LIVE_PHOTO: self.skip_live_photo
+            DownloadType.PHOTO: self.statistical_table.skip_photo,
+            DownloadType.VIDEO: self.statistical_table.skip_video,
+            DownloadType.DOCUMENT: self.statistical_table.skip_document,
+            DownloadType.AUDIO: self.statistical_table.skip_audio,
+            DownloadType.VOICE: self.statistical_table.skip_voice,
+            DownloadType.ANIMATION: self.statistical_table.skip_animation,
+            DownloadType.VIDEO_NOTE: self.statistical_table.skip_video_note,
+            DownloadType.LIVE_PHOTO: self.statistical_table.skip_live_photo
         }
 
         if download_status == DownloadStatus.SUCCESS:
@@ -201,7 +201,7 @@ class Application(UserConfig, StatisticalTable):
 
     def get_download_type(self, message: pyrogram.types.Message, default_type: str) -> str:
         """获取消息的下载类型,只用于展示,不记录任何统计信息。"""
-        return get_message_dtype(message, self.download_type) or default_type or 'unknown_type'
+        return get_message_dtype(message, self.user_config.download_type) or default_type or 'unknown_type'
 
     @on_record  # noqa.
     def get_file_type(self, *args) -> str:
@@ -210,26 +210,26 @@ class Application(UserConfig, StatisticalTable):
 
     def check_download_type(self) -> None:
         changed: bool = False
-        for dtype in self.download_type[:]:  # 遍历副本,避免删除元素后跳过后续的项。
+        for dtype in self.user_config.download_type[:]:  # 遍历副本,避免删除元素后跳过后续的项。
             if dtype not in DownloadType():
-                self.download_type.remove(dtype)
+                self.user_config.download_type.remove(dtype)
                 changed = True
                 p = _('"{dtype}" is not a supported download type, removed.').format(dtype=dtype)
                 console.log(p, style='#FF4689')
                 log.info(p)
-        if self.download_type:
+        if self.user_config.download_type:
             if changed:
-                self.save_config(config=self.config)
+                self.user_config.save_config(config=self.user_config.config)
             return None
-        self.download_type = [__ for __ in DownloadType()]
-        self.config['download_type'] = self.download_type
-        self.save_config(config=self.config)
+        self.user_config.download_type = [__ for __ in DownloadType()]
+        self.user_config.config['download_type'] = self.user_config.download_type
+        self.user_config.save_config(config=self.user_config.config)
         console.log(_('No supported download type found, set to [#f08a5d]「default」[/#f08a5d] all supported types.'))
 
     def shutdown_task(self, second: int) -> None:
         """下载完成后自动关机的功能。"""
         try:
-            if self.platform == 'Windows':
+            if self.user_config.platform == 'Windows':
                 shutdown_command: str = f'shutdown -s -t {second}'
                 subprocess.Popen(shutdown_command, shell=True)  # 异步执行关机。
             else:
@@ -244,7 +244,7 @@ class Application(UserConfig, StatisticalTable):
             console.print(_('\nShutting down now!'), style='#f6ad00')
         except KeyboardInterrupt:  # 按下CTRL+C取消关机。
             cancel_flag: bool = False
-            if self.platform == 'Windows':
+            if self.user_config.platform == 'Windows':
                 subprocess.Popen('shutdown -a', shell=True)
                 cancel_flag: bool = True
             else:

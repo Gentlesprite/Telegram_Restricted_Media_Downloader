@@ -766,7 +766,7 @@ class Web:
             result['date'] = str(getattr(message, 'date', '') or '')
             if self.downloader.app is None:
                 return result
-            dtype: Union[str, None] = get_message_dtype(message, self.downloader.app.download_type)
+            dtype: Union[str, None] = get_message_dtype(message, self.downloader.app.user_config.download_type)
             if dtype:
                 file_size: int = getattr(getattr(message, dtype), 'file_size', 0)
                 result['name'] = str(
@@ -849,7 +849,7 @@ class Web:
             dict: 磁盘的 directory、total、used、free、percent 及展示文本,
                   外加缓存目录的 cache_directory、cache_size、cache_text。
         """
-        directory: str = self.downloader.app.save_directory if self.downloader.app else ''
+        directory: str = self.downloader.app.user_config.save_directory if self.downloader.app else ''
         root: str = ''
         if directory:
             if sys.platform == 'win32':
@@ -900,7 +900,7 @@ class Web:
         Returns:
             dict: cache_directory、cache_size(字节)、cache_text(展示文本)。
         """
-        directory: str = self.downloader.app.temp_directory if self.downloader.app else ''
+        directory: str = self.downloader.app.user_config.temp_directory if self.downloader.app else ''
         result: dict = {
             'cache_directory': directory,
             'cache_size': 0,
@@ -1281,33 +1281,33 @@ class Web:
                     'e_code': _('Directory "{directory}" does not exist. Create it?').format(
                         directory=directory
                     )}
-        save_config: dict = copy.deepcopy(self.downloader.app.config)  # 先在副本上改动:落盘失败时原配置不受影响。
+        save_config: dict = copy.deepcopy(self.downloader.app.user_config.config)  # 先在副本上改动:落盘失败时原配置不受影响。
         if directory is not None:
             save_config['save_directory'] = directory
         if tasks is not None:
             save_config['max_tasks'] = tasks
         if retries is not None:
             save_config['max_retries'] = retries
-        if not self.downloader.app.save_config(save_config):  # 多项改动合并后,整个请求只在这里写一次配置文件。
+        if not self.downloader.app.user_config.save_config(save_config):  # 多项改动合并后,整个请求只在这里写一次配置文件。
             return {'status': False, 'e_code': _('Config file save failed, please retry later.')}
-        self.downloader.app.config = save_config
+        self.downloader.app.user_config.config = save_config
         if directory is not None:
-            self.downloader.app.save_directory = directory
+            self.downloader.app.user_config.save_directory = directory
         if tasks is not None:
-            self.downloader.app.max_download_task = tasks['download']
-            self.downloader.app.max_upload_task = tasks['upload']
+            self.downloader.app.user_config.max_download_task = tasks['download']
+            self.downloader.app.user_config.max_upload_task = tasks['upload']
             self.__adjust_client_semaphores(tasks['download'], tasks['upload'])
             self.__wake_upload_waiters()  # 提高上传并发后,排队中的任务才会重新检查额度并开始上传。
         if retries is not None:
-            self.downloader.app.max_download_retries = retries['download']
-            self.downloader.app.max_upload_retries = retries['upload']
+            self.downloader.app.user_config.max_download_retries = retries['download']
+            self.downloader.app.user_config.max_upload_retries = retries['upload']
         log.info(
             _('Runtime config modified successfully, save directory: "{save_dir}", download concurrency: "{download_tasks}", upload concurrency: "{upload_tasks}", download retries: "{download_retries}", upload retries: "{upload_retries}".').format(
-                save_dir=self.downloader.app.save_directory,
-                download_tasks=self.downloader.app.max_download_task,
-                upload_tasks=self.downloader.app.max_upload_task,
-                download_retries=self.downloader.app.max_download_retries,
-                upload_retries=self.downloader.app.max_upload_retries
+                save_dir=self.downloader.app.user_config.save_directory,
+                download_tasks=self.downloader.app.user_config.max_download_task,
+                upload_tasks=self.downloader.app.user_config.max_upload_task,
+                download_retries=self.downloader.app.user_config.max_download_retries,
+                upload_retries=self.downloader.app.user_config.max_upload_retries
             ))
         return {'status': True}
 
@@ -1449,14 +1449,14 @@ class Web:
                 'count': self.get_count(),
                 'is_paused': bool(self.downloader.app.is_paused) if self.downloader.app else False,  # 全局暂停状态,供前端展示与切换。
                 'outer_links': self.get_outer_links(),  # 顶栏菜单使用的外部链接。
-                'save_directory': self.downloader.app.save_directory if self.downloader.app else '',
+                'save_directory': self.downloader.app.user_config.save_directory if self.downloader.app else '',
                 'max_tasks': {
-                    'download': self.downloader.app.max_download_task if self.downloader.app else 3,
-                    'upload': self.downloader.app.max_upload_task if self.downloader.app else 3
+                    'download': self.downloader.app.user_config.max_download_task if self.downloader.app else 3,
+                    'upload': self.downloader.app.user_config.max_upload_task if self.downloader.app else 3
                 },
                 'max_retries': {
-                    'download': self.downloader.app.max_download_retries if self.downloader.app else 5,
-                    'upload': self.downloader.app.max_upload_retries if self.downloader.app else 3
+                    'download': self.downloader.app.user_config.max_download_retries if self.downloader.app else 5,
+                    'upload': self.downloader.app.user_config.max_upload_retries if self.downloader.app else 3
                 },
                 'tasks': tasks,
                 'uploads': uploads,
@@ -1477,14 +1477,14 @@ class Web:
                 'count': {'success': 0, 'failure': 0, 'skip': 0},
                 'is_paused': bool(self.downloader.app.is_paused) if self.downloader.app else False,  # 全局暂停状态,供前端展示与切换。
                 'outer_links': self.get_outer_links(),
-                'save_directory': self.downloader.app.save_directory if self.downloader.app else '',
+                'save_directory': self.downloader.app.user_config.save_directory if self.downloader.app else '',
                 'max_tasks': {
-                    'download': self.downloader.app.max_download_task if self.downloader.app else 3,
-                    'upload': self.downloader.app.max_upload_task if self.downloader.app else 3
+                    'download': self.downloader.app.user_config.max_download_task if self.downloader.app else 3,
+                    'upload': self.downloader.app.user_config.max_upload_task if self.downloader.app else 3
                 },
                 'max_retries': {
-                    'download': self.downloader.app.max_download_retries if self.downloader.app else 5,
-                    'upload': self.downloader.app.max_upload_retries if self.downloader.app else 3
+                    'download': self.downloader.app.user_config.max_download_retries if self.downloader.app else 5,
+                    'upload': self.downloader.app.user_config.max_upload_retries if self.downloader.app else 3
                 },
                 'tasks': [],
                 'uploads': [],

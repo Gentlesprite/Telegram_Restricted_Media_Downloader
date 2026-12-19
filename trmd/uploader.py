@@ -85,7 +85,7 @@ class TelegramUploader:
 
     @property
     def max_upload_retries(self) -> int:
-        return self.app.max_upload_retries
+        return self.app.user_config.max_upload_retries
 
     def notify_waiters(self) -> None:
         """通知排队等待上传名额的任务重新检查并发上限。
@@ -704,7 +704,7 @@ class TelegramUploader:
             if self.app.is_paused:
                 await self.pause_event.wait()
                 continue
-            if self.current_task_num >= self.app.max_upload_task:  # v1.0.7 增加上传任务数限制。
+            if self.current_task_num >= self.app.user_config.max_upload_task:  # v1.0.7 增加上传任务数限制。
                 await self.event.wait()
                 self.event.clear()
                 continue

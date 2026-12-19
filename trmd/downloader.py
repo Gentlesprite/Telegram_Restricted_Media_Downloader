@@ -179,7 +179,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             self,
             message: pyrogram.types.Message
     ) -> str:
-        save_directory = self.app.save_directory
+        save_directory = self.app.user_config.save_directory
         for placeholder in SaveDirectoryPrefix():
             if placeholder in save_directory:
                 if placeholder == SaveDirectoryPrefix.CHAT_ID:
@@ -193,7 +193,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                         validate_title(str(getattr(getattr(message, 'chat'), 'full_name', 'UNKNOWN_CHAT_NAME')))
                     )
                 if placeholder == SaveDirectoryPrefix.MIME_TYPE:
-                    dtype: str = get_message_dtype(message, self.app.download_type)
+                    dtype: str = get_message_dtype(message, self.app.user_config.download_type)
                     if dtype:
                         save_directory = save_directory.replace(placeholder, dtype)
                 if placeholder in (SaveDirectoryPrefix.MESSAGE_ID, SaveDirectoryPrefix.MESSAGE_ID_WITH_ENTITIES):
@@ -250,7 +250,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 file_name=file_name,
                 file_path=os.path.join(self.env_save_directory(message), file_name),
                 file_size=file_size,
-                file_type=get_message_dtype(message, self.app.download_type) or '',
+                file_type=get_message_dtype(message, self.app.user_config.download_type) or '',
                 status=status,
                 error_msg=error_msg,
                 link=str(link)
@@ -1668,7 +1668,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 await self.pause_event.wait()
                 continue
             try:
-                while self.app.current_task_num < self.app.max_download_task:
+                while self.app.current_task_num < self.app.user_config.max_download_task:
                     item = DownloadTask.pick_pending()
                     if item is None:
                         break
@@ -1738,7 +1738,7 @@ class TelegramRestrictedMediaDownloader(Bot):
         else:
             _task = None
             task: DownloadTask = DownloadTask.get_or_create(link)
-            download_type: list = diy_download_type if diy_download_type else self.app.download_type
+            download_type: list = diy_download_type if diy_download_type else self.app.user_config.download_type
             valid_dtype: str = get_message_dtype(message, download_type)  # 按下载配置判定消息类型,实况照片是否优先取决于配置。
             if valid_dtype in download_type:
                 # 如果是匹配到的消息类型就创建任务。
@@ -1752,7 +1752,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 task.set_item_status(message_id=message.id, status=DownloadStatus.DOWNLOADING)
                 # 若保存路径含 %MESSAGE_ID% 通配符,预取媒体组成员 id 列表并缓存。
                 # collect_message_id 内部自行判断是否含通配符,命中缓存则不再发请求。
-                await collect_message_id(message, self.app.save_directory, self.media_group_ids_cache)
+                await collect_message_id(message, self.app.user_config.save_directory, self.media_group_ids_cache)
                 file_id, temp_file_path, sever_file_size, file_name, save_directory, format_file_size = \
                     self.get_media_meta(
                         message=message,
@@ -2011,7 +2011,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                     with_move=True
             ):
                 try:
-                    if SaveDirectoryPrefix.MESSAGE_ID_WITH_ENTITIES in self.app.save_directory:
+                    if SaveDirectoryPrefix.MESSAGE_ID_WITH_ENTITIES in self.app.user_config.save_directory:
                         save_message_entities(
                             message, self.env_save_directory(message), self.media_group_ids_cache)
                     MetaData.print_current_task_num(
@@ -2050,7 +2050,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                     self.queue.task_done()  # 收尾(实体落盘/上传/状态更新)即使出错也必配平,杜绝 queue.join() 卡死。
             else:
                 # 用任务锁定的重试上限判定(download_task为None时回退当前配置),避免运行中修改重试次数让正在重试的任务按新上限被判死。
-                _max_retry = getattr(download_task, 'max_retry', None) or self.app.max_download_retries
+                _max_retry = getattr(download_task, 'max_retry', None) or self.app.user_config.max_download_retries
                 if retry_count < _max_retry:
                     retry_count += 1
                     # 无链接消息的link是纯数字id,无法作为链接重新解析,重试时改用message对象重新入队。
@@ -2893,7 +2893,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                 task.member_num = member_num
             # 首次创建任务时锁定重试上限,同一link的重试复用该实例,因此运行中修改配置不会让正在重试的任务按新上限被判死;新任务仍按当时的配置值锁定。
             if not task.max_retry:
-                task.max_retry = self.app.max_download_retries
+                task.max_retry = self.app.user_config.max_download_retries
             # 整组打包时message是列表,取首条成员登记频道信息。
             ChatInfo.add(chat=getattr(album_members[0] if album_members else message, 'chat', None), chat_id=chat_id)
             DownloadTask.add_item(
@@ -2985,10 +2985,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                 }
             }
         except BotMethodInvalid as e:
-            res: bool = safe_delete(file_p_d=self.app.work_directory)
+            res: bool = safe_delete(file_p_d=self.app.user_config.work_directory)
             error_msg: str = _('Old session file deleted') if res else _(
                 'Please manually delete the session directory: "{session_directory}".').format(
-                session_directory=self.app.work_directory)
+                session_directory=self.app.user_config.work_directory)
             return {
                 'chat_id': None,
                 'member_num': 0,
@@ -3067,7 +3067,7 @@ class TelegramRestrictedMediaDownloader(Bot):
                     links.update(_link)
         if links:
             return links
-        elif not self.app.bot_token:
+        elif not self.app.user_config.bot_token:
             console.log(_('🔗 No valid link found, program exited.'), style='#FF4689')
             sys.exit(1)
         else:
@@ -3082,7 +3082,7 @@ class TelegramRestrictedMediaDownloader(Bot):
     async def __download_media_from_links(self) -> None:
         await self.app.client.start(use_qr=await get_login_method(self.app.client.storage.database))
         # 打开网页记录数据库,保存目录使用telegram的会话目录;打开失败时放弃记录功能,不影响下载与上传。
-        self.storage_database = build_storage_database(work_directory=self.app.work_directory)
+        self.storage_database = build_storage_database(work_directory=self.app.user_config.work_directory)
         if not await self.storage_database.open():
             self.storage_database = None
         remote_config: dict = await rc.read()
@@ -3094,17 +3094,17 @@ class TelegramRestrictedMediaDownloader(Bot):
         )
         self.pb.progress.start()  # v1.1.8修复登录输入手机号不显示文本问题。
         ConnectionStatus.start()
-        if self.app.bot_token:
+        if self.app.user_config.bot_token:
             result = await self.start_bot(
                 self.app,
                 self.app.client,
                 TelegramRestrictedMediaDownloaderClient(
                     name=self.BOT_NAME,
-                    api_hash=self.app.api_hash,
-                    api_id=self.app.api_id,
-                    bot_token=self.app.bot_token,
-                    workdir=self.app.work_directory,
-                    proxy=self.app.proxy if self.app.enable_proxy else None,
+                    api_hash=self.app.user_config.api_hash,
+                    api_id=self.app.user_config.api_id,
+                    bot_token=self.app.user_config.bot_token,
+                    workdir=self.app.user_config.work_directory,
+                    proxy=self.app.user_config.proxy if self.app.user_config.enable_proxy else None,
                     app_version=Application.APP_VERSION,
                     device_model=Application.DEVICE_MODEL
                 )
@@ -3123,13 +3123,13 @@ class TelegramRestrictedMediaDownloader(Bot):
         self.is_running = True
         self.running_log.add(self.is_running)
         self.scheduler = self.loop.create_task(self.__download_scheduler())  # 启动下载调度器,由调度器统一派发排队中的任务。
-        links: Union[set, None] = self.__process_links(link=self.app.links)
+        links: Union[set, None] = self.__process_links(link=self.app.user_config.links)
         # 将初始任务添加到队列中。
         [await self.loop.create_task(self.create_download_task(message_ids=link, retry=None)) for link in
          sorted(links)] if links else None
         # 未配置机器人时,网页面板在"有无有效链接"检测通过之后再启动,已配置机器人的情况已在上方"机器人启动成功"输出前启动了web。
         # 无机器人且无任何有效链接时__process_links会直接退出,此时不应白启动web。
-        self.web.start() if not self.app.bot_token else None
+        self.web.start() if not self.app.user_config.bot_token else None
         # 处理队列中的任务与机器人事件。
         while (
                 not self.queue.empty()
@@ -3191,8 +3191,8 @@ class TelegramRestrictedMediaDownloader(Bot):
             check_environment()
             MetaData.print_helper()
             MetaData.print_meta()
-            self.app.print_env_table(self.app)
-            self.app.print_config_table(self.app)
+            self.app.statistical_table.print_env_table(self.app.user_config)
+            self.app.statistical_table.print_config_table(self.app.user_config)
             self.loop.run_until_complete(self.__download_media_from_links())
         except KeyError as e:
             run_error: bool = True
@@ -3210,7 +3210,7 @@ class TelegramRestrictedMediaDownloader(Bot):
             log.exception(_('Runtime error due to "{error}"').format(error=e))
         except (SessionRevoked, AuthKeyUnregistered, SessionExpired, Unauthorized) as e:
             log.error(_('Error while logging in due to "{error}"').format(error=e))
-            res: bool = safe_delete(file_p_d=self.app.work_directory)
+            res: bool = safe_delete(file_p_d=self.app.user_config.work_directory)
             run_error: bool = True
             if res:
                 log.warning(_('Account invalid; old session file deleted. Restart the software.'))
@@ -3218,10 +3218,10 @@ class TelegramRestrictedMediaDownloader(Bot):
                 log.error(_(
                     'Account invalid; manually delete the session directory: "{session_directory}", '
                     'then restart the software.').format(
-                    session_directory=self.app.work_directory))
+                    session_directory=self.app.user_config.work_directory))
         except (ConnectionError, TimeoutError) as e:
             run_error: bool = True
-            if not self.app.enable_proxy:
+            if not self.app.user_config.enable_proxy:
                 log.error(
                     _('Login timed out, please reopen the software to try logging in again due to "{error}"').format(
                         error=e
@@ -3270,14 +3270,14 @@ class TelegramRestrictedMediaDownloader(Bot):
             self.pb.progress.stop()
             self.stop()
             if not run_error:
-                self.app.print_link_table(
+                self.app.statistical_table.print_link_table(
                     link_tasks=DownloadTask.TASKS,
                     export=self.gc.get_config('export_table').get('link')
                 )
-                self.app.print_count_table(
+                self.app.statistical_table.print_count_table(
                     export=self.gc.get_config('export_table').get('count')
                 )
-                self.app.print_upload_table(
+                self.app.statistical_table.print_upload_table(
                     upload_tasks=UploadTask.TASKS,
                     export=self.gc.get_config('export_table').get('upload')
                 )
