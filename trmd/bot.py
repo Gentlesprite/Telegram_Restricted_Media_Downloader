@@ -164,7 +164,6 @@ class Bot:
     MAX_BOT_NOTICE_ITEMS = 20  # 机器人通知条目上限,单次命令链接数超过该值时不再通过机器人通知,避免消息过长编辑频繁触发风控。
 
     def __init__(self):
-        self.application = None
         self.user: Union[pyrogram.Client, None] = None
         self.bot: Union[pyrogram.Client, None] = None
         self.is_bot_running: bool = False
@@ -2050,13 +2049,11 @@ class Bot:
 
     async def start_bot(
             self,
-            application,
             user_client_obj: pyrogram.Client,
             bot_client_obj: pyrogram.Client
     ) -> str:
         """启动机器人。"""
         try:
-            self.application = application
             self.bot = bot_client_obj
             self.user = user_client_obj
             root = await self.user.get_me()

@@ -3096,7 +3096,6 @@ class TelegramRestrictedMediaDownloader(Bot):
         ConnectionStatus.start()
         if self.app.user_config.bot_token:
             result = await self.start_bot(
-                self.app,
                 self.app.client,
                 TelegramRestrictedMediaDownloaderClient(
                     name=self.BOT_NAME,
