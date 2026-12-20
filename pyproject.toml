@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [project]
 name = "trmd"
@@ -27,17 +27,8 @@ TRMD = "trmd.__main__:main"
 [tool.uv]
 package = false
 
-[tool.setuptools.dynamic]
-version = {attr = "trmd.__version__"}
+[tool.hatch.version]
+path = "trmd/__init__.py"
 
-[tool.setuptools.packages.find]
-include = ["trmd*"]
-
-[tool.setuptools.package-data]
-trmd = [
-    "templates/*",
-    "static/css/*",
-    "static/img/*",
-    "static/js/*",
-    "locale/*/LC_MESSAGES/*",
-]
+[tool.hatch.build.targets.wheel]
+packages = ["trmd"]
