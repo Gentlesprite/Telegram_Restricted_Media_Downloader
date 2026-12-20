@@ -188,7 +188,10 @@ class DownloadTask:
             'task_id': None,
             'note': ''
         }
-        if status:
+        if status and not (
+                member.get('state') in (DownloadStatus.SUCCESS, DownloadStatus.SKIP)
+                and status in (DownloadStatus.PENDING, DownloadStatus.SKIP, DownloadStatus.CANCELLED)
+        ):
             member['state'] = status
         if name:
             member['name'] = name
@@ -343,6 +346,12 @@ class DownloadTask:
                     continue
                 if item.get('status') not in (DownloadStatus.PENDING, DownloadStatus.DOWNLOADING):
                     continue
+                if (
+                        item.get('status') == DownloadStatus.PENDING
+                        and task.member_info.get(key, {}).get('state') in (DownloadStatus.SUCCESS, DownloadStatus.SKIP)
+                ):
+                    task.remove_item(key)
+                    continue  # 完成态成员只移出队列,不写取消、不回退完成状态。
                 message = item.get('message')
                 if item.get('status') == DownloadStatus.DOWNLOADING:
                     dl_key: Union[tuple, None] = cls.download_key(message, key)
