@@ -741,7 +741,7 @@ class Web:
                 'size': meta.get('size') or member.get('size') or '',
                 'size_byte': int(meta.get('size_byte') or member.get('size_byte') or 0),
                 'date': member.get('date') or meta.get('date') or '',
-                'state': member.get('state') or DownloadStatus.PENDING,
+                'state': item.get('status') if item else (member.get('state') or DownloadStatus.PENDING),
                 'task_id': member.get('task_id'),
                 'message_id': message_id,
                 'note': member.get('note') or ''
