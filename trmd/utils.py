@@ -628,12 +628,42 @@ async def get_my_id(client: pyrogram.Client) -> int:
 
 
 def get_local_ip() -> str:
+    # 优先UDP探测(Windows/普通Linux有效)。
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         try:
             sock.connect(('10.255.255.255', 1))  # 不发送数据，仅让内核选择出口网卡。
             return sock.getsockname()[0]
         except OSError:
-            return '127.0.0.1'
+            pass
+        except Exception:  # noqa.
+            pass
+
+    # 回退:ioctl枚举默认路由网卡(群晖DSM拒绝连广播地址,需要这条)。
+    # 纯标准库,Windows上fcntl导入失败会落到最后的 127.0.0.1,
+    # 而 Windows的UDP探测本就会成功,不会走到这里。
+    try:
+        import fcntl
+        import struct
+
+        iface: str = ''
+        with open('/proc/net/route', 'r', encoding='UTF-8') as f:
+            for line in f.readlines()[1:]:
+                parts = line.strip().split()
+                # 目标为00000000即默认路由,取它的出口网卡名。
+                if len(parts) >= 2 and parts[1] == '00000000':
+                    iface = parts[0]
+                    break
+        if iface:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                # SIOCGIFADDR = 0x8915,返回结构的20:24位是IPv4地址。
+                res = fcntl.ioctl(s.fileno(), 0x8915, struct.pack('256s', iface[:15].encode()))
+                return socket.inet_ntoa(res[20:24])
+    except (OSError, ImportError, ValueError):
+        pass
+    except Exception:  # noqa.
+        pass
+
+    return '127.0.0.1'
 
 
 async def ainput(prompt: str = '', password: bool = False) -> str:  # noqa.
