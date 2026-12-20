@@ -396,8 +396,13 @@ class DownloadTask:
         self.error_msg.pop(key, None)
 
     def add_fail(self, message_id: Union[int, str]) -> None:
-        """记录彻底失败(重试耗尽)的消息。"""
-        self.fail_id.add(int(message_id))
+        """记录彻底失败(重试耗尽)的消息,并回退其完成计数。"""
+        key: int = int(message_id)
+        self.fail_id.add(key)
+        member: Union[dict, None] = self.member_info.get(key)
+        if member:
+            self.file_name.discard(member.get('name'))
+            self.complete_num = len(self.file_name)
 
     def remove_fail(self, message_id: Union[int, str]) -> None:
         """移除消息的失败记录,该消息重新排队或下载成功时调用。"""
