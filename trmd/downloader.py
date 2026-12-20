@@ -124,6 +124,7 @@ from trmd.utils import (
     parse_link,
     flip_emoji,
     js_referral,
+    check_bot_session,
     safe_length,
     safe_message,
     parse_chat_id,
@@ -3095,19 +3096,18 @@ class TRMDDownloader(Bot):
         self.pb.progress.start()  # v1.1.8修复登录输入手机号不显示文本问题。
         ConnectionStatus.start()
         if self.app.user_config.bot_token:
-            result = await self.start_bot(
-                self.app.client,
-                TRMDClient(
-                    name=self.BOT_NAME,
-                    api_hash=self.app.user_config.api_hash,
-                    api_id=self.app.user_config.api_id,
-                    bot_token=self.app.user_config.bot_token,
-                    workdir=self.app.user_config.work_directory,
-                    proxy=self.app.user_config.proxy if self.app.user_config.enable_proxy else None,
-                    app_version=Application.APP_VERSION,
-                    device_model=Application.DEVICE_MODEL
-                )
+            bot_client = TRMDClient(
+                name=self.BOT_NAME,
+                api_hash=self.app.user_config.api_hash,
+                api_id=self.app.user_config.api_id,
+                bot_token=self.app.user_config.bot_token,
+                workdir=self.app.user_config.work_directory,
+                proxy=self.app.user_config.proxy if self.app.user_config.enable_proxy else None,
+                app_version=Application.APP_VERSION,
+                device_model=Application.DEVICE_MODEL
             )
+            check_bot_session(bot_client, with_delete=True)  # 启动前校正会话,避免旧会话导致新token不生效。
+            result = await self.start_bot(self.app.client, bot_client)
             self.web.start()  # 配置机器人时,在打印"机器人启动成功"之前先启动网页面板(打印访问信息表格)。
             console.log(result, style='#B1DB74' if self.is_bot_running else '#FF4689')
             if self.is_bot_running:

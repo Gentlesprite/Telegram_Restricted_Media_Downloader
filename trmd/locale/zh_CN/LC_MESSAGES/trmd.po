@@ -3529,3 +3529,12 @@ msgstr "登录方式:二维码。"
 
 msgid "Login method: Phone number."
 msgstr "登录方式:电话号码。"
+
+msgid "The bot session does not match the current token, the old session has been deleted and will be reauthorized on startup."
+msgstr "bot会话与当前token不一致,已删除旧会话,待启动时重新授权。"
+
+msgid "The bot session does not match the current token, but failed to delete the old session file \"{paths}\", please try to delete it manually and restart the software, the new bot_token will not take effect until it is completely deleted."
+msgstr "bot会话与当前token不一致,但删除旧会话文件失败,路径:\"{paths}\",请尝试手动删除并重启软件。在完全删除前,新的bot_token不会生效。"
+
+msgid "Failed to check the bot session due to \"{error}\""
+msgstr "检查bot会话失败,原因:\"{error}\""

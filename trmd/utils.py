@@ -65,6 +65,7 @@ from trmd.enums import (
     SaveDirectoryPrefix
 )
 from trmd.parser import PARSE_ARGS
+from trmd.path_tool import safe_delete
 
 
 def safe_index(
@@ -625,6 +626,63 @@ async def format_chat_link(
 async def get_my_id(client: pyrogram.Client) -> int:
     me = await client.get_me()
     return me.id
+
+
+def check_bot_session(bot_client: pyrogram.Client, with_delete: bool = False) -> bool:
+    """比对bot会话绑定的账号与当前token是否一致,一致返回True。
+
+    token形如123456:ABC,冒号前即bot的用户ID。session为SQLite文件,sessions表的
+    user_id列保存授权账号。换bot后两者不一致时返回False,with_delete为真则删除会话。
+
+    Args:
+        bot_client: 待检查的机器人客户端。
+        with_delete: 不一致并且会话存在,是否删除会话,默认False。
+
+    Returns:
+        bool: 会话与token一致返回True,否则返回False。
+    """
+    connection = None
+    try:
+        if not bot_client.bot_token or ':' not in bot_client.bot_token:
+            return False
+        expected_id = bot_client.bot_token.split(':', 1)[0]
+        if not expected_id.isdigit():
+            return False
+        if bot_client.storage.in_memory:
+            return False
+        database = str(bot_client.storage.database)
+        if not os.path.isfile(database):
+            return False
+        connection = sqlite3.connect(f'file:{database}?mode=ro&immutable=1', uri=True)
+        row = connection.execute('SELECT user_id FROM sessions').fetchone()
+        stored_id = str(row[0]) if row and row[0] is not None else None
+        connection.close()  # 删除前先关闭连接,否则Windows上文件被占用无法删除。
+        connection = None
+        if stored_id == expected_id:
+            return True
+        if with_delete:
+            database_deleted = safe_delete(database)
+            journal = f'{database}-journal'
+            if os.path.isfile(journal):
+                safe_delete(journal)
+            if database_deleted:
+                log.info(
+                    _('The bot session does not match the current token, the old session has been deleted and will be reauthorized on startup.'))
+            else:
+                log.warning(
+                    _('The bot session does not match the current token, but failed to delete the old session file "{paths}", please try to delete it manually and restart the software, the new bot_token will not take effect until it is completely deleted.').format(
+                        paths=database
+                    )
+                )
+        return False
+    except sqlite3.Error:
+        return False
+    except Exception as e:
+        log.warning(_('Failed to check the bot session due to "{error}"').format(error=e))
+        return False
+    finally:
+        if isinstance(connection, sqlite3.Connection):
+            connection.close()
 
 
 def get_local_ip() -> str:
