@@ -275,7 +275,7 @@ class TRMDUploader:
                 # 分片上传完成后、worker取出前可能被网页取消:跳过不入cache、不发送,
                 # 否则已取消的成员仍会进media_group_cache,导致相册发出已取消的内容。
                 if upload_task.status == UploadStatus.CANCELLED:
-                    log.info(_('[Upload Worker] Skipped cancelled upload task, file="{file}".').format(
+                    log.info(_('[Upload Worker] Skipped cancelled upload task, file:"{file}".').format(
                         file=upload_task.file_name
                     ))
                     continue

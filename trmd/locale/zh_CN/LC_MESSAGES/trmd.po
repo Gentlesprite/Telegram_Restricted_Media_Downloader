@@ -1436,11 +1436,14 @@ msgstr "保存目录不是一个有效的目录。"
 msgid "Save directory cannot be empty."
 msgstr "保存目录不能为空。"
 
-msgid "Downloader not running, cannot pause."
-msgstr "下载器未运行,无法暂停。"
+msgid "TRMD not running, cannot pause."
+msgstr "TRMD未运行,无法暂停。"
 
-msgid "Web panel not linked to downloader."
-msgstr "网页面板未关联下载器。"
+msgid "TRMD not running, cannot cancel tasks."
+msgstr "TRMD未运行,无法取消任务。"
+
+msgid "Web panel not linked to TRMD."
+msgstr "网页面板未关联TRMD。"
 
 msgid "Config not loaded, cannot pause."
 msgstr "配置未加载,无法暂停。"
@@ -1448,8 +1451,8 @@ msgstr "配置未加载,无法暂停。"
 msgid "Remove listener timed out, please retry later."
 msgstr "移除监听超时,请稍后重试。"
 
-msgid "Downloader not running, cannot remove listener."
-msgstr "下载器未运行,无法移除监听。"
+msgid "TRMD not running, cannot remove listener."
+msgstr "TRMD未运行,无法移除监听。"
 
 msgid "Web config"
 msgstr "Web配置"
@@ -1960,6 +1963,9 @@ msgstr "[Upload Worker]发送媒体组\"{group_id}\"创建的任务数:{created}
 
 msgid "[Upload Worker] Polling task for media group \"{group_id}\" was cancelled."
 msgstr "[Upload Worker]发送媒体组\"{group_id}\"轮询任务被取消。"
+
+msgid "[Upload Worker] Skipped cancelled upload task, file:\"{file}\"."
+msgstr "[Upload Worker]已跳过已取消的上传任务,文件:\"{file}\"。"
 
 msgid "[Upload Worker] Polling task for media group \"{group_id}\" failed due to \"{error}\""
 msgstr "[Upload Worker]发送媒体组\"{group_id}\"轮询任务出错,原因:\"{error}\""

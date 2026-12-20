@@ -1006,10 +1006,10 @@ class Web:
             dict: status为是否移除成功,失败时e_code为失败原因。
         """
         if self.downloader is None:
-            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+            return {'status': False, 'e_code': _('Web panel not linked to TRMD.')}
         loop: Union[AbstractEventLoop, None] = self.downloader.loop
         if loop is None or not loop.is_running():
-            return {'status': False, 'e_code': _('Downloader not running, cannot remove listener.')}
+            return {'status': False, 'e_code': _('TRMD not running, cannot remove listener.')}
         future = asyncio.run_coroutine_threadsafe(
             self.downloader.cancel_listen_from_web(kind=kind, link=link),
             loop
@@ -1035,10 +1035,10 @@ class Web:
         if self.downloader.app is None:
             return {'status': False, 'e_code': _('Config not loaded, cannot pause.')}
         if self.downloader is None:
-            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+            return {'status': False, 'e_code': _('Web panel not linked to TRMD.')}
         loop: Union[AbstractEventLoop, None] = self.downloader.loop
         if loop is None or not loop.is_running():
-            return {'status': False, 'e_code': _('Downloader not running, cannot pause.')}
+            return {'status': False, 'e_code': _('TRMD not running, cannot pause.')}
 
         def apply(_paused: bool) -> None:
             # 同一闭包内顺序切换标志与事件,避免HTTP线程读到不一致的中间状态。
@@ -1071,10 +1071,10 @@ class Web:
             dict: status为是否受理成功,失败时e_code为失败原因。
         """
         if self.downloader is None:
-            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+            return {'status': False, 'e_code': _('Web panel not linked to TRMD.')}
         loop: Union[AbstractEventLoop, None] = self.downloader.loop
         if loop is None or not loop.is_running():
-            return {'status': False, 'e_code': _('Downloader not running, cannot cancel tasks.')}
+            return {'status': False, 'e_code': _('TRMD not running, cannot cancel tasks.')}
         loop.call_soon_threadsafe(self.downloader.cancel_task_from_web, link, message_id, chat_id)
         return {'status': True}
 
@@ -1095,10 +1095,10 @@ class Web:
             dict: status为是否受理成功,失败时e_code为失败原因。
         """
         if self.downloader is None:
-            return {'status': False, 'e_code': _('Web panel not linked to downloader.')}
+            return {'status': False, 'e_code': _('Web panel not linked to TRMD.')}
         loop: Union[AbstractEventLoop, None] = self.downloader.loop
         if loop is None or not loop.is_running():
-            return {'status': False, 'e_code': _('Downloader not running, cannot cancel tasks.')}
+            return {'status': False, 'e_code': _('TRMD not running, cannot cancel tasks.')}
         loop.call_soon_threadsafe(self.downloader.cancel_upload_from_web, chat_id, file_path)
         return {'status': True}
 
