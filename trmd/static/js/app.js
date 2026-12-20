@@ -134,7 +134,7 @@ fetch('/trmd.mo').then(function(response) {
     applyI18n();
     // 语言字典加载完成后重绘动态文案,避免首屏先用msgid渲染后保留英文。
     lastRenderKey = '';
-    lastStructKey = null;
+    lastDownloadStructKey = null;
     lastUploadStructKey = null;
     lastNoticeKey = null;
     lastStorageKey = null;
@@ -170,14 +170,14 @@ var NOTICE_KEY = 'trmd_notice';  // 通知页选项卡的本地存储键。
 var HAS_BOT = document.body.getAttribute('data-bot') === '1';  // 是否配置了机器人,决定上传/监听侧边栏是否展示(无机器人时只有下载可用)。
 var HAS_STORAGE = document.body.getAttribute('data-storage') === '1';  // 记录数据库是否可用,决定记录侧边栏是否展示(记录功能不依赖机器人)。
 var COLLAPSE_KEY = 'trmd_collapsed';  // 各分组折叠状态的本地存储键。
-var ALL_KEY = 'trmd_all_collapsed';  // 下载页全部折叠开关的本地存储键。
+var DOWNLOAD_ALL_KEY = 'trmd_all_collapsed';  // 下载页全部折叠开关的本地存储键。
 var UPLOAD_ALL_KEY = 'trmd_upload_all_collapsed';  // 上传页全部折叠开关的本地存储键。
-var LINK_LAST_KEY = 'trmd_link_last';  // 下载页链接层最后一次手动选择的本地存储键。
+var DOWNLOAD_LAST_KEY = 'trmd_link_last';  // 下载页链接层最后一次手动选择的本地存储键。
 var UPLOAD_LAST_KEY = 'trmd_upload_last';  // 上传页频道层最后一次手动选择的本地存储键。
 var LISTEN_TABS = ['forward', 'download'];  // 监听页的选项卡:转发、下载。
 var NOTICE_TABS = ['download', 'upload', 'forward'];  // 通知页的选项卡:下载、上传、转发。
 
-var STATE_TEXT = {
+var DOWNLOAD_TEXT = {
     pending: 'Pending',  // 排队中,尚未开始处理(对应后端 DownloadStatus.PENDING)。
     downloading: 'Downloading',
     success: 'Success',
@@ -185,7 +185,7 @@ var STATE_TEXT = {
     failure: 'Failure',
     cancelled: 'Cancelled'
 };
-var STATE_CLASS = {
+var DOWNLOAD_CLASS = {
     pending: 'status-pending',
     downloading: 'status-running',
     success: 'status-done',
@@ -193,7 +193,7 @@ var STATE_CLASS = {
     failure: 'status-failed',
     cancelled: 'status-cancelled'
 };
-var STATE_ICON = {
+var DOWNLOAD_ICON = {
     pending: '⏳',
     downloading: '📥',
     success: '✅',
@@ -202,8 +202,8 @@ var STATE_ICON = {
     cancelled: '✖️'
 };
 
-var HEAD_LABELS = ['Channel', 'Channel / Link', 'Channel / Link / Name'];  // 表头首列随当前展开的层级变化。
-var SIZE_LABELS = ['Done / Total', 'Done / Total', 'Count / Size'];  // 第三列同理,分组行是数量,成员行才是字节大小。
+var DOWNLOAD_HEAD_NAME = ['Channel', 'Channel / Link', 'Channel / Link / Name'];  // 表头首列随当前展开的层级变化。
+var DOWNLOAD_HEAD_SIZE = ['Done / Total', 'Done / Total', 'Count / Size'];  // 第三列同理,分组行是数量,成员行才是字节大小。
 var UPLOAD_HEAD_NAME = ['Channel', 'Channel / File path'];  // 上传页只有频道与文件两级。
 var UPLOAD_HEAD_SIZE = ['Done / Total', 'Size'];
 var UPLOAD_TEXT = {
@@ -231,9 +231,9 @@ var UPLOAD_ICON = {
     cancelled: '✖️'
 };
 var collapsed = {};
-var allCollapsed = false;
+var downloadAllCollapsed = false;
 var uploadAllCollapsed = false;
-var lastLinkCollapsed = true;  // 下载页链接层最后的手动选择,缺省折叠以保持原有默认。
+var lastDownloadCollapsed = true;  // 下载页链接层最后的手动选择,缺省折叠以保持原有默认。
 var lastUploadCollapsed = false;  // 上传页频道层最后的手动选择,缺省展开以保持原有默认。
 var UNGROUPED_NAME = 'Ungrouped';
 var NOTICE_EMPTY_TEXT = {
@@ -391,8 +391,8 @@ function taskRow(task, date, link, messageId) {
 
 function memberRow(item, link) {
     var state = item.state || 'pending';
-    var text = _(STATE_TEXT[state] || 'Pending');
-    var cls = STATE_CLASS[state] || 'status-pending';
+    var text = _(DOWNLOAD_TEXT[state] || 'Pending');
+    var cls = DOWNLOAD_CLASS[state] || 'status-pending';
     var progress;
     if (state === 'success') {
         progress = progressCell(100);
@@ -405,7 +405,7 @@ function memberRow(item, link) {
     // 仅排队与下载中的消息可取消,终态消息保留空操作单元格以维持列数。
     var cancel = state === 'pending' || state === 'downloading' ? cancelButton('message', link, item.message_id) : emptyActionCell();
     return '<div class="task-row member-row">' +
-        '<span class="cell-name"><span class="ficon">' + (STATE_ICON[state] || '⏳') + '</span>' +
+        '<span class="cell-name"><span class="ficon">' + (DOWNLOAD_ICON[state] || '⏳') + '</span>' +
         '<span class="fname" title="' + escAttr(item.name) + '">' + esc(item.name) + '</span>' +
         (item.date ? '<span class="gcount">' + esc(item.date) + '</span>' : '') +
         '</span>' +
@@ -474,7 +474,7 @@ function channelBlock(group, live) {
     var key = 'channel:' + group.channel;
     var filtering = Boolean(statFilter.download);
     // 筛选时强制展开,避免结果被折叠状态藏起来。
-    var isCollapsed = filtering ? false : (collapsed[key] === undefined ? allCollapsed : collapsed[key]);
+    var isCollapsed = filtering ? false : (collapsed[key] === undefined ? downloadAllCollapsed : collapsed[key]);
     var stat = groupStat(group.members || [], live);
     var html = '<div class="group' + (isCollapsed ? '' : ' open') + '" data-channel="' + escAttr(key) + '" data-level="1">' +
         '<div class="group-head" data-channel="' + escAttr(key) + '">' +
@@ -520,7 +520,7 @@ function linkBlock(link, live) {
         });
     }
     // 筛选时强制展开,否则结果会被折叠状态藏起来。
-    var isCollapsed = filtering ? false : (collapsed[key] === undefined ? lastLinkCollapsed : collapsed[key]);
+    var isCollapsed = filtering ? false : (collapsed[key] === undefined ? lastDownloadCollapsed : collapsed[key]);
     var stat = groupStat(all, live);
     var html = '<div class="group' + (isCollapsed ? '' : ' open') + '" data-channel="' + escAttr(key) + '" data-level="2">' +
         '<div class="group-head" data-channel="' + escAttr(key) + '">' +
@@ -566,8 +566,8 @@ function syncHeadLabel() {
             level = depth;  // 取当前可见的最深层级。
         }
     }
-    document.getElementById('headName').querySelector('.htext').textContent = _(HEAD_LABELS[level - 1]);
-    document.getElementById('headSize').querySelector('.htext').textContent = _(SIZE_LABELS[level - 1]);  // 分组行是条数,成员行才是字节。
+    document.getElementById('headName').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_NAME[level - 1]);
+    document.getElementById('headSize').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_SIZE[level - 1]);  // 分组行是条数,成员行才是字节。
 }
 
 function bindGroups() {
@@ -584,8 +584,8 @@ function bindGroups() {
             collapsed[key] = hide;
             saveState(COLLAPSE_KEY, JSON.stringify(collapsed));  // 记住本次折叠,刷新后恢复。
             if (group.getAttribute('data-level') === '2') {
-                lastLinkCollapsed = hide;  // 下载页链接层的手动选择。
-                saveState(LINK_LAST_KEY, hide ? '1' : '0');
+                lastDownloadCollapsed = hide;  // 下载页链接层的手动选择。
+                saveState(DOWNLOAD_LAST_KEY, hide ? '1' : '0');
             } else if (group.closest('#upload')) {
                 lastUploadCollapsed = hide;  // 上传页频道层的手动选择。
                 saveState(UPLOAD_LAST_KEY, hide ? '1' : '0');
@@ -597,7 +597,7 @@ function bindGroups() {
 }
 
 function syncToggleAll() {
-    document.getElementById('toggleDownload').textContent = allCollapsed ? _('Expand all') : _('Collapse all');
+    document.getElementById('toggleDownload').textContent = downloadAllCollapsed ? _('Expand all') : _('Collapse all');
 }
 
 function syncToggleUpload() {
@@ -615,8 +615,8 @@ function setAllGroups(selector, hide) {
     }
     saveState(COLLAPSE_KEY, JSON.stringify(collapsed));  // 批量折叠后同样落盘,刷新后保持。
     if (selector === '#download') {
-        lastLinkCollapsed = hide;  // 批量操作同样视为一次链接层选择。
-        saveState(LINK_LAST_KEY, hide ? '1' : '0');
+        lastDownloadCollapsed = hide;  // 批量操作同样视为一次链接层选择。
+        saveState(DOWNLOAD_LAST_KEY, hide ? '1' : '0');
     } else {
         lastUploadCollapsed = hide;  // 批量操作同样视为一次频道层选择。
         saveState(UPLOAD_LAST_KEY, hide ? '1' : '0');
@@ -624,9 +624,9 @@ function setAllGroups(selector, hide) {
 }
 
 function toggleAll() {
-    allCollapsed = !allCollapsed;
-    saveState(ALL_KEY, allCollapsed ? '1' : '0');
-    setAllGroups('#download', allCollapsed);
+    downloadAllCollapsed = !downloadAllCollapsed;
+    saveState(DOWNLOAD_ALL_KEY, downloadAllCollapsed ? '1' : '0');
+    setAllGroups('#download', downloadAllCollapsed);
     syncToggleAll();
     syncHeadLabel();
 }
@@ -866,7 +866,7 @@ function bindStatFilter() {
         // 筛选状态属于界面状态、不在快照数据里,必须清空指纹强制重绘,
         // 否则会因"数据未变化"被跳过,导致点击无反应。
         lastRenderKey = '';
-        lastStructKey = null;
+        lastDownloadStructKey = null;
         lastUploadStructKey = null;
         refresh();  // 立即按新筛选重绘,无需等待下一次轮询。
     });
@@ -2604,7 +2604,7 @@ async function submitLogin() {
         setSessionToken(remember ? '' : (data.token || ''));
         // 清空指纹,确保登录后必定重绘一次并重建列表(否则数据未变会被跳过)。
         lastRenderKey = '';
-        lastStructKey = null;
+        lastDownloadStructKey = null;
         lastUploadStructKey = null;
         closeLogin();
         if (data.first_login) {
@@ -2692,10 +2692,10 @@ async function setPause(paused) {
     refresh();  // 切换后刷新快照,与后端状态对齐。
 }
 
-var cancelling = false;  // 取消请求进行中时忽略重复点击,避免同一批任务被反复提交。
+var cancellingDownload = false;  // 取消下载请求进行中时忽略重复点击,避免同一批任务被反复提交。
 
 async function cancelTask(scope, link, messageId, chatId) {
-    if (cancelling) {
+    if (cancellingDownload) {
         return;
     }
     var payload = {};
@@ -2715,7 +2715,7 @@ async function cancelTask(scope, link, messageId, chatId) {
     if (!ok) {
         return;
     }
-    cancelling = true;
+    cancellingDownload = true;
     try {
         var res = await fetch('/api/download/cancel', {
             method: 'POST',
@@ -2729,7 +2729,7 @@ async function cancelTask(scope, link, messageId, chatId) {
     } catch (e) {
         window.alert(_('Operation failed due to "{error}"').replace('{error}', _('Unable to connect to the program')));
     }
-    cancelling = false;
+    cancellingDownload = false;
     refresh();  // 取消后立即刷新,让已取消的成员状态尽快显示。
 }
 
@@ -3073,7 +3073,7 @@ function renderUpload(uploads) {
 }
 
 var lastRenderKey = '';  // 上次渲染的数据指纹,用于跳过无变化的重绘。
-var lastStructKey = null;  // 列表结构指纹,结构不变则不重建列表 DOM。(初始为 null 而非 '',否则空链接时 structKeyOf 返回 '' 会被误判为"未变化",导致首次渲染跳过 renderList、列表区只剩表头)
+var lastDownloadStructKey = null;  // 列表结构指纹,结构不变则不重建列表 DOM。(初始为 null 而非 '',否则空链接时 structKeyOf 返回 '' 会被误判为"未变化",导致首次渲染跳过 renderList、列表区只剩表头)
 var lastUploadStructKey = null;  // 上传列表结构指纹,同上。
 
 /* 轮询间隔(毫秒)。默认 1 秒。
@@ -3233,8 +3233,8 @@ function render(data, force) {
     // links仅下载板块下发,其他板块跳过,避免把隐藏的下载列表渲染成空态。
     if (currentSection === 'download') {
         var structKey = structKeyOf(data);
-        if (structKey !== lastStructKey) {
-            lastStructKey = structKey;
+        if (structKey !== lastDownloadStructKey) {
+            lastDownloadStructKey = structKey;
             renderList(data);
         } else {
             updateTaskRows(data);
@@ -3917,18 +3917,18 @@ try {
     savedNotice = localStorage.getItem(NOTICE_KEY) || '';
     savedStorage = localStorage.getItem(STORAGE_KEY) || '';
     collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}') || {};  // 读回各分组折叠状态。
-    allCollapsed = localStorage.getItem(ALL_KEY) === '1';
+    downloadAllCollapsed = localStorage.getItem(DOWNLOAD_ALL_KEY) === '1';
     uploadAllCollapsed = localStorage.getItem(UPLOAD_ALL_KEY) === '1';
-    lastLinkCollapsed = localStorage.getItem(LINK_LAST_KEY) !== '0';  // 无记录时保持链接层默认折叠。
+    lastDownloadCollapsed = localStorage.getItem(DOWNLOAD_LAST_KEY) !== '0';  // 无记录时保持链接层默认折叠。
     lastUploadCollapsed = localStorage.getItem(UPLOAD_LAST_KEY) === '1';  // 无记录时保持上传频道层默认展开。
 } catch (e) {
     savedSection = '';
     savedListen = '';
     savedStorage = '';
     collapsed = {};
-    allCollapsed = false;
+    downloadAllCollapsed = false;
     uploadAllCollapsed = false;
-    lastLinkCollapsed = true;
+    lastDownloadCollapsed = true;
     lastUploadCollapsed = false;
 }
 
