@@ -199,7 +199,7 @@ var STATE_ICON = {
     success: '✅',
     skip: '⏭',
     failure: '❌',
-    cancelled: '🚫'
+    cancelled: '✖️'
 };
 
 var HEAD_LABELS = ['Channel', 'Channel / Link', 'Channel / Link / Name'];  // 表头首列随当前展开的层级变化。
@@ -228,7 +228,7 @@ var UPLOAD_ICON = {
     success: '✅',
     sent: '✅',
     failure: '❌',
-    cancelled: '🚫'
+    cancelled: '✖️'
 };
 var collapsed = {};
 var allCollapsed = false;
