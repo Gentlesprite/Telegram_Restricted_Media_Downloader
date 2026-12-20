@@ -1886,7 +1886,7 @@ class BotButton:
     TOPIC_BACK_TO_TOP: str = _('🔝Back to top')
     CONFIRM_KEYWORD: str = _('✅Confirm keyword')
     INCLUDE_COMMENT: str = _('✅Include comments')
-    IGNORE_COMMENT: str = _('❌Include comments')
+    EXCLUDE_COMMENT: str = _('❌Include comments')
     MATCH_FILE_NAME: str = _('Current|File name included in matching ✅')
     NOT_MATCH_FILE_NAME: str = _('Current|File name not included in matching ❌')
     CASE_SENSITIVE: str = _('Current|Case sensitive ✅')

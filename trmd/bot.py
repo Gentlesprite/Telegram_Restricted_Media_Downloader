@@ -2859,7 +2859,7 @@ class KeyboardButton:
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_KEYWORD_FILTER
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.INCLUDE_COMMENT if include_comment else BotButton.IGNORE_COMMENT,
+                    text=BotButton.INCLUDE_COMMENT if include_comment else BotButton.EXCLUDE_COMMENT,
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_COMMENT
                 )
             ]),
