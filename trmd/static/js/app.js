@@ -34,9 +34,9 @@ function applyI18n() {
     document.querySelector('#page-download .gcount > span:first-child').textContent = _('In progress');
     document.querySelector('#page-download .gcount > span:last-child').textContent = _('tasks');
     document.getElementById('toggleDownload').textContent = _('Collapse all');
-    document.querySelector('#headName .htext').textContent = _('Channel');
+    document.querySelector('#downloadHeadName .htext').textContent = _('Channel');
     document.querySelector('#page-download .h-progress .htext').textContent = _('Progress');
-    document.querySelector('#headSize .htext').textContent = _('Done / Total');
+    document.querySelector('#downloadHeadSize .htext').textContent = _('Done / Total');
     document.querySelector('#page-download .h-speed .htext').textContent = _('Speed');
     document.querySelector('#page-download .h-remain .htext').textContent = _('Remaining time');
     document.querySelector('#page-download .h-status .htext').textContent = _('Status');
@@ -45,9 +45,9 @@ function applyI18n() {
     document.querySelector('#page-upload .gcount > span:first-child').textContent = _('In progress');
     document.querySelector('#page-upload .gcount > span:last-child').textContent = _('tasks');
     document.getElementById('toggleUpload').textContent = _('Collapse all');
-    document.querySelector('#page-upload .h-name .htext').textContent = _('Channel');
+    document.querySelector('#uploadHeadName .htext').textContent = _('Channel');
     document.querySelector('#page-upload .h-progress .htext').textContent = _('Progress');
-    document.querySelector('#page-upload .h-size .htext').textContent = _('Done / Total');
+    document.querySelector('#uploadHeadSize .htext').textContent = _('Done / Total');
     document.querySelector('#page-upload .h-speed .htext').textContent = _('Speed');
     document.querySelector('#page-upload .h-remain .htext').textContent = _('Remaining time');
     document.querySelector('#page-upload .h-status .htext').textContent = _('Status');
@@ -369,7 +369,7 @@ function cancelChatId(value) {
     return value !== undefined && value !== null && value !== '' && value !== UNGROUPED_NAME ? value : null;
 }
 
-function taskRow(task, date, link, messageId) {
+function downloadTaskRow(task, date, link, messageId) {
     var done = task.percent >= 100;
     // 传输中的任务在全局暂停时改显"已暂停",速度栏由speedText统一显示为破折号。
     var statusText = done ? _('Success') : (lastPaused ? _('Paused') : _('Downloading'));
@@ -389,7 +389,7 @@ function taskRow(task, date, link, messageId) {
         '</div>';
 }
 
-function memberRow(item, link) {
+function downloadMemberRow(item, link) {
     var state = item.state || 'pending';
     var text = _(DOWNLOAD_TEXT[state] || 'Pending');
     var cls = DOWNLOAD_CLASS[state] || 'status-pending';
@@ -431,7 +431,7 @@ function countText(complete, total, remaining, failed) {
     return tags.length ? text + ' (' + tags.join(' ') + ')' : text;
 }
 
-function getChannelGroups(links) {
+function getDownloadGroups(links) {
     var groups = [];  // 按频道分组下载链接,保持频道首次出现的顺序。
     var index = {};
     var i;
@@ -470,7 +470,7 @@ function getChannelGroups(links) {
     return groups;
 }
 
-function channelBlock(group, live) {
+function downloadBlock(group, live) {
     var key = 'channel:' + group.channel;
     var filtering = Boolean(statFilter.download);
     // 筛选时强制展开,避免结果被折叠状态藏起来。
@@ -540,7 +540,7 @@ function linkBlock(link, live) {
     for (var i = 0; i < members.length; i++) {
         var member = members[i];
         var task = member.state === 'downloading' ? live[member.task_id] : null;
-        html += task ? taskRow(task, member.date, link.link, member.message_id) : memberRow(member, link.link);  // 下载中的成员直接复用进度条任务行。
+        html += task ? downloadTaskRow(task, member.date, link.link, member.message_id) : downloadMemberRow(member, link.link);  // 下载中的成员直接复用进度条任务行。
     }
     if (members.length === 0) {
         html += '<div class="more">' + _('No messages for this link.') + '</div>';
@@ -557,7 +557,7 @@ function groupVisible(node) {
     return true;
 }
 
-function syncHeadLabel() {
+function syncDownloadHeads() {
     var level = 1;
     var nodes = document.querySelectorAll('#download .group.open');
     for (var i = 0; i < nodes.length; i++) {
@@ -566,8 +566,8 @@ function syncHeadLabel() {
             level = depth;  // 取当前可见的最深层级。
         }
     }
-    document.getElementById('headName').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_NAME[level - 1]);
-    document.getElementById('headSize').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_SIZE[level - 1]);  // 分组行是条数,成员行才是字节。
+    document.getElementById('downloadHeadName').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_NAME[level - 1]);
+    document.getElementById('downloadHeadSize').querySelector('.htext').textContent = _(DOWNLOAD_HEAD_SIZE[level - 1]);  // 分组行是条数,成员行才是字节。
 }
 
 function bindGroups() {
@@ -590,13 +590,13 @@ function bindGroups() {
                 lastUploadCollapsed = hide;  // 上传页频道层的手动选择。
                 saveState(UPLOAD_LAST_KEY, hide ? '1' : '0');
             }
-            syncHeadLabel();
+            syncDownloadHeads();
             syncUploadHeads();
         };
     }
 }
 
-function syncToggleAll() {
+function syncToggleDownload() {
     document.getElementById('toggleDownload').textContent = downloadAllCollapsed ? _('Expand all') : _('Collapse all');
 }
 
@@ -623,12 +623,12 @@ function setAllGroups(selector, hide) {
     }
 }
 
-function toggleAll() {
+function toggleDownloadAll() {
     downloadAllCollapsed = !downloadAllCollapsed;
     saveState(DOWNLOAD_ALL_KEY, downloadAllCollapsed ? '1' : '0');
     setAllGroups('#download', downloadAllCollapsed);
-    syncToggleAll();
-    syncHeadLabel();
+    syncToggleDownload();
+    syncDownloadHeads();
 }
 
 function toggleUploadAll() {
@@ -818,7 +818,7 @@ function matchDownloadState(member) {
 
 /* 统计"队列中"的成员数:只算排队中的,不含正在下载的。
    后端 data.queue 是"未完成总数"(含下载中),直接显示会导致队列数与进行中重复。 */
-function countQueueMembers(links) {
+function downloadCount(links) {
     var total = 0;
     for (var i = 0; i < (links || []).length; i++) {
         var members = links[i].queue || [];
@@ -899,16 +899,16 @@ function renderStatus() {
     document.getElementById('statusText').textContent = active ? parts.join(' · ') : _('Idle · Waiting for tasks');
 }
 
-function renderList(data) {
+function renderDownload(data) {
     var live = {};  // 进度条任务ID -> 任务,供下载中的成员复用实时进度。
     var i;
     for (i = 0; i < (data.tasks || []).length; i++) {
         live[data.tasks[i].id] = data.tasks[i];
     }
     var html = '';
-    var groups = getChannelGroups(data.links || []);  // 频道 > 链接 > 下载信息,两级可折叠。
+    var groups = getDownloadGroups(data.links || []);  // 频道 > 链接 > 下载信息,两级可折叠。
     for (i = 0; i < groups.length; i++) {
-        html += channelBlock(groups[i], live);
+        html += downloadBlock(groups[i], live);
     }
     /* 空态以"该链接下是否还有成员(含已完成的)"判断,而非"是否有正在下载的任务"。
        否则全部下载完成后 data.tasks 为空,已完成的成员会被空态整块隐藏,
@@ -919,9 +919,9 @@ function renderList(data) {
         emptyText = DOWNLOAD_EMPTY_TEXT[statFilter.download] ? _(DOWNLOAD_EMPTY_TEXT[statFilter.download]) : emptyText;
     }
     document.getElementById('download').innerHTML = html ? html : '<div class="empty">' + emptyText + '</div>';
-    syncToggleAll();
+    syncToggleDownload();
     bindGroups();  // 页面渲染完成后统一绑定折叠事件。
-    syncHeadLabel();
+    syncDownloadHeads();
 }
 
 function listenRow(kind, source, target) {
@@ -2694,7 +2694,7 @@ async function setPause(paused) {
 
 var cancellingDownload = false;  // 取消下载请求进行中时忽略重复点击,避免同一批任务被反复提交。
 
-async function cancelTask(scope, link, messageId, chatId) {
+async function cancelDownloadTask(scope, link, messageId, chatId) {
     if (cancellingDownload) {
         return;
     }
@@ -2733,7 +2733,7 @@ async function cancelTask(scope, link, messageId, chatId) {
     refresh();  // 取消后立即刷新,让已取消的成员状态尽快显示。
 }
 
-function bindCancel() {
+function bindCancelDownload() {
     var box = document.getElementById('download');
     // 必须用捕获阶段:分组条的onclick绑定在自身,冒泡到#download前就已触发折叠;
     // 捕获阶段先于目标自身处理,stopPropagation才能真正阻止折叠。
@@ -2743,7 +2743,7 @@ function bindCancel() {
             return;
         }
         event.stopPropagation();
-        cancelTask(
+        cancelDownloadTask(
             target.getAttribute('data-cancel-scope'),
             target.getAttribute('data-cancel-link'),
             target.getAttribute('data-cancel-message'),
@@ -3022,10 +3022,9 @@ function uploadList(tasks) {
 
 function syncUploadHeads() {
     var list = document.getElementById('upload');
-    if (!list || !list.parentNode) {
+    if (!list) {
         return;
     }
-    var head = list.parentNode.querySelector('.list-head');
     var level = 1;
     var nodes = list.querySelectorAll('.group.open');
     for (var i = 0; i < nodes.length; i++) {
@@ -3034,8 +3033,8 @@ function syncUploadHeads() {
             break;
         }
     }
-    head.querySelector('.h-name .htext').textContent = _(UPLOAD_HEAD_NAME[level - 1]);
-    head.querySelector('.h-size .htext').textContent = _(UPLOAD_HEAD_SIZE[level - 1]);
+    document.getElementById('uploadHeadName').querySelector('.htext').textContent = _(UPLOAD_HEAD_NAME[level - 1]);
+    document.getElementById('uploadHeadSize').querySelector('.htext').textContent = _(UPLOAD_HEAD_SIZE[level - 1]);
 }
 
 function renderUpload(uploads) {
@@ -3073,7 +3072,7 @@ function renderUpload(uploads) {
 }
 
 var lastRenderKey = '';  // 上次渲染的数据指纹,用于跳过无变化的重绘。
-var lastDownloadStructKey = null;  // 列表结构指纹,结构不变则不重建列表 DOM。(初始为 null 而非 '',否则空链接时 structKeyOf 返回 '' 会被误判为"未变化",导致首次渲染跳过 renderList、列表区只剩表头)
+var lastDownloadStructKey = null;  // 列表结构指纹,结构不变则不重建列表 DOM。(初始为 null 而非 '',否则空链接时 downloadStructKey 返回 '' 会被误判为"未变化",导致首次渲染跳过 renderDownload、列表区只剩表头)
 var lastUploadStructKey = null;  // 上传列表结构指纹,同上。
 
 /* 轮询间隔(毫秒)。默认 1 秒。
@@ -3132,7 +3131,7 @@ function updateUploadRows(uploads) {
 
 /* 列表结构指纹:频道、链接、成员名称与状态。
    刻意不包含进度/速度等每秒变化的数值,否则每次轮询都会触发重建。 */
-function structKeyOf(data) {
+function downloadStructKey(data) {
     var parts = [];
     // 暂停状态并入结构指纹:暂停/恢复时重建列表,让状态栏同步显示"已暂停"。
     parts.push('paused|' + (lastPaused ? '1' : '0'));
@@ -3150,7 +3149,7 @@ function structKeyOf(data) {
 
 /* 结构未变化时,只就地更新"正在下载"的行:
    改宽度与文字,避免整表 DOM 重建(仅这几行重排)。 */
-function updateTaskRows(data) {
+function updateDownloadRows(data) {
     var tasks = data.tasks || [];
     var live = {};
     var i;
@@ -3217,7 +3216,7 @@ function render(data, force) {
             statCell(_('Failure'), data.count.failure, 'bad', 'failure', 'download'),
             statCell(_('Skip'), data.count.skip, 'skip', 'skip', 'download'),
             statCell(_('Downloading'), downloads, 'status-running', 'active', 'download'),
-            statCell(_('Pending'), countQueueMembers(data.links), 'queue', 'queue', 'download'),
+            statCell(_('Pending'), downloadCount(data.links), 'queue', 'queue', 'download'),
             statCell(_('Cancelled'), data.count.cancelled, 'status-cancelled', 'cancelled', 'download')
         ]);
     }
@@ -3232,12 +3231,12 @@ function render(data, force) {
     // 否则仅就地更新正在下载的行,避免每秒整表重建带来的重排与重绘。
     // links仅下载板块下发,其他板块跳过,避免把隐藏的下载列表渲染成空态。
     if (currentSection === 'download') {
-        var structKey = structKeyOf(data);
+        var structKey = downloadStructKey(data);
         if (structKey !== lastDownloadStructKey) {
             lastDownloadStructKey = structKey;
-            renderList(data);
+            renderDownload(data);
         } else {
-            updateTaskRows(data);
+            updateDownloadRows(data);
         }
     }
     syncBackgroundProgress(data.count.success + data.count.failure + data.count.skip + lastUploadFinished);
@@ -4404,11 +4403,11 @@ switchSection(savedSection);
 switchListen(savedListen);
 currentNotice = NOTICE_TABS.indexOf(savedNotice) > -1 ? savedNotice : 'download';
 applyNoticeTab();  // 按保存的选项刷新高亮,此时尚未拉取数据,列表保持空态。
-document.getElementById('toggleDownload').onclick = toggleAll;
+document.getElementById('toggleDownload').onclick = toggleDownloadAll;
 document.getElementById('toggleUpload').onclick = toggleUploadAll;
 initCols();  // 恢复上次的列宽并生成拖拽分隔条。
 bindPause();  // 绑定全局暂停/恢复按钮。
-bindCancel();  // 绑定取消下载按钮(顶层、内层、最内层)。
+bindCancelDownload();  // 绑定取消下载按钮(顶层、内层、最内层)。
 bindCancelUpload();  // 绑定取消上传按钮(频道、单文件)。
 initNameTip();  // 悬停文件名时显示完整名称。
 initBackgroundGradient();  // 启动 Telegram 风格的动画渐变背景。
