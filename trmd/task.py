@@ -408,13 +408,17 @@ class DownloadTask:
         self.fail_id.clear()
 
     def clear_file_name(self) -> None:
-        """清空已完成文件名记录并归零完成数。
+        """重置完成数,保留完成态成员,避免重发时进度回退。
 
         重新拉取(非重试)同一链接时调用,避免复用旧任务的 complete_num
-        导致 done_notice 对同一链接重复触发完成通知。
+        导致 done_notice 对同一链接重复触发完成通知;完成态成员不会被
+        重新计数,故按成员状态重建,使完成数与展示状态保持一致。
         """
-        self.file_name.clear()
-        self.complete_num = 0
+        self.file_name = {
+            member.get('name') for member in self.member_info.values()
+            if member.get('state') in (DownloadStatus.SUCCESS, DownloadStatus.SKIP) and member.get('name')
+        }
+        self.complete_num = len(self.file_name)
 
     def on_create_task(func):  # noqa.
         @wraps(func)  # noqa.
