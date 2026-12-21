@@ -25,6 +25,7 @@ extra:
     - icon: fontawesome/brands/telegram
       link: https://t.me/+6KKA-buFaixmNTE1
       name: Telegram
+  generator: false
 
 theme:
   name: material
