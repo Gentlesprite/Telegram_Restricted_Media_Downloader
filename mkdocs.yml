@@ -66,6 +66,7 @@ plugins:
             使用指南: Guide
             使用注意事项: Link notes
             软件更新: Updates
+            常见问题: Q&A
             部署: Deployment
             生产环境运行: Run from source
             编译运行: Build
@@ -107,6 +108,7 @@ nav:
   - 使用指南:
       - 使用注意事项: guide/links.md
       - 软件更新: guide/update.md
+      - 常见问题: guide/Q&A.md
   - 部署:
       - 生产环境运行: deployment/source.md
       - 编译运行: deployment/build.md
