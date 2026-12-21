@@ -54,8 +54,3 @@ This project is open source under the `GNU GPL-3.0` license.
 
 *This project is provided "as is", without any express or implied warranty.*
 
-|      Author      |       [Gentlesprite](https://github.com/Gentlesprite)        |
-| :-------------: | :----------------------------------------------------------: |
-| YouTube tutorial |   [Watch here](https://www.youtube.com/watch?v=ucwKJu-MrBw)    |
-| Telegram group  |          [Join here](https://t.me/+6KKA-buFaixmNTE1)          |
-|  **Support the author**   | [Click here](more/support.md) |

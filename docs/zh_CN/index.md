@@ -53,9 +53,3 @@
 ------
 
 *本项目按“原样”提供，不附带任何明示或暗示的保证。*
-
-|      作者       |       [Gentlesprite](https://github.com/Gentlesprite)        |
-| :-------------: | :----------------------------------------------------------: |
-| YouTube视频教程 |   [点击观看](https://www.youtube.com/watch?v=ucwKJu-MrBw)    |
-| Telegram交流群  |          [点击加入](https://t.me/+6KKA-buFaixmNTE1)          |
-|  **支持作者**   | [点击跳转](more/support.md) |
