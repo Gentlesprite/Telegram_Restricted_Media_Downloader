@@ -125,7 +125,7 @@
 
 ---
 
-#### **[Issue 11] ✦ Links like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111` (**topic** channel media) cannot be downloaded**
+#### **[Issue 11] ✦ Links like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111` (topic channel media) cannot be downloaded**
 **🚨 Cause**
 
 - **Old versions** do not support downloading **topic** channels like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111`.

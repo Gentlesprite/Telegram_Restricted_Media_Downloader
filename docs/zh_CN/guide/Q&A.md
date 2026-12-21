@@ -125,7 +125,7 @@
 
 ---
 
-#### **【问题11】✦ `https://t.me/xxx/xxx/111`或`https://t.me/c/xxxxxxxxxx/xxx/111`类似该格式（**话题**频道媒体）无法下载**
+#### **【问题11】✦ `https://t.me/xxx/xxx/111`或`https://t.me/c/xxxxxxxxxx/xxx/111`类似该格式（话题频道媒体）无法下载**
 **🚨 问题原因**
 
 - **旧版本**不支持类似`https://t.me/xxx/xxx/111`或`https://t.me/c/xxxxxxxxxx/xxx/111`**话题**频道的下载。
