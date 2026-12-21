@@ -64,7 +64,7 @@ plugins:
             用户配置文件: User config
             全局配置文件: Global config
             使用指南: Guide
-            使用注意事项: Link notes
+            使用注意事项: Notes
             软件更新: Updates
             常见问题: Q&A
             部署: Deployment
@@ -106,7 +106,7 @@ nav:
       - 用户配置文件: configuration/user.md
       - 全局配置文件: configuration/global.md
   - 使用指南:
-      - 使用注意事项: guide/links.md
+      - 使用注意事项: guide/notes.md
       - 软件更新: guide/update.md
       - 常见问题: guide/Q&A.md
   - 部署:
