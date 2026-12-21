@@ -3198,7 +3198,7 @@ class TRMDDownloader(Bot):
             if str(e) == '0':
                 log.error(
                     _('「Network」 or 「proxy issue」: with a normal network connection, check:\nwhether 「VPN」 is available and whether the 「software proxy」 is configured correctly.'))
-                console.print(Issues.PROXY_NOT_CONFIGURED)
+                console.print(Issues.PROXY_CONFIG_TIP)
                 raise SystemExit(1)
             log.exception(_('Runtime error due to "{error}"').format(error=e))
         except BadMsgNotification as e:
@@ -3225,7 +3225,7 @@ class TRMDDownloader(Bot):
                     _('Login timed out, please reopen the software to try logging in again due to "{error}"').format(
                         error=e
                     ))
-                console.print(Issues.PROXY_NOT_CONFIGURED)
+                console.print(Issues.PROXY_CONFIG_TIP)
             else:
                 log.error(
                     _('Network connection failed, please check whether VPN is available due to "{error}"').format(
