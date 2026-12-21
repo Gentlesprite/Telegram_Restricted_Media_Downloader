@@ -14,7 +14,17 @@ extra:
       lang: en_US
     - name: 中文
       link: /Telegram_Restricted_Media_Downloader/zh_CN/
-      lang: zh_CN
+      lang: zh
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader
+      name: GitHub
+    - icon: fontawesome/brands/docker
+      link: https://hub.docker.com/r/gentlesprite/telegram_restricted_media_downloader
+      name: Docker Hub
+    - icon: fontawesome/brands/telegram
+      link: https://t.me/+6KKA-buFaixmNTE1
+      name: Telegram
 
 theme:
   name: material
