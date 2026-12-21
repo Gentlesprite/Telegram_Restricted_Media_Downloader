@@ -1,39 +1,43 @@
 p[style*="flex"] a {
-  display: inline-flex;
-  align-items: center;
-  line-height: 0;
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
 }
 
-/* GitHub深色配色。 */
 [data-md-color-scheme="slate"] {
-  color-scheme: dark;
-  --md-default-bg-color: #0d1117;
-  --md-default-bg-color--light: #161b22;
-  --md-default-bg-color--lighter: #21262d;
-  --md-default-bg-color--lightest: #30363d;
-  --md-default-fg-color: #c9d1d9;
-  --md-default-fg-color--light: #8b949e;
-  --md-default-fg-color--lighter: #6e7681;
-  --md-default-fg-color--lightest: #484f58;
-  --md-typeset-color: #c9d1d9;
-  --md-typeset-a-color: #58a6ff;
-  --md-primary-fg-color: #161b22;
-  --md-primary-bg-color: #c9d1d9;
-  --md-primary-bg-color--light: #8b949e;
-  --md-accent-fg-color: #58a6ff;
-  --md-code-bg-color: #161b22;
-  --md-code-fg-color: #c9d1d9;
-  --md-typeset-table-color: #30363d;
-  --md-footer-bg-color: #161b22;
-  --md-footer-fg-color: #8b949e;
+    color-scheme: dark;
+    --md-default-bg-color: #0d1117;
+    --md-default-bg-color--light: #161b22;
+    --md-default-bg-color--lighter: #21262d;
+    --md-default-bg-color--lightest: #30363d;
+    --md-default-fg-color: #c9d1d9;
+    --md-default-fg-color--light: #8b949e;
+    --md-default-fg-color--lighter: #6e7681;
+    --md-default-fg-color--lightest: #484f58;
+    --md-typeset-color: #c9d1d9;
+    --md-typeset-a-color: #58a6ff;
+    --md-primary-fg-color: #161b22;
+    --md-primary-bg-color: #c9d1d9;
+    --md-primary-bg-color--light: #8b949e;
+    --md-accent-fg-color: #58a6ff;
+    --md-code-bg-color: #161b22;
+    --md-code-fg-color: #c9d1d9;
+    --md-typeset-table-color: #30363d;
+    --md-footer-bg-color: #161b22;
+    --md-footer-fg-color: #8b949e;
 }
 
-/* 深色模式下侧栏边框与代码高亮底色。 */
+[data-md-color-scheme="slate"] .md-header {
+    background-color: rgba(13, 17, 23, .68);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+}
+
 [data-md-color-scheme="slate"] .md-sidebar__inner::-webkit-scrollbar-thumb,
 [data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
-  background-color: #21262d;
+    background-color: #21262d;
 }
 
 [data-md-color-scheme="slate"] .md-typeset code {
-  background-color: #161b22;
+    background-color: #161b22;
 }
