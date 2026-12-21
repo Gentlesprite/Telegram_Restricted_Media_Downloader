@@ -2,10 +2,8 @@ name: deploy docs
 
 on:
   push:
-    paths:
-      - '**.md'
-      - 'mkdocs.yml'
-      - '.github/workflows/docs.yml'
+    tags:
+      - 'v*.*.*'
   workflow_dispatch:
 
 permissions:
