@@ -28,11 +28,11 @@
 - 该功能为版本`≥v1.5.1`的新增功能，用于对于**单一链接**的范围下载，并且该方式要求指定**频道链接**、**起始ID**与**结束ID**：
 
        ```bash
-       # 语法格式如下：
-       /download 频道链接 起始ID 结束ID
-       # 举例：
+       # The syntax format is as follows:
+       /download channel link start ID end ID
+       # Example:
        /download https://t.me/test 1 500
-       # 代表下载https://t.me/test从消息ID=1到结束ID=500的媒体。
+       # Means download media from https://t.me/test with message ID=1 through end ID=500.
        ```
 
 ---
@@ -48,7 +48,6 @@
 ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_18.png)
 
 **注意**：由于早期代码设计缺陷，**链接统计表**为后续支持的功能：
-
 
 - **链接统计表**仅会统计**所有支持的类型**，**并不会只统计**用户**当前所选择**的类型。
 
@@ -82,7 +81,7 @@
 
 - 转发消息语法：
     ```bash
-    /forward 频道A 频道B 起始ID 结束ID
+    /forward channel A channel B start ID end ID
     ```
 
 - 实例：
@@ -127,7 +126,7 @@
       ```
 
 
-- 方式2：
+- 方式二：
 
       ```bash
       /forward https://t.me/developer me 1 500
@@ -259,7 +258,7 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 - 上传文件语法：
   
     ```bash
-   /upload 本地文件（夹） 目标频道
+   /upload local file (or folder) target channel
    ```
 ##### 注意事项
 
@@ -344,7 +343,7 @@ _版本需要`≥v1.7.1`。_
 - 下载指定频道语法：
 
    ```bash
-   /download_chat 频道链接
+   /download_chat channel link
    ```
 
 
@@ -378,7 +377,7 @@ _版本需要`≥v1.7.1`。_
       ```
 
 
-- 方式2：
+- 方式二：
 
 - 首先要获取用户名称，此处假设用户名已设定，个人信息中查看用户名为`@developer`。
 - 拼接个人收藏夹的请求链接为`https://t.me/developer`。

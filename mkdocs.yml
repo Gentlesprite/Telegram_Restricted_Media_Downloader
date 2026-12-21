@@ -1,30 +1,75 @@
 site_name: TRMD
-site_url: https://gentlesprite.github.io/TRMD/
+site_url: https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/
 repo_url: https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader
 edit_uri: edit/main/docs/
 docs_dir: docs
 site_dir: site
 extra_css:
   - stylesheets/extra.css
+extra:
+  alternate:
+    - name: English
+      link: /Telegram_Restricted_Media_Downloader/
+      lang: en_US
+    - name: 中文
+      link: /Telegram_Restricted_Media_Downloader/zh_CN/
+      lang: zh_CN
 
 theme:
   name: material
-  language: zh
+  language: en
+  favicon: icon.ico
+  logo: logo.png
   features:
     - navigation.top
     - content.code.copy
     - search.suggest
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      toggle:
-        icon: material/brightness-7
-        name: 切换到深色模式
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      toggle:
-        icon: material/brightness-4
-        name: 切换到浅色模式
+    - scheme: slate
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: folder
+      languages:
+        - locale: en_US
+          name: English
+          default: true
+          build: true
+          theme:
+            language: en
+            palette:
+              - scheme: slate
+          nav_translations:
+            介绍: Introduction
+            入门: Getting started
+            下载地址: Download
+            申请电报API: Telegram API
+            机器人: Bot
+            机器人配置: Bot setup
+            机器人命令: Bot commands
+            配置文件: Configuration
+            用户配置文件: User config
+            全局配置文件: Global config
+            使用指南: Guide
+            使用注意事项: Link notes
+            软件更新: Updates
+            部署: Deployment
+            生产环境运行: Run from source
+            编译运行: Build
+            Docker运行: Docker
+            命令行: CLI
+            命令行参数: Arguments
+            更多: More
+            联系作者: Contact
+            支持作者: Support
+        - locale: zh_CN
+          name: 中文
+          build: true
+          theme:
+            language: zh
+            palette:
+              - scheme: slate
 
 markdown_extensions:
   - admonition
