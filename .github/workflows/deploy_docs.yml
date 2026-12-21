@@ -1,4 +1,4 @@
-name: deploy docs
+name: Deploy Docs
 
 on:
   push:
