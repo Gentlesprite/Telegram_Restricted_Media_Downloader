@@ -1,6 +1,6 @@
 <h1><img src="https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/logo.png" width="56" valign="middle" alt="logo" style="display:inline-block;vertical-align:middle;margin:0 4px 0 0">&nbsp;TRMD</h1>
 
-> 支持断点续传的Telegram下载器。
+> A Telegram downloader with resumable downloads.
 
 <p style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:flex-start">
 <img src="https://img.shields.io/badge/Python-3.13.2-E74C3C?style=flat-square" alt="Python 3.13.2" style="margin:0">
@@ -11,66 +11,68 @@
 <a href="https://deepwiki.com/Gentlesprite/Telegram_Restricted_Media_Downloader"><img src="https://img.shields.io/badge/DeepWiki-Documentation-9B59B6?style=flat-square" alt="DeepWiki" style="margin:0"></a>
 </p>
 
-# 特点
+English | <a href="README_zh.md">简体中文</a>
 
-> [!Tip]
-> 🤖表示需要配置机器人才能实现（可免费申请）。
+# Features
 
-|  特点  |                                                                                                                                                 说明                                                                                                                                                 |
-|:----:|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| 受限下载 |                                                                                                                                         下载（受保存限制）聊天中的媒体文件。                                                                                                                                         |
-| 断点续传 |                                                                                                                                           下载与上传均支持断点续传。                                                                                                                                            |
-| 网页面板 |                                                                                                                                          浏览器实时查看下载与上传进度。                                                                                                                                           |
-| 开箱即用 |   提供[`Windows`](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases)、[`Linux`](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases)平台二进制文件，并支持通过[`Docker`](https://hub.docker.com/r/gentlesprite/telegram_restricted_media_downloader)部署运行。    |
-| 批量下载 |                                                                                                                              🤖下载整个频道及其评论区（可选），并支持关键词、类型、日期等自定义过滤规则。                                                                                                                               |
-| 使用门槛 |                                                                                                                                     🤖在帮助菜单通过点击按钮逐步引导用户创建所需任务。                                                                                                                                     |
-| 消息转发 |                                                                                                                                     🤖频道开启`限制保存内容`时自动回退为下载后上传。                                                                                                                                     |
-| 文件上传 |                                                                                                                                       🤖批量上传本地文件到`Telegram`。                                                                                                                                       |
-| 实时监听 |                                                                                                                                        🤖监听频道最新消息并自动下载或转发。                                                                                                                                         |
+> [!TIP]
+> 🤖 indicates a feature that requires bot configuration (free to apply for).
 
-# 免责声明
+|  Feature  |  Description  |
+|:----:|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
+| Restricted download | Download media files from chats with save restrictions. |
+| Resumable transfer | Both downloads and uploads support resuming from breakpoints. |
+| Web panel | View download and upload progress in real time in your browser. |
+| Ready to use | Binary files for [`Windows`](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) and [`Linux`](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) are provided, and deployment via [`Docker`](https://hub.docker.com/r/gentlesprite/telegram_restricted_media_downloader) is supported. |
+| Batch download | 🤖 Download an entire channel and its comment section (optional), with custom filters for keywords, types, dates, and more. |
+| Easy to use | 🤖 Step-by-step guidance through buttons in the help menu to create the tasks you need. |
+| Message forwarding | 🤖 Automatically falls back to download-then-upload when a channel has `Restrict saving content` enabled. |
+| File upload | 🤖 Batch upload local files to `Telegram`. |
+| Real-time monitoring | 🤖 Monitor the latest messages in a channel and download or forward them automatically. |
 
-本项目以`GNU GPL-3.0`协议开源发布。
+# Disclaimer
 
-**所有使用本软件的行为及其后果均由使用者自行承担全部法律责任**，开发者不对任何使用行为及其后果负责。
+This project is open source under the `GNU GPL-3.0` license.
+
+**All use of this software and its consequences are the sole responsibility of the user**. The developer is not responsible for any use or its consequences.
 
 ------
 
-*本项目按“原样”提供，不附带任何明示或暗示的保证。*
+*This project is provided "as is", without any express or implied warranty.*
 
-# 导航
+# Navigation
 
-|     站点      |                                                      链接                                                      |
-|:-----------:| :----------------------------------------------------------------------------------------------------------: |
-|     文档      |                                               [点击跳转](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN)                                                |
-| YouTube视频教程 |                                               [点击观看](https://www.youtube.com/watch?v=ucwKJu-MrBw)                                                |
+|  Site  |  Link  |
+|:------:| :----: |
+|  Documentation  | [Click here](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/) |
+| YouTube tutorial | [Watch here](https://www.youtube.com/watch?v=ucwKJu-MrBw) |
 
-# 下载地址
+# Download
 
-|      平台      |                           下载地址                           |    备注    |
+|  Platform  |  Download  |  Notes  |
 | :------------: | :----------------------------------------------------------: | :--------: |
-|     Github     | [点击跳转](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) |  &ndash;   |
-|     Gitee      | [点击跳转](https://gitee.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) | 仅发布源码 |
-|     蓝奏云     |         [点击跳转](https://wwgr.lanzn.com/b0fopovuf)         | 密码:ceze  |
-| Telegram交流群 |          [点击加入](https://t.me/+6KKA-buFaixmNTE1)          |   群文件   |
+| Github | [Click here](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) | &ndash; |
+| Gitee | [Click here](https://gitee.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) | Source code only |
+| Lanzou Cloud | [Click here](https://wwgr.lanzn.com/b0fopovuf) | Password: ceze |
+| Telegram group | [Join here](https://t.me/+6KKA-buFaixmNTE1) | In group files |
 
-# 联系作者
+# Contact
 
-  Telegram：[@Gentlesprite](https://t.me/Gentlesprite)
+Telegram: [@Gentlesprite](https://t.me/Gentlesprite)
 
-  邮箱：Gentlesprites@outlook.com
+Email: Gentlesprites@outlook.com
 
-# 支持作者
+# Support
 
-- USDT TRC20：
+- USDT TRC20:
     ```text
     TGVje1JfeCBqfnFLrzWs2Gd9sXBJep5bMt
     ```
 
-- 支付宝、微信：
+- Alipay, WeChat:
 
   ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png)
 
-- 爱发电：
+- Afdian:
 
-  [点击跳转](https://afdian.com/a/Gentlesprite)
+  [Click here](https://afdian.com/a/Gentlesprite)
