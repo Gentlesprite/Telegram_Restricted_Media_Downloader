@@ -1,5 +1,6 @@
 site_name: TRMD
 site_url: https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/
+copyright: Copyright &copy; 2024-2026 Gentlesprite
 repo_url: https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader
 edit_uri: edit/main/docs/
 docs_dir: docs
