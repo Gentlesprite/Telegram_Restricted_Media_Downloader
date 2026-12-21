@@ -1,4 +1,3 @@
+Telegram: [@Gentlesprite](https://t.me/Gentlesprite)
 
-  Telegram: [@Gentlesprite](https://t.me/Gentlesprite)
-
-  Email: Gentlesprites@outlook.com
+Email: Gentlesprites@outlook.com

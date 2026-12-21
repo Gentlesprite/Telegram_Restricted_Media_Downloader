@@ -1,4 +1,3 @@
-
 !!! note
     The global configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the global configuration file.  
     Some parameters can be modified through the bot settings.

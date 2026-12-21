@@ -1,4 +1,3 @@
-
 ### How to get a link
 
 Right-click the media file you want to save and select **Copy message link**, as shown below:

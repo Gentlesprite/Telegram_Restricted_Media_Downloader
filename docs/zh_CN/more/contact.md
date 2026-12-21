@@ -1,4 +1,3 @@
+Telegram：[@Gentlesprite](https://t.me/Gentlesprite)
 
-  Telegram：[@Gentlesprite](https://t.me/Gentlesprite)
-
-  邮箱：Gentlesprites@outlook.com
+邮箱：Gentlesprites@outlook.com

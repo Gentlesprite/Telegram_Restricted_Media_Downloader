@@ -1,4 +1,3 @@
-
 ### User configuration file
 
 !!! note
