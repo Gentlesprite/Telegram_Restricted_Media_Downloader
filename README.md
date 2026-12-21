@@ -21,7 +21,7 @@
 > 本项目没有帮你解决问题的义务。  
 > 如果你**遇到问题没有找到解决方案**：  
 > [联系作者](https://t.me/Gentlesprite)**付费**解答。  
-> 推荐先观看[视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)并配合[“README.md”](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/blob/main/README.md)与[“常见问题及解决方案汇总”](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/wiki)。  
+> 推荐先观看[视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)并配合[文档](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/)使用。  
 > 加入[TRMD交流群](https://t.me/+6KKA-buFaixmNTE1)搜索历史聊天记录是否提到过相关问题，凡是重复的问题不予回答。
 
 # 特点

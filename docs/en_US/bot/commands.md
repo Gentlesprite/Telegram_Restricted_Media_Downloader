@@ -299,24 +299,24 @@ _Version must be `≥v1.7.1`._
 
 - The `/upload_r` command is an extended version of `/upload`, designed for **batch file upload** scenarios. It supports recursively processing directory structures. Unlike `/upload`:
 
-  - The `/upload_r` command takes a **folder path** as its second parameter and automatically **traverses that directory** and **all its subdirectories** for files.
+    - The `/upload_r` command takes a **folder path** as its second parameter and automatically **traverses that directory** and **all its subdirectories** for files.
 
-    ```bash
-    /upload_r C:\files https://t.me/test
-    ```
+      ```bash
+      /upload_r C:\files https://t.me/test
+      ```
 
 
-  - When the **second parameter** is a **file path**, it automatically switches to `/upload`'s single-file upload mode.
+    - When the **second parameter** is a **file path**, it automatically switches to `/upload`'s single-file upload mode.
 
-    ```bash
-    /upload_r C:\files\video.mp4 https://t.me/test
-    ```
+      ```bash
+      /upload_r C:\files\video.mp4 https://t.me/test
+      ```
 
-    ```bash
-    /upload C:\files\video.mp4 https://t.me/test
-    ```
+      ```bash
+      /upload C:\files\video.mp4 https://t.me/test
+      ```
 
-    _The two commands above are functionally equivalent. The system automatically detects the file type and applies the corresponding upload strategy._
+      _The two commands above are functionally equivalent. The system automatically detects the file type and applies the corresponding upload strategy._
 
 ---
 

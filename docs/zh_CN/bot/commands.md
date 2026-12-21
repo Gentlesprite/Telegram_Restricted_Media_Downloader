@@ -299,24 +299,24 @@ _版本需要`≥v1.7.1`。_
 
 - `/upload_r`命令是`/upload`命令的扩展版本，专为**批量文件上传**场景设计，支持递归处理目录结构，与`/upload`不同的是：
 
-  - `/upload_r`命令接收**文件夹路径**作为其第二个参数，自动**遍历该目录**及其**所有子目录**中的文件。
+    - `/upload_r`命令接收**文件夹路径**作为其第二个参数，自动**遍历该目录**及其**所有子目录**中的文件。
 
-    ```bash
-    /upload_r C:\files https://t.me/test
-    ```
+      ```bash
+      /upload_r C:\files https://t.me/test
+      ```
 
 
-  - 当**第二个参数**为**文件路径**时，自动切换为 `/upload`的单文件上传模式。
+    - 当**第二个参数**为**文件路径**时，自动切换为 `/upload`的单文件上传模式。
 
-    ```bash
-    /upload_r C:\files\video.mp4 https://t.me/test
-    ```
+      ```bash
+      /upload_r C:\files\video.mp4 https://t.me/test
+      ```
 
-    ```bash
-    /upload C:\files\video.mp4 https://t.me/test
-    ```
+      ```bash
+      /upload C:\files\video.mp4 https://t.me/test
+      ```
 
-    _以上两个命令在功能上完全等效，系统会自动识别文件类型并采用相应的上传策略。_
+      _以上两个命令在功能上完全等效，系统会自动识别文件类型并采用相应的上传策略。_
 
 ---
 

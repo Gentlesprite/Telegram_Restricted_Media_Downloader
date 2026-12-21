@@ -49,9 +49,9 @@ As shown below:
 - **Avoid submitting the same resource more than once**. Make the `t.me/c/<channel>/<message ID>` part of each link unique to prevent redundant tasks.
 - Since these links have exactly the same **channel name** and **message ID**, they actually point to **different forms of the same resource**.
 - However, note the functional differences of the following parameters:
-  - `?comment` indicates whether to download the **comment section**.
-  - `?single` specifies downloading only the single resource corresponding to that message ID in a **media group**.
-  - `?single&comment` specifies downloading only the content corresponding to that message ID in the comment section.
+    - `?comment` indicates whether to download the **comment section**.
+    - `?single` specifies downloading only the single resource corresponding to that message ID in a **media group**.
+    - `?single&comment` specifies downloading only the content corresponding to that message ID in the comment section.
 
 ---
 

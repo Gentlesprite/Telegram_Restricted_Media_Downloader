@@ -22,7 +22,7 @@
     This project has no obligation to solve your problems.  
     If you **encounter a problem with no solution found**:  
     [Contact the author](https://t.me/Gentlesprite) for **paid** support.  
-    It is recommended to first watch the [video tutorial](https://www.youtube.com/watch?v=ucwKJu-MrBw) together with the [README.md](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/blob/main/README.md) and the [FAQ collection](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/wiki).  
+    It is recommended to first watch the [video tutorial](https://www.youtube.com/watch?v=ucwKJu-MrBw) together with the [documentation](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/).  
     Join the [TRMD group](https://t.me/+6KKA-buFaixmNTE1) and search the chat history to see if your question has been answered. Repeated questions will not be answered.
 
 
