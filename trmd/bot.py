@@ -1025,7 +1025,7 @@ class Bot:
                     )
                 ]
             ] if is_root else []
-            proxy_seller_url: str = config.get('proxy_seller', rc.DEFAULT_PROXY_SELLER)
+            proxy_seller_url: str = rc.proxy_seller_url
             proxy_seller_row: list = [[
                 pyrogram.types.RichMessageButton(
                     text=BotButton.PROXY_SELLER,

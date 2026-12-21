@@ -665,7 +665,7 @@ class Web:
             'github': config.get('github', rc.DEFAULT_GITHUB) + '/releases',
             'subscribe_channel': config.get('subscribe_channel', rc.DEFAULT_SUBSCRIBE_CHANNEL),
             'video_tutorial': config.get('video_tutorial', rc.DEFAULT_VIDEO_TUTORIAL),
-            'proxy_seller': config.get('proxy_seller', rc.DEFAULT_PROXY_SELLER)
+            'proxy_seller': rc.proxy_seller_url
         }
 
     def get_count(self) -> dict:

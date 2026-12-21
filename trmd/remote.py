@@ -13,6 +13,10 @@ from urllib.request import (
     Request,
     urlopen
 )
+from urllib.parse import (
+    urlsplit,
+    urlunsplit
+)
 
 from trmd import (
     log,
@@ -21,8 +25,12 @@ from trmd import (
     APPDATA_PATH,
     SOFTWARE_SHORT_NAME
 )
-from trmd.language import _
 from trmd.parser import PARSE_ARGS
+from trmd.language import (
+    _,
+    lang,
+    Language
+)
 from trmd.utils import (
     get_branch,
     is_production_environment
@@ -48,7 +56,7 @@ class RemoteConfig(object):
     DEFAULT_REFERRAL: str = ''
     DEFAULT_VIDEO_TUTORIAL: str = 'https://www.youtube.com/watch?v=ucwKJu-MrBw'
     DEFAULT_SUBSCRIBE_CHANNEL: str = 'https://t.me/RestrictedMediaDownloader'
-    DEFAULT_PROXY_SELLER: str = 'https://proxy-seller.com/zh/?partner=CCFF5F78CF9C46A7'
+    DEFAULT_PROXY_SELLER: str = 'https://proxy-seller.com/?partner=CCFF5F78CF9C46A7'
     DEFAULT_GITHUB: str = 'https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader'
     CONFIG: dict = {
         'version': (DEFAULT_VERSION, str),
@@ -158,6 +166,27 @@ class RemoteConfig(object):
         except Exception as e:
             log.info(_('Failed to read the remote config cache due to "{error}"').format(error=e))
         return {}
+
+    @property
+    def proxy_seller_url(self) -> str:
+        try:
+            url: str = self.cached_config().get('proxy_seller', self.DEFAULT_PROXY_SELLER)
+            if not url:
+                return url
+            parts = urlsplit(url)
+            segments: list = [s for s in parts.path.split('/') if s]
+            language_codes: set = {
+                alias for config in Language.SUPPORTED.values()
+                for alias in config['aliases'] if '_' not in alias
+            }
+            while segments and segments[0].lower() in language_codes:
+                segments.pop(0)
+            if lang.language.startswith('zh'):
+                segments.insert(0, 'zh')
+            path: str = '/' + '/'.join(segments) if segments else ''
+            return urlunsplit((parts.scheme, parts.netloc, path, parts.query, parts.fragment))
+        except Exception:  # noqa.
+            return self.DEFAULT_PROXY_SELLER
 
 
 rc = RemoteConfig()
