@@ -99,10 +99,10 @@ class TRMDClient(pyrogram.Client):
             return await self.sign_in_bot(self.bot_token)
 
         console.print(
-            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {pyrogram_version})').format(
+            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})').format(
                 app_name=SOFTWARE_SHORT_NAME,
                 version=__version__,
-                pyrogram_version=pyrogram.__version__
+                kurigram_version=pyrogram.__version__
             ))
         console.print(
             _(
@@ -298,10 +298,10 @@ class TRMDClient(pyrogram.Client):
         await qr_login.recreate()
 
         console.print(
-            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {pyrogram_version})').format(
+            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})').format(
                 app_name=SOFTWARE_SHORT_NAME,
                 version=__version__,
-                pyrogram_version=pyrogram.__version__
+                kurigram_version=pyrogram.__version__
             ))
         console.print(
             _(

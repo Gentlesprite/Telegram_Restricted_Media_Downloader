@@ -1676,8 +1676,8 @@ msgstr "打开数据库失败,原因:\"{error}\""
 msgid "Failed to open database \"{storage_path}\" due to \"{error}\""
 msgstr "打开数据库\"{storage_path}\"失败,原因:\"{error}\""
 
-msgid "Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {pyrogram_version})"
-msgstr "欢迎使用[#b4009e]{app_name}[/#b4009e] {version} (Kurigram {pyrogram_version})"
+msgid "Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})"
+msgstr "欢迎使用[#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})"
 
 msgid "Kurigram is free software and comes with ABSOLUTELY NO WARRANTY. Licensed under the terms of the {license}."
 msgstr "Kurigram是自由软件,不提供任何担保。遵循{license}条款授权。"
@@ -2612,9 +2612,6 @@ msgstr "机器人启动失败,bot_token错误,原因:\"{error}\""
 msgid "Bot failed to start due to \"{error}\""
 msgstr "机器人启动失败,原因:\"{error}\""
 
-msgid "Failed to send statistics table via bot (first part) due to \"{error}\""
-msgstr "通过机器人发送统计表(首片)失败,原因:\"{error}\""
-
 msgid "Failed to switch button state due to \"{error}\""
 msgstr "切换按钮状态失败,原因:\"{error}\""
 
@@ -2659,9 +2656,6 @@ msgstr "设置启用或禁用导出{prompt}统计表失败,原因:\"{error}\""
 
 msgid "Failed to enable or disable exporting the statistics table due to \"{error}\""
 msgstr "设置启用或禁用导出统计表失败,原因:\"{error}\""
-
-msgid "Answer timed out, query_id expired, skipped this answer due to \"{error}\""
-msgstr "应答超时,query_id已失效,跳过本次应答,原因:\"{error}\""
 
 msgid "❌Unable to resolve user \"{target}\" due to \"{error}\""
 msgstr "❌无法解析用户\"{target}\"\n原因:\"{error}\""
@@ -3388,9 +3382,6 @@ msgstr "可用{size}"
 
 msgid "Total {size}"
 msgstr "共{size}"
-
-msgid "Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Pyrogram {pyrogram_version})"
-msgstr "欢迎使用[#b4009e]{app_name}[/#b4009e] {version} (Pyrogram {pyrogram_version})"
 
 msgid "Please scan the [#ff6b81]「QR code」[/#ff6b81] to login"
 msgstr "请扫描[#ff6b81]「二维码」[/#ff6b81]登录"
