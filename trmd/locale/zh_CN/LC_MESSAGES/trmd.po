@@ -884,9 +884,6 @@ msgstr "用法: "
 msgid "options"
 msgstr "选项"
 
-msgid "optional arguments"
-msgstr "选项"
-
 msgid "argument %(argument_name)s: %(message)s"
 msgstr "参数%(argument_name)s: %(message)s"
 
