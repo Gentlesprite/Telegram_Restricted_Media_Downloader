@@ -3203,9 +3203,6 @@ class TRMDDownloader(Bot):
             log.exception(_('Runtime error due to "{error}"').format(error=e))
         except BadMsgNotification as e:
             run_error: bool = True
-            if str(e) in (str(BadMsgNotification(16)), str(BadMsgNotification(17))):
-                console.print(Issues.SYSTEM_TIME_NOT_SYNCHRONIZED)
-                raise SystemExit(1)
             log.exception(_('Runtime error due to "{error}"').format(error=e))
         except (SessionRevoked, AuthKeyUnregistered, SessionExpired, Unauthorized) as e:
             log.error(_('Error while logging in due to "{error}"').format(error=e))

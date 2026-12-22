@@ -161,8 +161,6 @@ class WaitingKind:
 
 
 class Issues:
-    SYSTEM_TIME_NOT_SYNCHRONIZED = _(
-        '🕒 [#FCFF79]Detected[/#FCFF79] [#FF7979]system time[/#FF7979] [#FC79A5]out of sync[/#FC79A5][#79E2FC],[/#79E2FC] [#79FCD4]solution[/#79FCD4] [#FF79D4]visit:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-4-error-16-the-msg_id-is-too-low-or-17-the-msg_id-is-too-high-or-no-response-for-a-long-time-after-configuration-is-complete]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-4-error-16-the-msg_id-is-too-low-or-17-the-msg_id-is-too-high-or-no-response-for-a-long-time-after-configuration-is-complete[/link]')
     PROXY_CONFIG_TIP = _(
         '🛡️ [#79FCD4]Proxy setup guide[/#79FCD4] [#FF79D4]Visit:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason[/link]')
     DOCKER_HOST_IP_TIP = _(

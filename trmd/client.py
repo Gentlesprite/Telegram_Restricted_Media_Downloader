@@ -27,14 +27,10 @@ from pyrogram import (
     types,
     utils
 )
+from pyrogram.crypto import aes
 from pyrogram.qrlogin import QRLogin
 from pyrogram.raw.core import TLObject
-from pyrogram.session.session import Result
 from pyrogram.errors.exceptions import PhoneNumberInvalid
-from pyrogram.crypto import (
-    aes,
-    mtproto
-)
 from pyrogram.session import (
     Auth,
     Session
@@ -873,6 +869,40 @@ class TRMDSession(Session):
             sleep_threshold: float = SLEEP_THRESHOLD,
             retry_delay: float = RETRY_DELAY
     ):
+        async def _handle_reconnect(
+                _waiting_kind: WaitingKind,
+                _message: str,
+                _retry_delay: float
+        ) -> WaitingKind:
+            """切换连接状态并等待底层重连完成后重试。"""
+            if _waiting_kind != WaitingKind.RECONNECT:
+                if _waiting_kind == WaitingKind.FLOOD:
+                    ConnectionStatus.leave_flood()
+                _waiting_kind = WaitingKind.RECONNECT
+                ConnectionStatus.enter(_message)
+            else:
+                ConnectionStatus.update(_message)
+
+            # 连接异常(含超时)多为连接已断或半开,若底层正在重建连接(is_started被清),先等待其重建完成再重试,
+            # 避免在已断开或重建中的连接上反复发请求,既配合底层重连又避免加剧请求压力。
+            if not self.is_started.is_set():
+                try:
+                    await asyncio.wait_for(self.is_started.wait(), self.WAIT_TIMEOUT)
+                    log.info(
+                        _('Connection restored, retrying call "{query_name}".').format(
+                            query_name=query_name
+                        )
+                    )
+                except asyncio.TimeoutError:
+                    log.info(
+                        _('Failed to call "{query_name}", waiting {retry_delay} seconds before resending.').format(
+                            query_name=query_name,
+                            retry_delay=_retry_delay
+                        )
+                    )
+            await asyncio.sleep(_retry_delay)
+            return _waiting_kind
+
         if isinstance(
                 query, (raw.functions.InvokeWithoutUpdates, raw.functions.InvokeWithTakeout)
         ):
@@ -882,6 +912,7 @@ class TRMDSession(Session):
 
         query_name = '.'.join(inner_query.QUALNAME.split('.')[1:])
         waiting_kind = WaitingKind.NONE
+
         try:
             while True:
                 # 请求失败时底层可能正在重连,每次重试前都等待连接就绪。
@@ -938,129 +969,35 @@ class TRMDSession(Session):
                         ConnectionStatus.update_flood(message)
 
                     await asyncio.sleep(amount)
+                except BadMsgNotification as e:
+                    if e.code not in BadMsgNotification.RESENDABLE_CODES:
+                        raise
+                    log.info(
+                        _('[{client_name}] Resending "{query_name}" due to: "{error}".').format(
+                            client_name=self.client.name,
+                            query_name=query_name,
+                            error=e
+                        ))
+                    message = _('[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
+                        client_name=self.client.name,
+                        query_name=query_name,
+                        error=e
+                    )
+                    waiting_kind = await _handle_reconnect(waiting_kind, message, retry_delay)
                 except (OSError, InternalServerError, ServiceUnavailable) as e:
-                    log.info(_('Retrying "{query_name}" due to: "{error}".').format(
+                    log.info(_('[{client_name}] Retrying "{query_name}" due to: "{error}".').format(
+                        client_name=self.client.name,
                         query_name=query_name,
                         error=str(e) or repr(e)
                     ))
-                    message = _('Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
+                    message = _('[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
+                        client_name=self.client.name,
                         error=str(e) or repr(e),
                         query_name=query_name
                     )
-                    if waiting_kind != WaitingKind.RECONNECT:
-                        if waiting_kind == WaitingKind.FLOOD:
-                            ConnectionStatus.leave_flood()
-                        waiting_kind = WaitingKind.RECONNECT
-                        ConnectionStatus.enter(message)
-                    else:
-                        ConnectionStatus.update(message)
-
-                    # 连接异常(含超时)多为连接已断或半开,若底层正在重建连接(is_started被清),先等待其重建完成再重试,
-                    # 避免在已断开或重建中的连接上反复发请求,既配合底层重连又避免加剧请求压力。
-                    if not self.is_started.is_set():
-                        try:
-                            await asyncio.wait_for(self.is_started.wait(), self.WAIT_TIMEOUT)
-                            log.info(
-                                _('Connection restored, retrying call "{query_name}".').format(
-                                    query_name=query_name
-                                )
-                            )
-                        except asyncio.TimeoutError:
-                            log.info(
-                                _('Failed to call "{query_name}", waiting {retry_delay} seconds before resending.').format(
-                                    query_name=query_name,
-                                    retry_delay=retry_delay
-                                )
-                            )
-                    await asyncio.sleep(retry_delay)
+                    waiting_kind = await _handle_reconnect(waiting_kind, message, retry_delay)
         finally:
             if waiting_kind == WaitingKind.FLOOD:
                 ConnectionStatus.leave_flood()
             elif waiting_kind == WaitingKind.RECONNECT:
                 ConnectionStatus.leave()
-
-    async def send(
-            self,
-            data: TLObject,
-            wait_response: bool = True,
-            timeout: float = WAIT_TIMEOUT
-    ):
-        message = await self.msg_factory.create(data)
-        msg_id = message.msg_id
-
-        # 2.2.27起_stop()会在清空results前给每个等待者置exception并set事件,
-        # 故必须持有Result的局部引用:等待结束时字典项可能已被移除。
-        pending_result: Result | None = None
-
-        if wait_response:
-            pending_result = Result()
-            self.results[msg_id] = pending_result
-
-        log.debug(_('Sent: {message}').format(message=message))
-
-        try:
-            payload = await asyncio.get_running_loop().run_in_executor(
-                self.connection.protocol.crypto_executor,
-                mtproto.pack,
-                message,
-                self._current_salt(self.client.server_time),
-                self.session_id,
-                self.auth_key,
-                self.auth_key_id
-            )
-            await self.connection.send(payload)
-
-            if pending_result is not None:
-                try:
-                    await asyncio.wait_for(pending_result.event.wait(), timeout)
-                except asyncio.TimeoutError:
-                    pass
-        finally:
-            self.results.pop(msg_id, None)
-
-        if pending_result is not None:
-            if pending_result.exception is not None:
-                raise pending_result.exception
-
-            result = pending_result.value
-
-            if result is None:
-                raise TimeoutError(_('Request timed out'))
-
-            if isinstance(result, raw.types.RpcError):
-                if isinstance(
-                        data, (raw.functions.InvokeWithoutUpdates, raw.functions.InvokeWithTakeout)
-                ):
-                    data = data.query
-
-                RPCError.raise_it(result, type(data))
-
-            if isinstance(result, raw.types.BadMsgNotification):
-                e_code: int = result.error_code
-
-                if e_code in (16, 17):
-                    log.error(
-                        _('{error_name}: [{error_code}] {error_detail}').format(
-                            error_name=BadMsgNotification.__name__,
-                            error_code=e_code,
-                            error_detail=_(BadMsgNotification.descriptions.get(
-                                e_code, 'Unknown error code.'
-                            ))
-                        )
-                    )
-                    raise BadMsgNotification(e_code)
-
-                log.warning(
-                    _('{error_name}: [{error_code}] {error_detail}').format(
-                        error_name=BadMsgNotification.__name__,
-                        error_code=e_code,
-                        error_detail=_(BadMsgNotification.descriptions.get(
-                            e_code, 'Unknown error code.'
-                        ))
-                    )
-                )
-            # handle_packet已接收新salt,此处只需按新salt重发(不再自行赋值self.salt)。
-            if isinstance(result, raw.types.BadServerSalt):
-                return await self.send(data, wait_response, timeout)
-
-            return result

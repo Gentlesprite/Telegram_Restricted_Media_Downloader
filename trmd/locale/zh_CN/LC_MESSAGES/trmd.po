@@ -1349,48 +1349,6 @@ msgstr "无法调用\"{query_name}\",等待{retry_delay}秒后重新发送数据
 msgid "Connection restored, retrying call \"{query_name}\"."
 msgstr "已恢复连接,重新尝试调用\"{query_name}\"。"
 
-msgid "Sent: {message}"
-msgstr "已发送:{message}"
-
-msgid "{error_name}: [{error_code}] {error_detail}"
-msgstr "{error_name}: [{error_code}] {error_detail}"
-
-msgid "The msg_id is too low, the client time has to be synchronized."
-msgstr "msg_id过低,客户端时间必须同步。"
-
-msgid "The msg_id is too high, the client time has to be synchronized."
-msgstr "msg_id过高,客户端时间必须同步。"
-
-msgid "Incorrect two lower order of the msg_id bits, the server expects the client message msg_id to be divisible by 4."
-msgstr "msg_id低2位不正确,服务器期望客户端消息的msg_id能被4整除。"
-
-msgid "The container msg_id is the same as the msg_id of a previously received message."
-msgstr "容器msg_id与之前接收的消息的msg_id相同。"
-
-msgid "The message is too old, it cannot be verified by the server."
-msgstr "消息过旧,服务器无法验证。"
-
-msgid "The msg_seqno is too low."
-msgstr "msg_seqno过低。"
-
-msgid "The msg_seqno is too high."
-msgstr "msg_seqno过高。"
-
-msgid "An even msg_seqno was expected, but an odd one was received."
-msgstr "期望偶数msg_seqno,但收到的是奇数。"
-
-msgid "An odd msg_seqno was expected, but an even one was received."
-msgstr "期望奇数msg_seqno,但收到的是偶数。"
-
-msgid "Incorrect server salt."
-msgstr "服务器salt不正确。"
-
-msgid "Invalid container."
-msgstr "无效容器。"
-
-msgid "Unknown error code."
-msgstr "未知错误码。"
-
 msgid "Config file saved."
 msgstr "配置文件已保存。"
 
@@ -1733,8 +1691,8 @@ msgstr "「电话号码」错误,请重新输入!原因:\"{error}\""
 msgid "Sending \"{query_name}\" request."
 msgstr "正在发送\"{query_name}\"请求。"
 
-msgid "Unable to call \"{query_name}\" due to \"{error}\", attempting to reconnect."
-msgstr "由于\"{error}\"导致无法调用\"{query_name}\",正在尝试重连。"
+msgid "[{client_name}] Unable to call \"{query_name}\" due to \"{error}\", attempting to reconnect."
+msgstr "[{client_name}]由于\"{error}\"导致无法调用\"{query_name}\",正在尝试重连。"
 
 msgid "Unexpected parameter \"{value}\", invalid phone number!"
 msgstr "意外的参数:\"{value}\",电话号码无效!"
@@ -2747,8 +2705,11 @@ msgstr "[{client_name}]请求频繁,\"{query_name}\"要求等待{seconds}秒后�
 msgid "[{client_name}] Waiting for {seconds} seconds before continuing (required by \"{query_name}\")."
 msgstr "[{client_name}]\"{query_name}\"要求等待{seconds}秒后继续运行。"
 
-msgid "Retrying \"{query_name}\" due to: \"{error}\"."
-msgstr "由于\"{error}\"导致无法调用\"{query_name}\",正在尝试重连。"
+msgid "[{client_name}] Retrying \"{query_name}\" due to: \"{error}\"."
+msgstr "[{client_name}]由于\"{error}\"导致无法调用\"{query_name}\",正在重试。"
+
+msgid "[{client_name}] Resending \"{query_name}\" due to: \"{error}\"."
+msgstr "[{client_name}]由于\"{error}\"重新发送\"{query_name}\"。"
 
 msgid "Message {message_id}"
 msgstr "消息 {message_id}"
@@ -2761,9 +2722,6 @@ msgstr "获取原始消息失败,原因:\"{error}\""
 
 msgid "🛡️ [#79FCD4]Proxy setup guide[/#79FCD4] [#FF79D4]Visit:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason[/link]"
 msgstr "🛡️ [#79FCD4]代理配置方法[/#79FCD4][#FF79D4]请访问:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN/guide/Q%26A/#14-error-0-keyerror-0pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-outerror-richrun1504-]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN/guide/Q%26A/#14-error-0-keyerror-0pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-outerror-richrun1504-[/link]"
-
-msgid "🕒 [#FCFF79]Detected[/#FCFF79] [#FF7979]system time[/#FF7979] [#FC79A5]out of sync[/#FC79A5][#79E2FC],[/#79E2FC] [#79FCD4]solution[/#79FCD4] [#FF79D4]visit:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-4-error-16-the-msg_id-is-too-low-or-17-the-msg_id-is-too-high-or-no-response-for-a-long-time-after-configuration-is-complete]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-4-error-16-the-msg_id-is-too-low-or-17-the-msg_id-is-too-high-or-no-response-for-a-long-time-after-configuration-is-complete[/link]"
-msgstr "🕒 [#FCFF79]检测到[/#FCFF79][#FF7979]系统时间[/#FF7979][#FC79A5]未同步[/#FC79A5][#79E2FC],[/#79E2FC][#79FCD4]解决方法[/#79FCD4][#FF79D4]请访问:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN/guide/Q%26A/#4-16-the-msg_id-is-too-low17-the-msg_id-is-too-high]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN/guide/Q%26A/#4-16-the-msg_id-is-too-low17-the-msg_id-is-too-high[/link]"
 
 msgid "🔧 [#FF79D4]Solution[/#FF79D4] [#FCFF79](choose one):[/#FCFF79]\n[#D4FC79]1. Close redundant instances.[/#D4FC79]\n[#D4FC79]2. Use[/#D4FC79] \"[#79FCD4]{executable} --session SESSION[/#79FCD4]\" [#D4FC79]to specify a new SESSION location and retry[/#D4FC79] ([#FFB579]replace SESSION with the actual path[/#FFB579])."
 msgstr "🔧 [#FF79D4]解决方法[/#FF79D4][#FCFF79](任选其一):[/#FCFF79]\n[#D4FC79]1.关闭多余实例。[/#D4FC79]\n[#D4FC79]2.使用[/#D4FC79]\"[#79FCD4]{executable} --session SESSION[/#79FCD4]\"[#D4FC79]指定新的SESSION位置后重试[/#D4FC79]([#FFB579]将SESSION替换为实际路径[/#FFB579])。"
@@ -2920,9 +2878,6 @@ msgstr "实况照片的负偏移量需要file_size"
 
 msgid "Negative offsets are not supported for file ids, pass a Message object instead"
 msgstr "文件ID不支持负偏移量,请改用Message对象"
-
-msgid "Request timed out"
-msgstr "请求超时"
 
 msgid "You need to pay {amount}{currency} or purchase premium to continue authorization process, which is currently not supported by Kurigram."
 msgstr "需要支付{amount}{currency}或开通会员才能继续授权,当前Kurigram不支持此流程。"
