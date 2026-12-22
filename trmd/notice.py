@@ -4,6 +4,7 @@
 # Time:2026-10-22 12:00:00
 # File:notice.py
 import datetime
+import threading
 
 from typing import Union
 
@@ -16,6 +17,7 @@ class NoticeHub:
     NOTICES: list = []  # 全部通知,新通知插入到最前面,网页面板按时间倒序展示。
     MAX_NOTICES_PER_TYPE: int = 500  # 每种通知类型独立保留的条数(三类合计最多1500条),超出后丢弃该类型最旧的,避免长时间运行后内存无限增长。
     OWNER_NAMES: dict = {}  # 创建者ID -> 显示名,任务创建时登记,通知展示时直接读取,避免每次通知都重复解析用户信息。
+    LOCK: threading.Lock = threading.Lock()  # 保护插入+裁剪的原子性:机器人、下载器等线程会并发推送通知,无锁时trim的切片赋值会覆盖其他线程刚插入的通知,造成静默丢失。
 
     @staticmethod
     def add_owner(owner: Union[int, str, None], user) -> None:
@@ -52,21 +54,23 @@ class NoticeHub:
         """登记一条通知,notice_type为通知类型,text为通知内容,owner为任务创建者。"""
         if not text:
             return
-        NoticeHub.NOTICES.insert(0, {
-            'type': notice_type,
-            'text': str(text),
-            'owner': owner,
-            'owner_name': NoticeHub.get_owner_name(owner),
-            'time': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        })
-        NoticeHub.trim()
+        with NoticeHub.LOCK:  # 插入与裁剪必须同一把锁内完成,否则并发推送会互相覆盖导致通知丢失。
+            NoticeHub.NOTICES.insert(0, {
+                'type': notice_type,
+                'text': str(text),
+                'owner': owner,
+                'owner_name': NoticeHub.get_owner_name(owner),
+                'time': datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            })
+            NoticeHub.trim()
 
     @staticmethod
     def snapshot() -> dict:
         """按通知类型分组返回通知副本,供网页面板「通知」板块使用。"""
-        result: dict = {notice_type: [] for notice_type in NoticeType()}
-        for notice in list(NoticeHub.NOTICES):
-            notice_type = notice.get('type')
-            if notice_type in result:
-                result[notice_type].append(notice)
-        return result
+        with NoticeHub.LOCK:  # 与push共用同一把锁,避免读到insert后trim前的中间态(如501条)。
+            result: dict = {notice_type: [] for notice_type in NoticeType()}
+            for notice in list(NoticeHub.NOTICES):
+                notice_type = notice.get('type')
+                if notice_type in result:
+                    result[notice_type].append(notice)
+            return result
