@@ -2036,10 +2036,10 @@ class Bot:
                 # 登记回退创建者的显示名,避免通知只显示数字ID。
                 NoticeHub.add_owner(owner=owner, user=self.last_message.from_user)
                 log.warning(
-                    _('done_notice has no requester, falling back to last_message (chat_id={chat_id}); please provide owner at the call site to avoid fallback.'))
+                    _('Notification has no creator, falling back to the last message sender.'))
             else:
-                log.warning(
-                    _('done_notice has no requester and last_message is empty; this notice will have no owner.'))
+                log.info(
+                    _('Notification has no creator and no recent message; it will be pushed without a creator.'))
         NoticeHub.push(notice_type=notice_type, text=text, owner=owner)
         log.debug(_('Pushed notification, [Type]:"{notice_type}", creator:"{owner}", content:"{text}".').format(
             notice_type=notice_type,

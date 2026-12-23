@@ -1094,9 +1094,6 @@ msgstr "🌫️目前没有额外的授权用户,仅「root」可使用机器人
 msgid "👥The following 「ID」s are authorized:\n`{lines}`"
 msgstr "👥以下为已授权的用户「ID」:\n`{lines}`"
 
-msgid "done_notice has no requester and last_message is empty; this notice will have no owner."
-msgstr "done_notice未指定requester且last_message为空,该通知将没有创建者。"
-
 msgid "⛔This action is only available to 「root」."
 msgstr "⛔该操作仅「root」可用。"
 
@@ -2852,8 +2849,11 @@ msgstr "\"{key}\"不在模板中,已删除。"
 msgid "\"{key}\" not found in the config file, added."
 msgstr "\"{key}\"不在配置文件中,已添加。"
 
-msgid "done_notice has no requester, falling back to last_message (chat_id={chat_id}); please provide owner at the call site to avoid fallback."
-msgstr "done_notice未指定requester,回退到last_message(chat_id={chat_id}),请为该调用处补充owner以消除回退。"
+msgid "Notification has no creator, falling back to the last message sender."
+msgstr "通知未指定创建者,回退到最近一条消息的发送者。"
+
+msgid "Notification has no creator and no recent message; it will be pushed without a creator."
+msgstr "通知未指定创建者且无最近消息,将以无创建者状态推送。"
 
 msgid "chat id is empty"
 msgstr "聊天ID为空"
