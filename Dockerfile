@@ -26,6 +26,7 @@ RUN mkdir -p /app/TRMD /app/downloads /app/sessions /app/temp /app/form
 
 # 复制项目文件。
 COPY trmd/ ./trmd/
+COPY LICENCE ./LICENCE
 
 # 构建参数由CI传入,用于版本信息展示与镜像元数据。
 ARG TRMD_COMMIT_HASH
