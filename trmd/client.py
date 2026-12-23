@@ -17,7 +17,8 @@ from typing import (
     AsyncGenerator,
     Union,
     Callable,
-    Optional
+    Optional,
+    TYPE_CHECKING
 )
 
 import pyrogram
@@ -75,6 +76,9 @@ from trmd.stdio import (
     ConnectionStatus
 )
 from trmd.language import _
+
+if TYPE_CHECKING:
+    from trmd.web_login import WebLogin
 
 
 class TRMDClient(pyrogram.Client):
@@ -378,6 +382,13 @@ class TRMDClient(pyrogram.Client):
                         self.password = None
             else:
                 break
+
+    @staticmethod
+    async def authorize_web(login: 'WebLogin') -> pyrogram.types.User:
+        """等待网页面板完成授权,再按标准流程初始化客户端并返回用户。"""
+        await login.wait_ready()
+        await login.client.start(use_qr=False)
+        return login.client.me
 
     async def get_chat_history(
             self: pyrogram.Client,

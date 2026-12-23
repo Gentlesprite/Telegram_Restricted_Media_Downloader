@@ -2092,6 +2092,426 @@ body.resizing {
     }
 }
 
+/* Telegram 网页登录覆盖层:背景沿用动态渐变与涂鸦遮罩,卡片沿用暗色玻璃磨砂配方,
+   布局与表单节奏移植 Telegram Web A 的单列授权页。 */
+.tg-login {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    /* 只压暗不高斯模糊:保留涂鸦线条与渐变流动,同时让登录卡片文字足够清晰。 */
+    background: radial-gradient(ellipse at 50% 0%, rgba(5, 7, 11, .18), rgba(5, 7, 11, .54));
+}
+
+.tg-login-head {
+    height: 80px;
+    padding-inline: clamp(22px, 3vw, 54px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+}
+
+.tg-login-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--text);
+    font-size: 1rem;
+    letter-spacing: -.02em;
+    font-weight: 640;
+}
+
+.tg-login-brand img {
+    width: 35px;
+    height: 35px;
+}
+
+.tg-login-brand span {
+    color: var(--muted);
+}
+
+.tg-login-status {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.tg-auth {
+    width: min(368px, 100% - 32px);
+    margin: auto;
+    padding: 30px 26px 28px;
+    text-align: center;
+    border: 1px solid var(--glass-edge);
+    border-radius: 22px;
+    /* 与全局磨砂卡片同一配方:暗色半透底 + 顶部微渐变 + 冷蓝晕染 + 噪点。 */
+    background-color: rgba(26, 26, 30, .72);
+    background-image: linear-gradient(135deg, rgba(255, 255, 255, .01), rgba(255, 255, 255, 0) 40%),
+    radial-gradient(130% 90% at 15% 0%, rgba(130, 160, 255, .01), rgba(130, 160, 255, 0) 62%),
+    var(--frost-noise);
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: auto, auto, 128px 128px;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .22),
+    0 20px 60px rgba(0, 0, 0, .55);
+}
+
+.tg-auth.tg-auth-qr {
+    width: min(410px, 100% - 32px);
+}
+
+.tg-auth-art {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    object-fit: contain;
+}
+
+.tg-auth-art.tg-art-eyes {
+    width: 128px;
+    height: 128px;
+}
+
+.tg-auth h1 {
+    font-size: 1.62rem;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    font-weight: 650;
+    text-wrap: balance;
+}
+
+.tg-auth-qr h1 {
+    font-size: 1.3rem;
+    margin: 20px 0 16px;
+}
+
+.tg-auth-summary {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+    text-wrap: pretty;
+}
+
+.tg-auth-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: 32px;
+    text-align: left;
+}
+
+/* 标签压在输入框上沿,与 Telegram Web A 的悬浮标签一致。 */
+.tg-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.tg-field-label {
+    position: absolute;
+    top: -9px;
+    left: 13px;
+    padding: 0 6px;
+    background: rgba(26, 26, 30, .98);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 450;
+}
+
+.tg-field:focus-within > .tg-field-label {
+    color: var(--accent);
+}
+
+.tg-field-in {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 16px;
+    border: 1px solid var(--field);
+    border-radius: 15px;
+    background: rgba(20, 22, 27, .72);
+    transition: border-color .14s ease, box-shadow .14s ease;
+}
+
+.tg-field-in:focus-within {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tg-field-in input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    background: transparent;
+    border: 0;
+    outline: 0;
+}
+
+.tg-field-in input::placeholder {
+    color: #6e788a;
+}
+
+.tg-field-dial {
+    flex: none;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.tg-auth-next,
+.tg-auth-switch {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 28px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.tg-auth-next {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #04201c;
+    transition: background .14s ease, border-color .14s ease;
+}
+
+.tg-auth-next:enabled:hover {
+    background: #64ffe2;
+}
+
+.tg-auth-next:disabled {
+    opacity: .45;
+    border-color: var(--border);
+    background: rgba(255, 255, 255, .06);
+    color: var(--muted);
+}
+
+.tg-auth-switch {
+    margin-top: 12px;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+}
+
+.tg-auth-switch:enabled:hover {
+    background: rgba(56, 249, 215, .1);
+}
+
+.tg-auth-switch:disabled {
+    color: var(--muted);
+    opacity: .6;
+}
+
+.tg-auth-qr .tg-auth-switch {
+    margin-top: 26px;
+}
+
+.tg-auth-hint {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.tg-auth-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--danger);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* 二维码必须白底,否则 Telegram 无法识别,容器沿用 22px 圆角。 */
+.tg-qr-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(280px, 85%);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 22px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.tg-qr-code svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #101921;
+    stroke-width: 0;
+}
+
+.tg-qr-code svg path {
+    fill: #101921;
+}
+
+.tg-qr-pending {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.tg-qr-spin {
+    width: 28px;
+    height: 28px;
+    border: 2px solid rgba(56, 249, 215, .2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: tg-spin .8s linear infinite;
+}
+
+@keyframes tg-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* 扫码步骤条:序号由 CSS counter 生成,不额外占位元素。 */
+.tg-steps {
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    list-style: none;
+    counter-reset: tg-step;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.tg-steps li {
+    counter-increment: tg-step;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.tg-steps li::before {
+    content: counter(tg-step);
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #04201c;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.tg-steps b {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.tg-login-eye {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tg-login-eye:hover {
+    color: var(--accent);
+    background: rgba(56, 249, 215, .1);
+}
+
+@media (max-height: 760px) {
+    .tg-login-head {
+        height: 64px;
+    }
+
+    .tg-auth {
+        padding: 22px 24px;
+    }
+
+    .tg-auth-art {
+        width: 116px;
+        height: 116px;
+        margin-bottom: 16px;
+    }
+
+    .tg-qr-code {
+        width: min(240px, 82%);
+    }
+
+    .tg-auth-fields {
+        margin-top: 24px;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 650px) {
+    .tg-login-head {
+        padding: 0 14px 0 19px;
+        height: 64px;
+    }
+
+    .tg-login-brand img {
+        width: 30px;
+        height: 30px;
+    }
+
+    .tg-login-brand strong span {
+        display: none;
+    }
+
+    .tg-login-status {
+        display: none;
+    }
+}
+
+@media (max-width: 375px), (max-height: 670px) {
+    .tg-auth {
+        padding: 18px 18px 20px;
+    }
+
+    .tg-auth-art {
+        width: 96px;
+        height: 96px;
+        margin-bottom: 14px;
+    }
+
+    .tg-qr-code {
+        width: min(210px, 78%);
+    }
+
+    .tg-auth-fields {
+        margin-top: 18px;
+        gap: 16px;
+    }
+
+    .tg-auth-switch {
+        margin-top: 8px;
+    }
+}
+
 /* 配置弹窗数字网格始终保持两列(grid 1fr 1fr),不在窄屏退化成单列——
    否则手机上"下载/上传"会变成上下两行堆叠。即便特别窄的手机屏,两列按比例并排,
    每列仍足以容纳短标签与数字输入框,不会换行到第二行。 */

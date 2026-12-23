@@ -2544,7 +2544,13 @@ async function logout() {
         // 请求失败也要在本地清理,避免界面停留在已登录状态。
     }
     setSessionToken('');  // 清掉未勾选免登录时的临时令牌。
-    openLogin();  // 重新弹出登录卡片并隐藏页面内容。
+    tgForcePassword = true;
+    try {
+        sessionStorage.setItem('tg.password.only', '1');  // 退出后刷新仍走账号密码登录,避免重复扫码。
+    } catch (e) {
+        // 隐私模式下存储不可用,仅影响本次会话。
+    }
+    openLogin();  // 重新弹出账号密码登录卡片并隐藏页面内容。
 }
 
 function initLogout() {
@@ -2567,8 +2573,20 @@ function openLogin() {
     }
     loginShown = true;
     document.getElementById('loginPass').value = '';
-    document.getElementById('loginModal').hidden = false;
     document.body.classList.add('logged-out');  // 未登录时隐藏页面卡片,只留渐变背景。
+    var passwordOnly = false;
+    try {
+        passwordOnly = sessionStorage.getItem('tg.password.only') === '1';
+    } catch (e) {
+        // 隐私模式下存储不可用,仅影响本次会话。
+    }
+    var tgPanel = document.getElementById('tgLogin');
+    if (tgPanel && !tgForcePassword && !passwordOnly) {
+        tgPanel.hidden = false;
+        tgStart();
+        return;  // 优先展示Telegram网页登录,原账号密码弹窗保留为兼容入口。
+    }
+    document.getElementById('loginModal').hidden = false;
     var user = document.getElementById('loginUser');
     if (user.value) {
         document.getElementById('loginPass').focus();
@@ -2579,7 +2597,13 @@ function openLogin() {
 
 function closeLogin() {
     loginShown = false;
+    var tgPanel = document.getElementById('tgLogin');
+    if (tgPanel) {
+        tgPanel.hidden = true;
+        tgStop();
+    }
     document.getElementById('loginModal').hidden = true;
+    tgForcePassword = false;
     document.body.classList.remove('logged-out');  // 恢复页面内容。
 }
 
@@ -2606,6 +2630,11 @@ async function submitLogin() {
         lastRenderKey = '';
         lastDownloadStructKey = null;
         lastUploadStructKey = null;
+        try {
+            sessionStorage.removeItem('tg.password.only');
+        } catch (e) {
+            // 隐私模式下存储不可用,仅影响本次会话。
+        }
         closeLogin();
         if (data.first_login) {
             openSupport();
@@ -2639,6 +2668,653 @@ function bindLogin() {
     };
     user.addEventListener('input', advance);
     pass.addEventListener('input', advance);
+}
+
+/* Telegram网页登录:保留动态渐变与涂鸦遮罩背景,在覆盖层内移植Telegram Web A的单列授权交互。 */
+var TG_TEXT = {
+    zh: {
+        brand: 'TRMD Telegram 登录',
+        statusQr: '等待扫码授权',
+        statusPhone: '请输入手机号',
+        statusCode: '请输入验证码',
+        statusPassword: '请输入两步验证密码',
+        statusReady: '连接中',
+        qrTitle: '扫码登录',
+        qrStep1: '打开手机上的Telegram',
+        qrStep2: '进入设置 › 设备 › 链接设备',
+        qrStep3: '扫描下方二维码完成登录',
+        usePhone: '使用手机号登录',
+        useQr: '使用二维码登录',
+        cancelQr: '取消扫码',
+        cancel: '取消',
+        phoneTitle: '登录 Telegram',
+        phoneHelp: '请输入带国家区号的完整手机号,例如+8615000000000。',
+        phoneLabel: '手机号',
+        phonePlaceholder: '+86 15000000000',
+        send: '发送验证码',
+        codeTitle: '输入验证码',
+        codeHelp: '验证码已通过{channel}发送{length}。',
+        codeLabel: '验证码',
+        next: '下一步',
+        resend: '重新发送验证码',
+        resendIn: '重新发送({n}s)',
+        changePhone: '更换手机号',
+        twoStepTitle: '两步验证',
+        twoStepHelp: '该账号已开启两步验证,请输入密码。{hint}',
+        passwordLabel: '密码',
+        signIn: '登录',
+        show: '显示密码',
+        hide: '隐藏密码',
+        unavailableTitle: '无法连接 Telegram',
+        unavailableHelp: '请检查网络或代理配置后重试。',
+        retry: '重新连接',
+        setupTitle: '尚未配置 API',
+        setupHelp: '请先在配置文件中填写api_id与api_hash。',
+        loadingTitle: '正在连接 Telegram',
+        savingTitle: '正在保存登录会话',
+        checkingTitle: '正在验证登录状态',
+        qrLoading: '正在生成二维码',
+        qrRefresh: '二维码已过期,正在刷新',
+        qrSlow: '连接较慢,请稍候',
+        qrPending: '请稍候',
+        channelApp: 'Telegram应用',
+        channelSms: '短信',
+        channelCall: '语音电话',
+        channelMissed: '来电显示',
+        channelEmail: '邮箱',
+        channelFragment: 'Fragment短信',
+        channelWord: '单词',
+        channelPhrase: '短语',
+        lengthHint: '共{n}位',
+        errorPhoneInvalid: '手机号格式不正确。',
+        errorCodeInvalid: '验证码错误,请重新输入。',
+        errorCodeExpired: '验证码已过期,请重新发送。',
+        errorPasswordInvalid: '密码错误,请重新输入。',
+        errorFloodWait: '操作过于频繁,请稍后重试。',
+        errorLoginTimeout: '登录超时,请重试。',
+        errorNetwork: '网络异常,请检查连接或代理。',
+        errorStale: '登录状态已变化,请重试。',
+        errorBusy: '已有登录请求正在进行。',
+        errorNotReady: '登录服务尚未就绪。',
+        errorSignup: '网页端不支持注册新账号,请先在手机端注册。',
+        errorDefault: '登录失败,请重试。',
+        countdown: '等待{n}秒后可重试'
+    },
+    en: {
+        brand: 'TRMD Telegram Login',
+        statusQr: 'Waiting for QR scan',
+        statusPhone: 'Enter your phone number',
+        statusCode: 'Enter the login code',
+        statusPassword: 'Enter your two-step password',
+        statusReady: 'Connecting',
+        qrTitle: 'Log in with QR code',
+        qrStep1: 'Open Telegram on your phone',
+        qrStep2: 'Go to Settings › Devices › Link Device',
+        qrStep3: 'Scan the QR code below to log in',
+        usePhone: 'Log in with phone number',
+        useQr: 'Log in with QR code',
+        cancelQr: 'Cancel QR login',
+        cancel: 'Cancel',
+        phoneTitle: 'Log in to Telegram',
+        phoneHelp: 'Enter your full phone number with country code, e.g. +8615000000000.',
+        phoneLabel: 'Phone number',
+        phonePlaceholder: '+86 15000000000',
+        send: 'Send code',
+        codeTitle: 'Enter the code',
+        codeHelp: 'We sent a {length} code via {channel}.',
+        codeLabel: 'Code',
+        next: 'Next',
+        resend: 'Resend code',
+        resendIn: 'Resend in {n}s',
+        changePhone: 'Change phone number',
+        twoStepTitle: 'Two-step verification',
+        twoStepHelp: 'Your account has two-step verification enabled. {hint}',
+        passwordLabel: 'Password',
+        signIn: 'Sign in',
+        show: 'Show password',
+        hide: 'Hide password',
+        unavailableTitle: 'Unable to connect',
+        unavailableHelp: 'Check your network or proxy settings and try again.',
+        retry: 'Try again',
+        setupTitle: 'API not configured',
+        setupHelp: 'Set api_id and api_hash in the config file first.',
+        loadingTitle: 'Connecting to Telegram',
+        savingTitle: 'Saving login session',
+        checkingTitle: 'Checking login state',
+        qrLoading: 'Generating QR code',
+        qrRefresh: 'QR code expired, refreshing',
+        qrSlow: 'Taking longer than usual',
+        qrPending: 'Please wait',
+        channelApp: 'Telegram app',
+        channelSms: 'SMS',
+        channelCall: 'phone call',
+        channelMissed: 'missed call',
+        channelEmail: 'email',
+        channelFragment: 'Fragment SMS',
+        channelWord: 'word',
+        channelPhrase: 'phrase',
+        lengthHint: '{n} digits',
+        errorPhoneInvalid: 'Invalid phone number format.',
+        errorCodeInvalid: 'Invalid code, please try again.',
+        errorCodeExpired: 'The code expired, please resend it.',
+        errorPasswordInvalid: 'Invalid password, please try again.',
+        errorFloodWait: 'Too many requests, please wait.',
+        errorLoginTimeout: 'Login timed out, please try again.',
+        errorNetwork: 'Network error, check your connection or proxy.',
+        errorStale: 'Login state changed, please try again.',
+        errorBusy: 'Another login attempt is in progress.',
+        errorNotReady: 'Login service is not ready.',
+        errorSignup: 'Sign-up is not supported here. Register in the Telegram app first.',
+        errorDefault: 'Login failed, please try again.',
+        countdown: 'Retry in {n}s'
+    }
+};
+
+var TG_ERROR_KEYS = {
+    phone_invalid: 'errorPhoneInvalid',
+    code_invalid: 'errorCodeInvalid',
+    code_expired: 'errorCodeExpired',
+    password_invalid: 'errorPasswordInvalid',
+    bad_request: 'errorDefault',
+    flood_wait: 'errorFloodWait',
+    login_timeout: 'errorLoginTimeout',
+    network_error: 'errorNetwork',
+    stale_attempt: 'errorStale',
+    login_busy: 'errorBusy',
+    not_ready: 'errorNotReady',
+    signup_unsupported: 'errorSignup',
+    qr_expired: 'errorDefault',
+    qr_failed: 'errorDefault',
+    resend_unavailable: 'errorFloodWait'
+};
+
+var TG_LOGIN_URL = '/api/telegram/state';  // Telegram登录状态轮询接口。
+var TG_LOGIN_POST = '/api/telegram/login';  // Telegram登录动作提交接口。
+var tgState = null;
+var tgMode = 'qr';
+var tgPhone = '';
+var tgCode = '';
+var tgPassword = '';
+var tgShowPassword = false;
+var tgEyes = false;
+var tgPollTimer = 0;
+var tgTickTimer = 0;
+var tgRenderKey = '';
+var tgBusy = false;
+var tgError = '';
+var tgStartedAt = 0;
+var tgAutoPending = false;
+var tgForcePassword = false;  // 退出登录后改走账号密码认证,避免已授权的Telegram会话自动放行。
+
+function tgLang() {
+    return /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+}
+
+function tgText(key) {
+    return (TG_TEXT[tgLang()] || TG_TEXT.en)[key] || key;
+}
+
+function tgFormat(key, values) {
+    var text = tgText(key);
+    for (var k in values) {
+        text = text.replace('{' + k + '}', String(values[k]));
+    }
+    return text;
+}
+
+function tgEsc(value) {
+    return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function tgErrorText(code) {
+    if (!code) {
+        return '';
+    }
+    return tgText(TG_ERROR_KEYS[code] || 'errorDefault');
+}
+
+function tgChannelText(channel) {
+    var map = {
+        app: 'channelApp',
+        sms: 'channelSms',
+        call: 'channelCall',
+        missed_call: 'channelMissed',
+        email: 'channelEmail',
+        fragment: 'channelFragment',
+        word: 'channelWord',
+        phrase: 'channelPhrase'
+    };
+    return tgText(map[channel] || 'channelApp');
+}
+
+function tgRenderKeyOf(state) {
+    var step = state.step || 0;
+    var qrSize = (state.qrSvg || '').length;
+    return [
+        state.phase || '',
+        state.attempt || '',
+        step,
+        state.mode || '',
+        tgMode,
+        qrSize,
+        state.expires || 0,
+        state.error || '',
+        tgError,
+        tgEyes ? 1 : 0,
+        state.channel || '',
+        state.length || 0,
+        tgBusy ? 1 : 0
+    ].join('|');
+}
+
+function tgStageOf(state) {
+    var phase = state.phase || 'checking';
+    if (phase === 'required' || (phase === 'starting' && tgMode === 'qr')) {
+        return tgMode;
+    }
+    return phase;
+}
+
+function tgHtmlArt(src, eyes) {
+    return '<img class="tg-auth-art' + (eyes ? ' tg-art-eyes' : '') + '" src="' + tgEsc(src) + '" alt="">';
+}
+
+function tgHtmlQr(state) {
+    if (state.qrSvg) {
+        return '<div class="tg-qr-code" role="img" aria-label="' + tgEsc(tgText('qrTitle')) + '">' + state.qrSvg + '</div>';
+    }
+    var message = tgText('qrLoading');
+    if (tgStartedAt && Date.now() - tgStartedAt > 15000) {
+        message = tgText('qrSlow');
+    }
+    return '<div class="tg-qr-code"><div class="tg-qr-pending"><span class="tg-qr-spin"></span><span>' + tgEsc(message) + '</span></div></div>';
+}
+
+function tgHtmlQrStage(state) {
+    var alive = !!state.attempt;
+    return tgHtmlQr(state)
+        + '<h1>' + tgEsc(tgText('qrTitle')) + '</h1>'
+        + '<ol class="tg-steps">'
+        + '<li><span>' + tgEsc(tgText('qrStep1')) + '</span></li>'
+        + '<li><span>' + tgEsc(tgText('qrStep2')) + '</span></li>'
+        + '<li><span>' + tgEsc(tgText('qrStep3')) + '</span></li>'
+        + '</ol>'
+        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(tgText('usePhone')) + '</button>'
+        + (alive ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel">' + tgEsc(tgText('cancelQr')) + '</button>' : '<button class="tg-auth-switch" type="button" data-tg-act="start-qr"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('retry')) + '</button>');
+}
+
+function tgHtmlPhoneStage(state) {
+    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    return tgHtmlArt('img/telegram-logo.svg', false)
+        + '<h1>' + tgEsc(tgText('phoneTitle')) + '</h1>'
+        + '<p class="tg-auth-summary">' + tgEsc(tgText('phoneHelp')) + '</p>'
+        + '<div class="tg-auth-fields">'
+        + '<div class="tg-field"><label class="tg-field-label" for="tgPhone">' + tgEsc(tgText('phoneLabel')) + '</label>'
+        + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(tgText('phonePlaceholder')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
+        + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('send')) + '</button>'
+        + '</div>'
+        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('useQr')) + '</button>';
+}
+
+function tgHtmlCodeStage(state) {
+    var left = state.resendAt ? Math.max(0, Math.ceil(state.resendAt - (state.serverTime || 0))) : null;
+    var length = state.length ? ' ' + tgFormat('lengthHint', {n: state.length}) : '';
+    return tgHtmlArt('img/monkey.svg', false)
+        + '<h1>' + tgEsc(tgText('codeTitle')) + '</h1>'
+        + '<p class="tg-auth-summary">' + tgEsc(tgFormat('codeHelp', {
+            channel: tgChannelText(state.channel),
+            length: length
+        })) + '</p>'
+        + '<div class="tg-auth-fields">'
+        + '<div class="tg-field"><label class="tg-field-label" for="tgCode">' + tgEsc(tgText('codeLabel')) + '</label>'
+        + '<div class="tg-field-in"><input id="tgCode" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="' + (state.length || 128) + '" value="' + tgEsc(tgCode) + '"></div></div>'
+        + '<button class="tg-auth-next" type="button" id="tgCodeSubmit" data-tg-act="code"' + (tgBusy || !tgCode.trim() ? ' disabled' : '') + '>' + tgEsc(tgText('next')) + '</button>'
+        + '</div>'
+        + (left !== null ? '<button class="tg-auth-switch" type="button" id="tgResend" data-tg-act="resend"' + (left > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(left > 0 ? tgFormat('resendIn', {n: left}) : tgText('resend')) + '</button>' : '')
+        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('changePhone')) + '</button>';
+}
+
+function tgHtmlPasswordStage(state) {
+    var hint = state.passwordHint ? '(' + state.passwordHint + ')' : '';
+    return tgHtmlArt(tgEyes ? 'img/peek.svg' : 'img/cover.svg', true)
+        + '<h1>' + tgEsc(tgText('twoStepTitle')) + '</h1>'
+        + '<p class="tg-auth-summary">' + tgEsc(tgFormat('twoStepHelp', {hint: hint})) + '</p>'
+        + '<div class="tg-auth-fields">'
+        + '<div class="tg-field"><label class="tg-field-label" for="tgPassword">' + tgEsc(tgText('passwordLabel')) + '</label>'
+        + '<div class="tg-field-in"><input id="tgPassword" type="' + (tgShowPassword ? 'text' : 'password') + '" autocomplete="off" maxlength="1024" value="' + tgEsc(tgPassword) + '">'
+        + '<button class="tg-login-eye" type="button" data-tg-act="toggle-password" title="' + tgEsc(tgText(tgShowPassword ? 'hide' : 'show')) + '">' + (tgShowPassword ? '🙈' : '👁') + '</button></div></div>'
+        + '<button class="tg-auth-next" type="button" id="tgPasswordSubmit" data-tg-act="password"' + (tgBusy || !tgPassword ? ' disabled' : '') + '>' + tgEsc(tgText('signIn')) + '</button>'
+        + '</div>'
+        + '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('cancel')) + '</button>';
+}
+
+function tgHtmlSimpleStage(phase) {
+    var art = tgHtmlArt('img/telegram-logo.svg', false);
+    var titles = {
+        setup: 'setupTitle',
+        unavailable: 'unavailableTitle',
+        checking: 'checkingTitle',
+        starting: 'loadingTitle',
+        saving: 'savingTitle',
+        preparing: 'loadingTitle',
+        cancelling: 'checkingTitle',
+        busy: 'checkingTitle'
+    };
+    var title = titles[phase] || 'loadingTitle';
+    if (phase === 'setup') {
+        return art + '<h1>' + tgEsc(tgText('setupTitle')) + '</h1>'
+            + '<p class="tg-auth-summary">' + tgEsc(tgText('setupHelp')) + '</p>';
+    }
+    if (phase === 'unavailable') {
+        return art + '<h1>' + tgEsc(tgText('unavailableTitle')) + '</h1>'
+            + '<p class="tg-auth-summary">' + tgEsc(tgText('unavailableHelp')) + '</p>'
+            + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(tgText('retry')) + '</button>';
+    }
+    return art + '<h1 role="status">' + tgEsc(tgText(title)) + '</h1>';
+}
+
+function tgRender(state) {
+    var box = document.getElementById('tgAuth');
+    if (!box) {
+        return;
+    }
+    var phase = state.phase || 'checking';
+    var stage = tgStageOf(state);
+    var key = tgRenderKeyOf(state);
+    box.className = 'tg-auth' + (stage === 'qr' ? ' tg-auth-qr' : '');
+    if (key === tgRenderKey) {
+        tgSyncButtons(state);
+        return;
+    }
+    tgRenderKey = key;
+    if (stage === 'qr') {
+        box.innerHTML = tgHtmlQrStage(state);
+    } else if (stage === 'phone') {
+        box.innerHTML = tgHtmlPhoneStage(state);
+    } else if (stage === 'code') {
+        box.innerHTML = tgHtmlCodeStage(state);
+    } else if (stage === 'password') {
+        box.innerHTML = tgHtmlPasswordStage(state);
+    } else {
+        box.innerHTML = tgHtmlSimpleStage(phase);
+    }
+    var error = tgError || (state.error && state.error !== 'flood_wait' ? tgErrorText(state.error) : '');
+    if (error) {
+        box.insertAdjacentHTML('beforeend', '<p class="tg-auth-error" role="alert">⚠ ' + tgEsc(error) + '</p>');
+    }
+    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    if (wait > 0) {
+        box.insertAdjacentHTML('beforeend', '<p class="tg-auth-hint">' + tgEsc(tgFormat('countdown', {n: wait})) + '</p>');
+    }
+    tgSyncButtons(state);
+}
+
+function tgSyncButtons(state) {
+    var phone = document.getElementById('tgPhone');
+    if (phone && phone.value !== tgPhone) {
+        phone.value = tgPhone;
+    }
+    var code = document.getElementById('tgCode');
+    if (code && code.value !== tgCode) {
+        code.value = tgCode;
+    }
+    var password = document.getElementById('tgPassword');
+    if (password && password.value !== tgPassword) {
+        password.value = tgPassword;
+    }
+    var phoneSubmit = document.getElementById('tgPhoneSubmit');
+    if (phoneSubmit) {
+        phoneSubmit.disabled = tgBusy || (Math.max(state.retryAfter || 0, state.phoneAfter || 0) > 0) || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+    }
+    var codeSubmit = document.getElementById('tgCodeSubmit');
+    if (codeSubmit) {
+        codeSubmit.disabled = tgBusy || !tgCode.trim();
+    }
+    var passwordSubmit = document.getElementById('tgPasswordSubmit');
+    if (passwordSubmit) {
+        passwordSubmit.disabled = tgBusy || !tgPassword;
+    }
+}
+
+function tgStatusText(state) {
+    var stage = tgStageOf(state);
+    var key = {
+        qr: 'statusQr',
+        phone: 'statusPhone',
+        code: 'statusCode',
+        password: 'statusPassword'
+    }[stage] || 'statusReady';
+    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    return wait > 0 ? tgFormat('countdown', {n: wait}) : tgText(key);
+}
+
+function tgTick() {
+    var state = tgState;
+    if (!state) {
+        return;
+    }
+    if (state.phase === 'connected') {
+        tgStop();
+        location.reload();
+        return;
+    }
+    var status = document.getElementById('tgLoginStatus');
+    if (status) {
+        status.textContent = tgStatusText(state);
+    }
+    if (state.phase === 'qr' && state.expires && state.qrSvg) {
+        var elapsed = (Date.now() - tgStartedAt) / 1000;
+        var serverNow = (state.serverTime || 0) + elapsed;
+        if (serverNow > state.expires - 0.15) {
+            tgStartedAt = Date.now();
+            tgPoll();
+            return;
+        }
+    }
+    if (state.phase === 'code' && state.resendAt) {
+        var left = Math.max(0, Math.ceil(state.resendAt - ((state.serverTime || 0) + (Date.now() - tgStartedAt) / 1000)));
+        var resend = document.getElementById('tgResend');
+        if (resend) {
+            resend.textContent = tgText(left > 0 ? 'resendIn' : 'resend').replace('{n}', String(left));
+            resend.disabled = left > 0 || tgBusy;
+        }
+    }
+}
+
+async function tgPoll() {
+    try {
+        var res = await fetch(TG_LOGIN_URL, {cache: 'no-store'});
+        if (!res.ok) {
+            return;
+        }
+        var state = await res.json();
+        var before = tgState ? tgState.phase : '';
+        tgState = state;
+        if (before !== 'qr' && state.phase === 'qr') {
+            tgStartedAt = Date.now();
+        }
+        if (state.phase === 'connected') {
+            tgStop();
+            location.reload();
+            return;
+        }
+        tgRender(state);
+        tgTick();
+        if (state.phase === 'required' && tgMode === 'qr' && tgAutoPending && !tgBusy) {
+            tgAutoPending = false;
+            tgAct({action: 'start', method: 'qr'});
+        }
+    } catch (e) {
+        // 网络抖动时保留当前界面,由下一轮轮询恢复。
+    }
+}
+
+async function tgPost(payload) {
+    var res = await fetch(TG_LOGIN_POST, {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if (!res.ok || !data.status) {
+        throw new Error((data && data.error) || 'login_failed');
+    }
+    return data.state;
+}
+
+async function tgAct(payload) {
+    if (tgBusy) {
+        return;
+    }
+    tgBusy = true;
+    tgError = '';
+    var state = tgState || {};
+    if (state.attempt && state.step != null && payload.action !== 'start' && payload.action !== 'retry') {
+        payload.attempt = state.attempt;
+        payload.step = state.step;
+    }
+    tgRender(state);
+    try {
+        var next = await tgPost(payload);
+        tgStartedAt = Date.now();
+        tgState = next;
+        if (next.phase === 'connected') {
+            tgStop();
+            location.reload();
+        }
+    } catch (e) {
+        tgError = tgErrorText(e.message);
+        tgAutoPending = false;
+    } finally {
+        tgBusy = false;
+        tgRender(tgState || {});
+        tgTick();
+    }
+}
+
+async function tgCancelIfAlive() {
+    var state = tgState || {};
+    if (state.attempt && state.step != null) {
+        await tgAct({action: 'cancel'});
+    }
+}
+
+function tgStart() {
+    if (tgPollTimer) {
+        return;
+    }
+    tgAutoPending = true;
+    tgStartedAt = Date.now();
+    tgPoll();
+    tgPollTimer = setInterval(tgPoll, 1000);
+    tgTickTimer = setInterval(tgTick, 1000);
+}
+
+function tgStop() {
+    if (tgPollTimer) {
+        clearInterval(tgPollTimer);
+        tgPollTimer = 0;
+    }
+    if (tgTickTimer) {
+        clearInterval(tgTickTimer);
+        tgTickTimer = 0;
+    }
+    tgAutoPending = false;
+}
+
+async function tgOnClick(event) {
+    var btn = event.target.closest('[data-tg-act]');
+    if (!btn || btn.disabled) {
+        return;
+    }
+    var act = btn.getAttribute('data-tg-act');
+    var state = tgState || {};
+    if (act === 'start-phone') {
+        var raw = tgPhone.trim().replace(/[()\s-]/g, '');
+        var full = raw.startsWith('+') ? raw : '+86' + raw;
+        if (!/^\+[1-9][0-9]{4,14}$/.test(full)) {
+            tgError = tgText('errorPhoneInvalid');
+            tgRender(state);
+            return;
+        }
+        tgPhone = full;
+        tgAct({action: 'start', method: 'phone', phone: full});
+    } else if (act === 'start-qr') {
+        tgMode = 'qr';
+        tgAct({action: 'start', method: 'qr'});
+    } else if (act === 'switch-phone') {
+        tgMode = 'phone';
+        tgError = '';
+        tgCancelIfAlive();
+        tgRender(tgState || {});
+    } else if (act === 'switch-qr') {
+        tgMode = 'qr';
+        tgError = '';
+        tgCancelIfAlive();
+        if (tgState && tgState.phase === 'required') {
+            tgAct({action: 'start', method: 'qr'});
+        } else {
+            tgRender(tgState || {});
+        }
+    } else if (act === 'cancel') {
+        tgAct({action: 'cancel'});
+    } else if (act === 'retry') {
+        await tgAct({action: 'retry'});
+        if (tgMode === 'qr' && tgState && tgState.phase === 'required') {
+            tgAct({action: 'start', method: 'qr'});
+        }
+    } else if (act === 'code') {
+        tgAct({action: 'code', value: tgCode.trim()});
+        tgCode = '';
+    } else if (act === 'resend') {
+        tgAct({action: 'resend'});
+    } else if (act === 'password') {
+        tgAct({action: 'password', value: tgPassword});
+    } else if (act === 'toggle-password') {
+        tgShowPassword = !tgShowPassword;
+        tgEyes = tgShowPassword;
+        tgRenderKey = '';
+        tgRender(tgState || {});
+    }
+}
+
+function tgOnInput(event) {
+    var id = event.target.id;
+    if (id === 'tgPhone') {
+        tgPhone = event.target.value;
+        tgSyncButtons(tgState || {});
+    } else if (id === 'tgCode') {
+        tgCode = event.target.value;
+        tgSyncButtons(tgState || {});
+    } else if (id === 'tgPassword') {
+        tgPassword = event.target.value;
+        tgSyncButtons(tgState || {});
+    }
+}
+
+function tgOnKeydown(event) {
+    if (event.key !== 'Enter') {
+        return;
+    }
+    var map = {
+        tgPhone: 'start-phone',
+        tgCode: 'code',
+        tgPassword: 'password'
+    };
+    var act = map[event.target.id];
+    if (act) {
+        event.preventDefault();
+        var btn = document.querySelector('[data-tg-act="' + act + '"]');
+        if (btn && !btn.disabled) {
+            btn.click();
+        }
+    }
 }
 
 var removingListener = {};  // 正在等待确认或移除中的监听,避免重复点击被处理多次。
@@ -3265,6 +3941,9 @@ async function refresh(force) {
             return;
         }
         document.body.classList.remove('logged-out');  // 认证通过,显示页面内容。
+        if (loginShown) {
+            closeLogin();  // 已持有有效会话时收起登录覆盖层,避免遮罩常驻挡住面板。
+        }
         var json = await res.json();
         lastSnapshot = json;  // 缓存最新快照,供设置弹窗回填保存目录。
         render(json, force);
@@ -4389,6 +5068,12 @@ bindStorageFilters();
 bindListenRemove();
 bindConfirm();
 bindLogin();
+var tgAuthBox = document.getElementById('tgAuth');
+if (tgAuthBox) {
+    tgAuthBox.addEventListener('click', tgOnClick);
+    tgAuthBox.addEventListener('input', tgOnInput);
+    tgAuthBox.addEventListener('keydown', tgOnKeydown);
+}
 initLogout();
 bindStatFilter();
 bindSupport();
@@ -4439,6 +5124,9 @@ document.addEventListener('visibilitychange', function () {
     }
 });
 
+if (document.body.classList.contains('logged-out')) {
+    openLogin();  // 首屏未认证时直接展示Telegram登录覆盖层,无需等待401触发。
+}
 refresh(true);  // 首屏强制按最新数据渲染,跳过去重,确保进度条开局即正确显示。
 startPolling();
 startStoragePolling();  // 记录页轮询:内部按当前区块判断,只有停留在记录页才真正查询数据库。

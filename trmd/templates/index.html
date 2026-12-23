@@ -266,6 +266,18 @@
         </div>
     </div>
 </div>
+<!-- Telegram 网页登录覆盖层:保留动态渐变与涂鸦遮罩背景,在其上呈现单列授权卡片。 -->
+<div class="tg-login" id="tgLogin" hidden>
+    <header class="tg-login-head">
+        <span class="tg-login-brand">
+            <img src="img/telegram-logo.svg" alt="">
+            <strong>TRMD <span>Telegram Login</span></strong>
+        </span>
+        <span class="tg-login-status" id="tgLoginStatus"></span>
+    </header>
+    <main class="tg-auth" id="tgAuth"></main>
+</div>
+
 <div class="modal-mask" id="loginModal" hidden>
     <div class="modal-card login-card">
         <div class="modal-head">

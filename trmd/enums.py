@@ -149,6 +149,79 @@ class WebMeta:
     DEFAULT_PORT: int = 2921
 
 
+class WebLoginPhase:
+    """网页登录的阶段。"""
+    CHECKING: str = 'checking'
+    REQUIRED: str = 'required'
+    STARTING: str = 'starting'
+    QR: str = 'qr'
+    CODE: str = 'code'
+    PASSWORD: str = 'password'
+    CONNECTED: str = 'connected'
+    UNAVAILABLE: str = 'unavailable'
+    BUSY: str = 'busy'
+    CANCELLING: str = 'cancelling'
+    SETUP: str = 'setup'
+    SAVING: str = 'saving'
+
+
+class WebLoginMethod:
+    """网页登录的方式。"""
+    QR: str = 'qr'
+    PHONE: str = 'phone'
+
+
+class WebLoginAction:
+    """网页登录的动作。"""
+    START: str = 'start'
+    CODE: str = 'code'
+    RESEND: str = 'resend'
+    PASSWORD: str = 'password'
+    CANCEL: str = 'cancel'
+    RETRY: str = 'retry'
+
+
+class WebLoginError:
+    """网页登录返回给前端的错误码。"""
+    PHONE_INVALID: str = 'phone_invalid'
+    CODE_INVALID: str = 'code_invalid'
+    CODE_EXPIRED: str = 'code_expired'
+    PASSWORD_INVALID: str = 'password_invalid'
+    BAD_REQUEST: str = 'bad_request'
+    FLOOD_WAIT: str = 'flood_wait'
+    LOGIN_TIMEOUT: str = 'login_timeout'
+    NETWORK_ERROR: str = 'network_error'
+    STALE_ATTEMPT: str = 'stale_attempt'
+    LOGIN_BUSY: str = 'login_busy'
+    NOT_READY: str = 'not_ready'
+    SIGNUP_UNSUPPORTED: str = 'signup_unsupported'
+    QR_EXPIRED: str = 'qr_expired'
+    QR_FAILED: str = 'qr_failed'
+    RESEND_UNAVAILABLE: str = 'resend_unavailable'
+    LOGIN_FAILED: str = 'login_failed'
+    TELEGRAM_UNAUTHORIZED: str = 'telegram_unauthorized'
+
+
+class WebLoginKey:
+    """网页登录状态快照的字段名。"""
+    PHASE: str = 'phase'
+    SERVER_TIME: str = 'serverTime'
+    ERROR: str = 'error'
+    ACCOUNT: str = 'account'
+    ATTEMPT: str = 'attempt'
+    STEP: str = 'step'
+    MODE: str = 'mode'
+    QR_SVG: str = 'qrSvg'
+    TOKEN: str = 'token'
+    EXPIRES: str = 'expires'
+    CHANNEL: str = 'channel'
+    LENGTH: str = 'length'
+    RESEND_AT: str = 'resendAt'
+    PASSWORD_HINT: str = 'passwordHint'
+    RETRY_AFTER: str = 'retryAfter'
+    PHONE_AFTER: str = 'phoneAfter'
+
+
 class ConnectionState:
     CONNECTED: str = 'connected'
     CONNECTING: str = 'connecting'
