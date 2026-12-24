@@ -2807,7 +2807,7 @@ function tgHtmlQrStage(state) {
 
 function tgHtmlPhoneStage(state) {
     var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
-    return tgHtmlArt('img/telegram-logo.svg', false)
+    return tgHtmlArt('img/logo.png', false)
         + '<h1>' + tgEsc(_('Log in to Telegram')) + '</h1>'
         + '<p class="tg-auth-summary">' + tgEsc(_('Enter your full phone number with country code, e.g. +8615000000000.')) + '</p>'
         + '<div class="tg-auth-fields">'
@@ -2851,7 +2851,7 @@ function tgHtmlPasswordStage(state) {
 }
 
 function tgHtmlSimpleStage(phase) {
-    var art = tgHtmlArt('img/telegram-logo.svg', false);
+    var art = tgHtmlArt('img/logo.png', false);
     var titles = {
         setup: 'API not configured',
         unavailable: 'Unable to connect',
