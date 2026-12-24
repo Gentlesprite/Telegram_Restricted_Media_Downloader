@@ -712,7 +712,7 @@ class Web:
     def has_storage(self) -> bool:
         """记录数据库是否可用,决定前端是否展示记录入口。
 
-        数据库在登录成功后才会打开,故不能像has_bot那样在初始化时确定,必须实时判断。
+        数据库在主流程启动后打开且可能失败回退为None,故不能像has_bot那样在初始化时确定,必须实时判断。
         """
         return bool(getattr(self.downloader, 'storage_database', None))
 
