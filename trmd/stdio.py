@@ -439,7 +439,9 @@ class StatisticalTable:
                 error=e
             ))
         try:
-            if user_config.links and os.path.isdir(user_config.links):
+            if not user_config.links:
+                pass  # 允许links留空(网页向导可留空),跳过链接内容表。
+            elif os.path.isdir(user_config.links):
                 log.warning(
                     _('"{links}" is a folder, not a .txt file, please re-enter the path to the media link text file.').format(
                         links=user_config.links
