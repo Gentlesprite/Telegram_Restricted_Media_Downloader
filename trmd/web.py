@@ -21,6 +21,7 @@ import mimetypes
 import threading
 
 from typing import Union
+from sqlite3 import OperationalError
 from asyncio import AbstractEventLoop
 from dataclasses import (
     field,
@@ -1705,6 +1706,7 @@ class Web:
         touched: float = field(default_factory=time.monotonic)
         granted: bool = False
         authorized: bool = False
+        fatal: Union[BaseException, None] = None  # 需向外抛给主流程的致命异常(如多开导致的OperationalError)。
         done: asyncio.Event = field(default_factory=asyncio.Event)
 
 
@@ -1773,8 +1775,10 @@ class Web:
                 task.cancel()
 
         async def wait_ready(self) -> pyrogram.types.User:
-            """等待网页授权完成并返回已登录用户。"""
+            """等待网页授权完成并返回已登录用户,向外抛出登录过程中的致命异常。"""
             await self.state.done.wait()
+            if self.state.fatal is not None:
+                raise self.state.fatal
             return self.state.user
 
         def snapshot(self) -> dict:
@@ -1866,6 +1870,10 @@ class Web:
                 await self.terminate()
                 state.phase = WebLoginPhase.REQUIRED
                 state.error = None
+            except OperationalError as e:
+                state.fatal = e  # 多开共用SESSION等数据库锁异常,交由wait_ready向外抛给主流程。
+                state.done.set()
+                return
             except Exception as e:  # noqa: BLE001.
                 await self.terminate()
                 state.phase = WebLoginPhase.UNAVAILABLE
@@ -1965,6 +1973,10 @@ class Web:
                     if e.code == WebLoginError.FLOOD_WAIT:
                         now = time.monotonic()
                         state.flood_until = max(state.flood_until, now + 60)
+                except OperationalError as e:
+                    state.fatal = e  # 交由wait_ready向外抛给主流程,命中MULTI_SESSION_TIP。
+                    state.done.set()
+                    return
                 except Exception as e:  # noqa: noqa.
                     code = Web.WebLogin.error_code(e)
                     state.error = code
