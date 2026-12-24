@@ -13,7 +13,7 @@ function applyI18n() {
     document.getElementById('offline').textContent = _('Disconnected from TRMD. Please check whether TRMD is still running.');
 
     document.getElementById('linkProxySeller').innerHTML = '<span class="btn-emoji">🛒</span>' + _('Buy proxy');
-    document.getElementById('supportBtn').innerHTML = '<span class="btn-emoji support-icon">❤️</span>' + _('Support author');
+    document.getElementById('supportBtn').innerHTML = '<span class="btn-emoji support-icon">💰</span>' + _('Support author');
     document.getElementById('menuBtn').title = _('More');
     document.getElementById('linkChannel').innerHTML = '<span class="menu-emoji">📌</span>' + _('Subscribe channel');
     document.getElementById('linkVideo').innerHTML = '<span class="menu-emoji">🎬</span>' + _('Video tutorial');
