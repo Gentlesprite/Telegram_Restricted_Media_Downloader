@@ -1235,8 +1235,8 @@ msgstr "该监听转发不存在。"
 msgid "Unknown listen type."
 msgstr "未知的监听类型。"
 
-msgid "Failed to send remove command: \"{result}\""
-msgstr "发送移除命令失败:\"{result}\""
+msgid "Failed to send remove command due to \"{result}\""
+msgstr "发送移除命令失败,原因:\"{result}\""
 
 msgid "Listen-and-download added, channel link: \"{link}\"."
 msgstr "已新增监听下载,频道链接:\"{link}\"。"

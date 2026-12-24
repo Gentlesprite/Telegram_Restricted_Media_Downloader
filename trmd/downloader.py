@@ -1114,7 +1114,8 @@ class TRMDDownloader(Bot):
         result = await self.send_message_to_bot(text=text)
         if isinstance(result, Exception) or result is None:
             self.web_remove_listen.discard(text)
-            return {'status': False, 'e_code': _('Failed to send remove command: "{result}"').format(result=result)}
+            return {'status': False,
+                    'e_code': _('Failed to send remove command due to "{result}"').format(result=result)}
         return {'status': True}
 
     async def on_listen(
