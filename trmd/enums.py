@@ -147,6 +147,92 @@ class WebMeta:
     PASSWORD: str = 'password'
     COOKIE_NAME: str = 'TRMD_WEB_SESSION'
     DEFAULT_PORT: int = 2921
+    BIND_IP: str = '0.0.0.0'
+    PROTOCOL: str = 'http'
+    CONFIG_FILE: str = 'config.html'
+    INDEX_FILE: str = 'index.html'
+    BODY_TAG_PATTERN: bytes = rb'<body\b[^>]*>'
+    REMEMBER_COOKIE_MAX_AGE: int = 30 * 24 * 3600
+
+
+class WebLoginPhase:
+    """网页登录的阶段。"""
+    CHECKING: str = 'checking'
+    REQUIRED: str = 'required'
+    STARTING: str = 'starting'
+    QR: str = 'qr'
+    CODE: str = 'code'
+    PASSWORD: str = 'password'
+    CONNECTED: str = 'connected'
+    UNAVAILABLE: str = 'unavailable'
+    BUSY: str = 'busy'
+    CANCELLING: str = 'cancelling'
+    SETUP: str = 'setup'
+    SAVING: str = 'saving'
+
+
+class WebLoginMethod:
+    """网页登录的方式。"""
+    QR: str = 'qr'
+    PHONE: str = 'phone'
+
+
+class WebLoginAction:
+    """网页登录的动作。"""
+    START: str = 'start'
+    CODE: str = 'code'
+    RESEND: str = 'resend'
+    PASSWORD: str = 'password'
+    CANCEL: str = 'cancel'
+    RETRY: str = 'retry'
+
+
+class WebLoginEvent:
+    """网页登录状态机内部事件。"""
+    QR_RESULT: str = 'qr_result'
+    QR_FAILED: str = 'qr_failed'
+    RETRY: str = 'retry'
+
+
+class WebLoginError:
+    """网页登录返回给前端的错误码。"""
+    PHONE_INVALID: str = 'phone_invalid'
+    CODE_INVALID: str = 'code_invalid'
+    CODE_EXPIRED: str = 'code_expired'
+    PASSWORD_INVALID: str = 'password_invalid'
+    BAD_REQUEST: str = 'bad_request'
+    FLOOD_WAIT: str = 'flood_wait'
+    LOGIN_TIMEOUT: str = 'login_timeout'
+    NETWORK_ERROR: str = 'network_error'
+    STALE_ATTEMPT: str = 'stale_attempt'
+    LOGIN_BUSY: str = 'login_busy'
+    NOT_READY: str = 'not_ready'
+    SIGNUP_UNSUPPORTED: str = 'signup_unsupported'
+    QR_EXPIRED: str = 'qr_expired'
+    QR_FAILED: str = 'qr_failed'
+    RESEND_UNAVAILABLE: str = 'resend_unavailable'
+    LOGIN_FAILED: str = 'login_failed'
+    TELEGRAM_UNAUTHORIZED: str = 'telegram_unauthorized'
+
+
+class WebLoginKey:
+    """网页登录状态快照的字段名。"""
+    PHASE: str = 'phase'
+    SERVER_TIME: str = 'serverTime'
+    ERROR: str = 'error'
+    ACCOUNT: str = 'account'
+    ATTEMPT: str = 'attempt'
+    STEP: str = 'step'
+    MODE: str = 'mode'
+    QR_SVG: str = 'qrSvg'
+    TOKEN: str = 'token'
+    EXPIRES: str = 'expires'
+    CHANNEL: str = 'channel'
+    LENGTH: str = 'length'
+    RESEND_AT: str = 'resendAt'
+    PASSWORD_HINT: str = 'passwordHint'
+    RETRY_AFTER: str = 'retryAfter'
+    PHONE_AFTER: str = 'phoneAfter'
 
 
 class ConnectionState:
@@ -485,17 +571,35 @@ class Validator:
         return False
 
     @staticmethod
-    def is_valid_links_file(file_path: str, valid_format: str = '.txt') -> bool:
+    def is_valid_links_file(file_path: str, valid_format: str = '.txt', create: bool = False) -> bool:
         file_path = os.path.normpath(file_path)
-        return os.path.isfile(file_path) and file_path.endswith(valid_format)
+        if not file_path.endswith(valid_format):
+            return False
+        if create and not os.path.isfile(file_path):
+            try:
+                with open(file=file_path, mode='w', encoding='UTF-8'):
+                    pass
+            except OSError:
+                return False
+        return os.path.isfile(file_path)
 
     @staticmethod
-    def is_valid_save_directory(save_directory: str) -> bool:
+    def is_valid_save_directory(save_directory: str, interactive: bool = True) -> bool:
         for placeholder in SaveDirectoryPrefix():
             if placeholder in save_directory:
                 save_directory = save_directory.replace(placeholder, '')
+        if not interactive and (not save_directory or not save_directory.strip()):
+            return False
         save_directory = os.path.normpath(save_directory)
+        if not interactive and os.path.isfile(save_directory):
+            return False
         if not os.path.exists(save_directory):
+            if not interactive:
+                try:
+                    os.makedirs(save_directory, exist_ok=True)
+                    return os.path.isdir(save_directory)
+                except OSError:
+                    return False
             while True:
                 try:
                     question = console.input(

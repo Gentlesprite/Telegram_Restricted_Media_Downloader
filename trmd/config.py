@@ -6,16 +6,17 @@
 import os
 import logging
 import datetime
+import platform
 import threading
 
 from typing import Union
 
 from trmd import (
     log,
-    console,
     yaml,
-    CustomDumper,
+    console,
     PLATFORM,
+    CustomDumper,
     FILE_LOG_LEVEL,
     CONSOLE_LOG_LEVEL,
     GLOBAL_CONFIG_NAME,
@@ -26,17 +27,17 @@ from trmd.language import (
     lang
 )
 from trmd.parser import PARSE_ARGS
+from trmd.stdio import MetaData
 from trmd.path_tool import (
     gen_backup_config,
     safe_scan_directory_file
 )
+from trmd.utils import get_work_directory
+from trmd.web import Web
 from trmd.enums import (
-    ProcessConfig,
-    GetStdioParams
-)
-from trmd.utils import (
-    ctrl_c,
-    get_work_directory
+    Validator,
+    DownloadType,
+    ProcessConfig
 )
 
 
@@ -395,194 +396,27 @@ class UserConfig(BaseConfig):
             console.log(_('The config is identical to the template, no backup needed.'))
 
     def config_guide(self) -> None:
-        """引导用户以交互式的方式修改、保存配置文件。"""
-        exit_flag: bool = False
+        """默认以网页方式引导用户配置并保存配置文件。"""
         pre_load_config: dict = self.load_config()
-        gsp = GetStdioParams()
-        # v1.1.0 更替api_id和api_hash位置,与telegram申请的api位置对应以免输错。
-        try:
-            if not self.modified and pre_load_config != UserConfig.TEMPLATE:
-                re_config: bool = False if PARSE_ARGS.quiet else gsp.get_is_re_config().get('is_re_config')
-                if re_config:
-                    self.re_config = re_config
-                    # 缓存原有的session_directory，防止重新配置时丢失。
-                    origin_session_directory = pre_load_config.get('session_directory')
-                    pre_load_config: dict = UserConfig.TEMPLATE.copy()
-                    self.backup_config(backup_config=pre_load_config, error_config=False, force=True)
-                    self.get_last_history_record()  # 更新到上次填写的记录。
-                    if not PARSE_ARGS.session:
-                        self.is_change_account = gsp.get_is_change_account(valid_format='y|n').get(
-                            'is_change_account')
-                        if self.is_change_account:
-                            pre_load_config['session_directory'] = gsp.get_session_directory().get('session_directory')
-                        else:
-                            pre_load_config['session_directory'] = origin_session_directory
-            _api_id: Union[str, None] = pre_load_config.get('api_id')
-            _api_hash: Union[str, None] = pre_load_config.get('api_hash')
-            _bot_token: Union[str, None] = pre_load_config.get('bot_token')
-            _links: Union[str, None] = pre_load_config.get('links')
-            _save_directory: Union[str, None] = pre_load_config.get('save_directory')
-            _max_download_task: Union[int, None] = pre_load_config.get('max_tasks', {'download': 3}).get('download')
-            _max_download_retries: Union[int, None] = pre_load_config.get('max_retries', {'download': 5}).get(
-                'download')
-            _download_type: Union[list, None] = pre_load_config.get('download_type')
-            _is_shutdown: Union[bool, None] = pre_load_config.get('is_shutdown')
-            _proxy_config: dict = pre_load_config.get('proxy', {})
-            _enable_proxy: Union[str, bool] = _proxy_config.get('enable_proxy', False)
-            _proxy_scheme: Union[str, bool] = _proxy_config.get('scheme', False)
-            _proxy_hostname: Union[str, bool] = _proxy_config.get('hostname', False)
-            _proxy_port: Union[str, bool] = _proxy_config.get('port', False)
-            _proxy_username: Union[str, bool] = _proxy_config.get('username', False)
-            _proxy_password: Union[str, bool] = _proxy_config.get('password', False)
-            proxy_record: dict = self.last_record.get('proxy', {})  # proxy的历史记录。
-            enable_bot: bool = False  # 是否打开机器人。
-            if any([not _api_id, not _api_hash, not _save_directory, not _max_download_task, not _download_type]):
-                console.print(
-                    _('「Note」Pressing Enter directly uses the last record.'),
-                    style='#B1DB74'
-                )
-            if self.is_change_account or _api_id is None or _api_hash is None or self.re_config:
-                if not _api_id:
-                    api_id, record_flag = gsp.get_api_id(
-                        last_record=self.last_record.get('api_id')).values()
-                    if record_flag:
-                        self.record_flag = record_flag
-                        pre_load_config['api_id'] = api_id
-                if not _api_hash:
-                    api_hash, record_flag = gsp.get_api_hash(
-                        last_record=self.last_record.get('api_hash'),
-                        valid_length=32).values()
-                    if record_flag:
-                        self.record_flag = record_flag
-                        pre_load_config['api_hash'] = api_hash
-            if not _bot_token and self.re_config:
-                enable_bot: bool = gsp.get_enable_bot(valid_format='y|n').get('enable_bot')
-                if enable_bot:
-                    bot_token, record_flag = gsp.get_bot_token(
-                        last_record=self.last_record.get('bot_token'),
-                        valid_format=':').values()
-                    if record_flag:
-                        self.record_flag = record_flag
-                        pre_load_config['bot_token'] = bot_token
-            if not _links or not _bot_token and self.re_config:
-                links, record_flag = gsp.get_links(
-                    last_record=self.last_record.get('links'),
-                    valid_format='.txt',
-                    enable_bot=True if enable_bot else False).values()
-                if record_flag:
-                    self.record_flag = record_flag
-                    pre_load_config['links'] = links
-            if not _save_directory or self.re_config:
-                save_directory, record_flag = gsp.get_save_directory(
-                    last_record=self.last_record.get('save_directory')).values()
-                if record_flag:
-                    self.record_flag = record_flag
-                    pre_load_config['save_directory'] = save_directory
-            if not _max_download_task or self.re_config:
-                max_download_task, record_flag = gsp.get_max_download_task(
-                    last_record=self.last_record.get('max_tasks', {'download': 3}).get('download')).values()
-                if record_flag:
-                    self.record_flag = record_flag
-                    pre_load_config.get('max_tasks')['download'] = max_download_task
-            if not _max_download_retries or self.re_config:
-                max_retry_count, record_flag = gsp.get_max_retry_count(
-                    last_record=self.last_record.get('max_retries', {'download': 5}).get('download')).values()
-                if record_flag:
-                    self.record_flag = record_flag
-                    pre_load_config.get('max_retries')['download'] = max_retry_count
-            if not _download_type or self.re_config:
-                download_type, record_flag = gsp.get_download_type(
-                    last_record=self.last_record.get('download_type')).values()
-                if record_flag:
-                    self.record_flag = record_flag
-                    pre_load_config['download_type'] = download_type
-            if _is_shutdown is None or self.re_config:
-                is_shutdown, _is_shutdown_record_flag = gsp.get_is_shutdown(
-                    last_record=self.last_record.get('is_shutdown'),
-                    valid_format='y|n').values()
-                if _is_shutdown_record_flag:
-                    self.record_flag = True
-                    pre_load_config['is_shutdown'] = is_shutdown
-            # 是否开启代理
-            if not _enable_proxy and self.re_config:
-                valid_format: str = 'y|n'
-                is_enable_proxy, is_ep_record_flag = gsp.get_enable_proxy(
-                    last_record=proxy_record.get('enable_proxy', False),
-                    valid_format=valid_format).values()
-                if is_ep_record_flag:
-                    self.record_flag = True
-                    _proxy_config['enable_proxy'] = is_enable_proxy
-            # 如果需要使用代理。
-            # 如果上面配置的enable_proxy为True或本来配置文件中的enable_proxy就为True。
-            if _proxy_config.get('enable_proxy') is True or _enable_proxy is True:
-                if ProcessConfig.is_proxy_input(proxy_config=_proxy_config):
-                    if not _proxy_scheme:
-                        scheme, record_flag = gsp.get_scheme(
-                            last_record=proxy_record.get('scheme'),
-                            valid_format=['http', 'socks4',
-                                          'socks5']
-                        ).values()
-                        if record_flag:
-                            self.record_flag = True
-                            _proxy_config['scheme'] = scheme
-                    if not _proxy_hostname:
-                        hostname, record_flag = gsp.get_hostname(
-                            proxy_config=_proxy_config,
-                            last_record=proxy_record.get('hostname'),
-                            valid_format='x.x.x.x').values()
-                        if record_flag:
-                            self.record_flag = True
-                            _proxy_config['hostname'] = hostname
-                    if not _proxy_port:
-                        port, record_flag = gsp.get_port(
-                            proxy_config=_proxy_config,
-                            last_record=proxy_record.get('port'),
-                            valid_format='0~65535').values()
-                        if record_flag:
-                            self.record_flag = True
-                            _proxy_config['port'] = port
-                    if not all([_proxy_username, _proxy_password]):
-                        username, password, record_flag = gsp.get_proxy_authentication().values()
-                        if record_flag:
-                            self.record_flag = True
-                            _proxy_config['username'] = username
-                            _proxy_config['password'] = password
-        except KeyboardInterrupt:
-            n: bool = True
-            try:
-                if self.record_flag:
-                    print('\n')
-                    if gsp.get_is_ki_save_config().get('is_ki_save_config'):
-                        self.save_config(pre_load_config)
-                        console.log(_('Config saved!'))
-                    else:
-                        console.log(_('Current parameters not saved.'))
-                else:
-                    raise SystemExit(0)
-            except KeyboardInterrupt:
-                n: bool = False
-                print('\n')
-                console.log(_('Current parameters not saved (configuration manually interrupted).'))
-            finally:
-                if n:
-                    print('\n')
-                    console.log(_('Configuration manually interrupted.'))
-                ctrl_c()
-                exit_flag: bool = True
-        if exit_flag:
-            raise SystemExit(0)
+        if self.re_config:
+            web_config = WebConfig(user_config=self, initial=pre_load_config, last_record=self.last_record)
+            submitted: Union[dict, None] = web_config.run()
+            if submitted is None:
+                raise SystemExit(0)
+            pre_load_config = submitted
         pre_load_config.get(
             'max_tasks',
             {
-                'download': _max_download_task,  # noqa.
+                'download': pre_load_config.get('max_tasks', {}).get('download', 3),
                 'upload': 3
             }
         )['upload'] = (pre_load_config.get('max_tasks') or {}).get('upload', 3) or 3
         pre_load_config.get(
             'max_retries',
             {
-                'download': _max_download_retries,  # noqa.
-                'upload': 3}
+                'download': pre_load_config.get('max_retries', {}).get('download', 5),
+                'upload': 3
+            }
         )['upload'] = (pre_load_config.get('max_retries') or {}).get('upload', 3) or 3
         if not PARSE_ARGS.session:
             _session_directory = pre_load_config.get(
@@ -591,7 +425,6 @@ class UserConfig(BaseConfig):
             pre_load_config['session_directory'] = _session_directory
         else:
             pre_load_config['session_directory'] = PARSE_ARGS.session
-
         if not PARSE_ARGS.temp:
             _temp_directory = pre_load_config.get(
                 'temp_directory',
@@ -599,7 +432,7 @@ class UserConfig(BaseConfig):
             pre_load_config['temp_directory'] = _temp_directory
         else:
             pre_load_config['temp_directory'] = PARSE_ARGS.temp
-        self.save_config(pre_load_config)  # v1.3.0 修复不保存配置文件时,配置文件仍然保存的问题。
+        self.save_config(pre_load_config)
 
     def save_config(self, config: dict) -> bool:
         temp_path: str = f'{self.config_path}.temp'
@@ -744,3 +577,146 @@ class GlobalConfig(BaseConfig):
         if config != self.config:
             self.config = config
             self.save_config(self.config)
+
+
+class WebConfig:
+    """承载网页配置向导的表单校验,HTTP服务复用Web。"""
+
+    def __init__(self, user_config, initial: dict, last_record: dict):
+        self.user_config = user_config
+        self.initial: dict = initial
+        self.last_record: dict = last_record
+        self.done: threading.Event = threading.Event()
+        self.result: Union[dict, None] = None
+
+    def run(self) -> Union[dict, None]:
+        """以配置向导模式启动Web并阻塞等待用户提交或取消。"""
+        web = Web(None, config_guide=self)
+        MetaData.print_helper()
+        MetaData.print_meta()
+        if not web.start():
+            return None
+        try:
+            self.done.wait()
+        except KeyboardInterrupt:
+            self.result = None
+        finally:
+            web.stop()
+        return self.result
+
+    def finish(self, config: Union[dict, None]) -> None:
+        """记录最终结果并唤醒主流程。"""
+        self.result = config
+        self.done.set()
+
+    def save(self, config: dict) -> None:
+        """保存配置并放行主流程。"""
+        self.user_config.save_config(config)
+        log.info(_('Config file saved.'))
+        self.finish(config)
+
+    @staticmethod
+    def get_system_proxy() -> Union[dict, None]:
+        """读取系统代理设置,返回包含scheme/hostname/port的字典或None。"""
+        getter = ProcessConfig.get_windows_proxy if platform.system() == 'Windows' else ProcessConfig.get_unix_proxy
+        return getter()
+
+    def validate(self, payload: dict) -> tuple:
+        """校验表单并组装完整配置字典,返回配置与字段级错误码。"""
+        config: dict = self.user_config.TEMPLATE.copy()
+        errors: dict = {}
+        api_id: str = str(payload.get('api_id') or '').strip()
+        api_hash: str = str(payload.get('api_hash') or '').strip().lower()
+        if not Validator.is_valid_api_id(api_id):
+            errors['api_id'] = 'invalid_api_id'
+        else:
+            config['api_id'] = api_id
+        if not Validator.is_valid_api_hash(api_hash):
+            errors['api_hash'] = 'invalid_api_hash'
+        else:
+            config['api_hash'] = api_hash
+
+        bot_token: str = str(payload.get('bot_token') or '').strip()
+        if bot_token and not Validator.is_valid_bot_token(bot_token):
+            errors['bot_token'] = 'invalid_bot_token'
+        else:
+            config['bot_token'] = bot_token or None
+
+        links: str = str(payload.get('links') or '').strip().strip('"')
+        if links and not Validator.is_valid_links_file(links, create=True):
+            errors['links'] = 'invalid_links'
+        else:
+            config['links'] = links or None
+
+        save_directory: str = str(payload.get('save_directory') or '').strip().strip('"')
+        if not Validator.is_valid_save_directory(save_directory, interactive=False):
+            errors['save_directory'] = 'invalid_save_directory'
+        else:
+            config['save_directory'] = save_directory
+
+        task_data: dict = payload.get('max_tasks', {}) if isinstance(payload.get('max_tasks'), dict) else {}
+        retry_data: dict = payload.get('max_retries', {}) if isinstance(payload.get('max_retries'), dict) else {}
+        defaults: dict = {
+            'max_tasks': {'download': 3, 'upload': 3},
+            'max_retries': {'download': 5, 'upload': 3}
+        }
+        for section, source in (('max_tasks', task_data), ('max_retries', retry_data)):
+            config[section] = {}
+            for field, default in defaults[section].items():
+                value = source.get(field)
+                if value in (None, ''):
+                    config[section][field] = default
+                elif Validator.is_valid_number(value):
+                    config[section][field] = int(value)
+                else:
+                    errors[f'{section}.{field}'] = 'invalid_positive'
+                    config[section][field] = default
+
+        raw_types = payload.get('download_type')
+        if not isinstance(raw_types, list) or not Validator.is_valid_download_type(raw_types):
+            errors['download_type'] = 'invalid_download_type'
+            config['download_type'] = list(DownloadType())
+        else:
+            config['download_type'] = ProcessConfig.set_dtype(raw_types)
+
+        config['is_shutdown'] = bool(payload.get('is_shutdown'))
+        config['session_directory'] = str(payload.get('session_directory') or '').strip().strip('"') or (
+                PARSE_ARGS.session or self.user_config.WORK_DIRECTORY
+        )
+        config['temp_directory'] = str(payload.get('temp_directory') or '').strip().strip('"') or (
+                PARSE_ARGS.temp or self.user_config.TEMP_DIRECTORY
+        )
+
+        proxy: dict = payload.get('proxy', {}) if isinstance(payload.get('proxy'), dict) else {}
+        enable_proxy: bool = bool(proxy.get('enable_proxy'))
+        config['proxy'] = {
+            'enable_proxy': enable_proxy,
+            'scheme': None,
+            'hostname': None,
+            'port': None,
+            'username': None,
+            'password': None
+        }
+        if enable_proxy:
+            scheme: str = str(proxy.get('scheme') or '').strip().lower()
+            hostname: str = str(proxy.get('hostname') or '').strip()
+            raw_port = proxy.get('port')
+            port = int(raw_port) if raw_port not in (None, '') and Validator.is_valid_number(raw_port) else None
+            if not Validator.is_valid_scheme(scheme, ['http', 'socks4', 'socks5']):
+                errors['proxy.scheme'] = 'invalid_proxy_scheme'
+            else:
+                config['proxy']['scheme'] = scheme
+            try:
+                if not Validator.is_valid_hostname(hostname):
+                    raise ValueError('invalid hostname')
+                config['proxy']['hostname'] = hostname
+            except ValueError:
+                errors['proxy.hostname'] = 'invalid_proxy_hostname'
+            if port is None or not Validator.is_valid_port(port):
+                errors['proxy.port'] = 'invalid_proxy_port'
+            else:
+                config['proxy']['port'] = port
+            if proxy.get('username'):
+                config['proxy']['username'] = str(proxy.get('username')).strip()
+                config['proxy']['password'] = str(proxy.get('password') or '')
+        return config, errors

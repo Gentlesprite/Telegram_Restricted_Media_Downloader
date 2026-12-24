@@ -1,0 +1,385 @@
+/* 配置向导前端逻辑:与主面板共用gettext翻译机制。 */
+var i18nCatalog = {};
+
+function _(msgid) {
+    var entry = i18nCatalog[msgid];
+    return (entry && entry[0]) || msgid;
+}
+
+var WZ_ERROR_KEYS = {
+    invalid_api_id: 'api_id must be digits and less than 32 characters.',
+    invalid_api_hash: 'api_hash must be 32 characters.',
+    invalid_bot_token: 'bot_token must contain ":".',
+    invalid_links: 'links must be an existing .txt file.',
+    invalid_save_directory: 'save_directory is invalid or cannot be created.',
+    invalid_positive: 'Must be a positive integer.',
+    invalid_download_type: 'Select at least one download type.',
+    invalid_proxy_scheme: 'Select a valid proxy scheme.',
+    invalid_proxy_hostname: 'hostname must be an IPv4 address.',
+    invalid_proxy_port: 'port must be between 1 and 65535.'
+};
+
+var WZ_PROXY_SOURCE = 'manual';
+var WZ_SYS_PROXY = null;
+
+function wzFill(id, value) {
+    var node = document.getElementById(id);
+    if (node && value !== null && value !== undefined) {
+        node.value = value;
+    }
+}
+
+function wzPick(current, last, fallback) {
+    if (current !== null && current !== undefined && current !== '') {
+        return current;
+    }
+    if (last !== null && last !== undefined && last !== '') {
+        return last;
+    }
+    return fallback;
+}
+
+function wzBuildDtypeChecks(selected) {
+    var box = document.getElementById('dtypeChecks');
+    var types = CONFIG_DATA.download_types || [];
+    var chosen = Array.isArray(selected) ? selected : types;
+    var html = '';
+    for (var i = 0; i < types.length; i++) {
+        var dtype = types[i];
+        var checked = chosen.indexOf(dtype) >= 0 ? ' checked' : '';
+        html += '<label class="config-check"><input type="checkbox" name="dtype" value="' + dtype + '"' + checked + '>' + dtype + '</label>';
+    }
+    box.innerHTML = html;
+}
+
+function wzBuildPrefixTable() {
+    var table = document.getElementById('prefixTable');
+    var rows = [
+        ['%CHAT_ID%', 'Filled with the actual chat ID as the specified path.'],
+        ['%CHAT_NAME%', 'Filled with the actual chat name as the specified path (≥v1.9.6).'],
+        ['%MIME_TYPE%', 'Filled with the actual file type as the specified path.'],
+        ['%MESSAGE_ID%', 'Filled with the actual message ID as the specified path (≥v2.1.1); a media group uses the min-max range of member IDs (for example 123-129).'],
+        ['%MESSAGE_ID_WITH_ENTITIES%', 'Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk (≥v2.1.1).']
+    ];
+    var html = '<thead><tr><th>' + _('Wildcard') + '</th><th>' + _('Meaning') + '</th></tr></thead><tbody>';
+    for (var i = 0; i < rows.length; i++) {
+        html += '<tr><td><code>' + rows[i][0] + '</code></td><td>' + _(rows[i][1]) + '</td></tr>';
+    }
+    table.innerHTML = html + '</tbody>';
+}
+
+function wzInit() {
+    var data = CONFIG_DATA || {};
+    var config = data.config || {};
+    var last = data.last_record || {};
+    var defaults = data.defaults || {};
+    document.getElementById('configVersion').textContent = data.version || '';
+    document.getElementById('configTitle').textContent = _('Web Configuration');
+    document.getElementById('configSubmit').textContent = _('Save and continue');
+    document.getElementById('configCancel').textContent = _('Cancel');
+    document.getElementById('configDone').textContent = _('Configuration saved, starting…');
+    document.getElementById('detectProxy').textContent = _('Detect system proxy');
+    var tags = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < tags.length; i++) {
+        tags[i].textContent = _(tags[i].getAttribute('data-i18n'));
+    }
+    wzBuildPrefixTable();
+
+    wzFill('apiId', wzPick(config.api_id, last.api_id, ''));
+    wzFill('apiHash', wzPick(config.api_hash, last.api_hash, ''));
+    wzFill('botToken', wzPick(config.bot_token, last.bot_token, ''));
+    wzFill('links', wzPick(config.links, last.links, ''));
+    wzFill('saveDirectory', wzPick(config.save_directory, last.save_directory, defaults.save_directory));
+    wzFill('sessionDirectory', wzPick(config.session_directory, last.session_directory, defaults.session_directory));
+    wzFill('tempDirectory', wzPick(config.temp_directory, last.temp_directory, defaults.temp_directory));
+
+    var tasks = config.max_tasks || {};
+    var retries = config.max_retries || {};
+    wzFill('maxTaskDownload', tasks.download || 3);
+    wzFill('maxTaskUpload', tasks.upload || 3);
+    wzFill('maxRetryDownload', retries.download || 5);
+    wzFill('maxRetryUpload', retries.upload || 3);
+    wzBuildDtypeChecks(wzPick(config.download_type, last.download_type, data.download_types));
+    document.getElementById('isShutdown').checked = Boolean(config.is_shutdown);
+
+    var proxy = config.proxy || {};
+    WZ_SYS_PROXY = data.system_proxy || null;
+    WZ_PROXY_SOURCE = WZ_SYS_PROXY ? 'system' : 'manual';
+    document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy) || Boolean(WZ_SYS_PROXY);
+    wzFill('proxyScheme', proxy.scheme || (WZ_SYS_PROXY && WZ_SYS_PROXY.scheme) || 'http');
+    wzFill('proxyHostname', proxy.hostname || (WZ_SYS_PROXY && WZ_SYS_PROXY.hostname) || '');
+    wzFill('proxyPort', proxy.port || (WZ_SYS_PROXY && WZ_SYS_PROXY.port) || '');
+    wzFill('proxyUsername', proxy.username || '');
+    wzFill('proxyPassword', proxy.password || '');
+    wzToggleProxy();
+    var segButtons = document.querySelectorAll('.config-seg-btn');
+    for (var s = 0; s < segButtons.length; s++) {
+        segButtons[s].addEventListener('click', wzSelectProxySource);
+    }
+    document.getElementById('enableProxy').addEventListener('change', wzToggleProxy);
+    document.getElementById('detectProxy').addEventListener('click', wzDetectProxy);
+    document.getElementById('configForm').addEventListener('submit', wzSubmit);
+    document.getElementById('configForm').addEventListener('input', wzAdvanceBackground);
+    document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
+    document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
+    document.addEventListener('click', wzClosePrefix);
+    document.getElementById('configCancel').addEventListener('click', wzCancel);
+}
+
+function wzAdvanceBackground() {
+    if (!bgCtx) {
+        return;
+    }
+    bgAdvancePosition();
+}
+
+function wzTogglePrefix(event) {
+    event.preventDefault();
+    var pop = document.getElementById('prefixPopover');
+    pop.hidden = !pop.hidden;
+    wzAdvanceBackground();
+}
+
+function wzClosePrefix(event) {
+    var pop = document.getElementById('prefixPopover');
+    var help = document.getElementById('prefixHelp');
+    if (pop.hidden || pop.contains(event.target) || help.contains(event.target)) {
+        return;
+    }
+    pop.hidden = true;
+}
+
+function wzToggleProxy() {
+    var enabled = document.getElementById('enableProxy').checked;
+    document.getElementById('proxyPanel').hidden = !enabled;
+    wzApplyProxySource();
+}
+
+function wzApplyProxySource() {
+    var segButtons = document.querySelectorAll('.config-seg-btn');
+    for (var i = 0; i < segButtons.length; i++) {
+        segButtons[i].classList.toggle('active', segButtons[i].getAttribute('data-source') === WZ_PROXY_SOURCE);
+    }
+    var isSystem = WZ_PROXY_SOURCE === 'system';
+    document.getElementById('proxyFields').hidden = isSystem;
+    var preview = document.getElementById('proxyPreview');
+    preview.hidden = !isSystem;
+    if (isSystem) {
+        preview.textContent = WZ_SYS_PROXY
+            ? WZ_SYS_PROXY.scheme + '://' + WZ_SYS_PROXY.hostname + ':' + WZ_SYS_PROXY.port
+            : _('No system proxy detected.');
+        wzFill('proxyScheme', WZ_SYS_PROXY ? WZ_SYS_PROXY.scheme : 'http');
+        wzFill('proxyHostname', WZ_SYS_PROXY ? WZ_SYS_PROXY.hostname : '');
+        wzFill('proxyPort', WZ_SYS_PROXY ? WZ_SYS_PROXY.port : '');
+        wzFill('proxyUsername', '');
+        wzFill('proxyPassword', '');
+    }
+}
+
+function wzSelectProxySource(event) {
+    WZ_PROXY_SOURCE = event.currentTarget.getAttribute('data-source');
+    wzApplyProxySource();
+    wzAdvanceBackground();
+}
+
+async function wzDetectProxy() {
+    var tip = document.getElementById('proxyTip');
+    tip.textContent = '';
+    try {
+        var res = await fetch('/api/config/system_proxy', {cache: 'no-store'});
+        var data = await res.json();
+        if (!res.ok) {
+            tip.textContent = _('Detection failed. Please fill in manually.');
+            return;
+        }
+        if (!data.status || !data.system_proxy) {
+            WZ_SYS_PROXY = null;
+            tip.textContent = _('No system proxy detected.');
+            wzApplyProxySource();
+            return;
+        }
+        WZ_SYS_PROXY = data.system_proxy;
+        wzApplyProxySource();
+        tip.textContent = _('System proxy filled in.');
+    } catch (e) {
+        tip.textContent = _('Detection failed. Please fill in manually.');
+    }
+    wzAdvanceBackground();
+}
+
+function wzClearErrors() {
+    var nodes = document.querySelectorAll('[data-err]');
+    for (var i = 0; i < nodes.length; i++) {
+        nodes[i].textContent = '';
+    }
+    document.getElementById('configGlobal').textContent = '';
+}
+
+function wzShowErrors(errors) {
+    var keys = Object.keys(errors);
+    for (var i = 0; i < keys.length; i++) {
+        var field = keys[i];
+        var node = document.querySelector('[data-err="' + field + '"]');
+        var text = _(WZ_ERROR_KEYS[errors[field]] || 'Save failed. Please check your input and try again.');
+        if (node) {
+            node.textContent = text;
+        } else {
+            document.getElementById('configGlobal').textContent = text;
+        }
+    }
+}
+
+function wzCollect() {
+    var checks = document.querySelectorAll('input[name="dtype"]:checked');
+    var types = [];
+    for (var i = 0; i < checks.length; i++) {
+        types.push(checks[i].value);
+    }
+    return {
+        api_id: document.getElementById('apiId').value.trim(),
+        api_hash: document.getElementById('apiHash').value.trim(),
+        bot_token: document.getElementById('botToken').value.trim(),
+        links: document.getElementById('links').value.trim(),
+        save_directory: document.getElementById('saveDirectory').value.trim(),
+        session_directory: document.getElementById('sessionDirectory').value.trim(),
+        temp_directory: document.getElementById('tempDirectory').value.trim(),
+        max_tasks: {
+            download: document.getElementById('maxTaskDownload').value.trim(),
+            upload: document.getElementById('maxTaskUpload').value.trim()
+        },
+        max_retries: {
+            download: document.getElementById('maxRetryDownload').value.trim(),
+            upload: document.getElementById('maxRetryUpload').value.trim()
+        },
+        download_type: types,
+        is_shutdown: document.getElementById('isShutdown').checked,
+        proxy: {
+            enable_proxy: document.getElementById('enableProxy').checked,
+            scheme: document.getElementById('proxyScheme').value,
+            hostname: document.getElementById('proxyHostname').value.trim(),
+            port: document.getElementById('proxyPort').value.trim(),
+            username: document.getElementById('proxyUsername').value.trim(),
+            password: document.getElementById('proxyPassword').value
+        }
+    };
+}
+
+function wzWaitPanel() {
+    fetch('/api/telegram/state', {cache: 'no-store'})
+        .then(function (res) {
+            if (res.ok) {
+                location.reload();
+                return;
+            }
+            setTimeout(wzWaitPanel, 1000);
+        })
+        .catch(function () {
+            setTimeout(wzWaitPanel, 1000);
+        });
+}
+
+async function wzSubmit(event) {
+    event.preventDefault();
+    wzClearErrors();
+    var button = document.getElementById('configSubmit');
+    button.disabled = true;
+    try {
+        var res = await fetch('/api/config/submit', {
+            method: 'POST',
+            cache: 'no-store',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(wzCollect())
+        });
+        var data = await res.json();
+        if (!res.ok || !data.status) {
+            wzShowErrors(data.errors || {});
+            if (!(data.errors && Object.keys(data.errors).length)) {
+                document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
+            }
+            button.disabled = false;
+            return;
+        }
+        document.getElementById('configDone').hidden = false;
+        document.getElementById('configCancel').hidden = true;
+        setTimeout(wzWaitPanel, 600);
+    } catch (e) {
+        document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
+        button.disabled = false;
+    }
+}
+
+async function wzCancel() {
+    var button = document.getElementById('configCancel');
+    button.disabled = true;
+    try {
+        await fetch('/api/config/cancel', {method: 'POST', cache: 'no-store'});
+    } catch (e) {
+        // 忽略网络异常,直接展示取消提示。
+    }
+    document.getElementById('configGlobal').textContent = _('Configuration cancelled. You may close this page and restart the program.');
+    document.getElementById('configSubmit').disabled = true;
+}
+
+function wzLoginInit() {
+    document.getElementById('loginTitle').textContent = _('Login required');
+    document.querySelector('label[for="loginUser"]').textContent = _('Username');
+    document.querySelector('label[for="loginPass"]').textContent = _('Password');
+    document.getElementById('loginUser').placeholder = _('Enter account');
+    document.getElementById('loginPass').placeholder = _('Enter password');
+    document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
+    document.getElementById('loginSubmit').textContent = _('Log in');
+    document.getElementById('loginModal').hidden = false;
+    document.getElementById('loginUser').focus();
+    document.getElementById('loginSubmit').addEventListener('click', wzLoginSubmit);
+    document.getElementById('loginPass').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            wzLoginSubmit();
+        }
+    });
+}
+
+async function wzLoginSubmit() {
+    var button = document.getElementById('loginSubmit');
+    var error = document.getElementById('loginError');
+    error.textContent = '';
+    button.disabled = true;
+    try {
+        var res = await fetch('/api/login', {
+            method: 'POST',
+            cache: 'no-store',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                username: document.getElementById('loginUser').value,
+                password: document.getElementById('loginPass').value
+            })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.status) {
+            error.textContent = _('Incorrect account or password. Please try again.');
+            button.disabled = false;
+            return;
+        }
+        location.reload();
+    } catch (e) {
+        error.textContent = _('Incorrect account or password. Please try again.');
+        button.disabled = false;
+    }
+}
+
+initBackgroundGradient();
+fetch('/trmd.mo').then(function (response) {
+    return response.arrayBuffer();
+}).then(function (buffer) {
+    if (buffer.byteLength > 0) {
+        var parsed = jedGettextParser.mo.parse(buffer, {domain: 'trmd'});
+        i18nCatalog = parsed.trmd || {};
+    }
+}).catch(function () {
+    // 加载失败时 i18nCatalog 为空,_() 自动回退 msgid。
+}).then(function () {
+    if (document.body.classList.contains('logged-out')) {
+        wzLoginInit();
+    } else {
+        wzInit();
+    }
+});

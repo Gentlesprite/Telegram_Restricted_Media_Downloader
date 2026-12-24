@@ -2021,6 +2021,24 @@ msgstr "网页面板启动失败,原因:\"{error}\""
 msgid "Failed to close the web panel listening socket due to \"{error}\""
 msgstr "关闭网页面板监听套接字失败,原因:\"{error}\""
 
+msgid "Telegram connection check failed due to \"{error}\"."
+msgstr "Telegram连接检查失败,原因:\"{error}\"。"
+
+msgid "Telegram login request failed due to \"{error}\"."
+msgstr "Telegram登录请求失败,原因:\"{error}\"。"
+
+msgid "Telegram login step failed due to \"{error}\"."
+msgstr "Telegram登录步骤失败,原因:\"{error}\"。"
+
+msgid "Telegram login succeeded as \"{name}\"."
+msgstr "Telegram登录成功,账号:\"{name}\"。"
+
+msgid "Failed to save the session during web login."
+msgstr "网页登录时保存会话失败。"
+
+msgid "Failed to disconnect the client during web login."
+msgstr "网页登录时断开客户端连接失败。"
+
 msgid "Error getting link progress due to \"{error}\""
 msgstr "获取链接进度时出错,原因:\"{error}\""
 
@@ -3077,6 +3095,120 @@ msgstr "30天内免登录"
 msgid "Log in"
 msgstr "登录"
 
+msgid "Web Configuration"
+msgstr "配置向导"
+
+msgid "Directories and links"
+msgstr "目录与链接"
+
+msgid "Concurrency and retries"
+msgstr "并发与重试"
+
+msgid "Shutdown"
+msgstr "关机"
+
+msgid "Shut down automatically after download"
+msgstr "下载完成后自动关机"
+
+msgid "(optional)"
+msgstr "(可选)"
+
+msgid "(supports wildcards)"
+msgstr "(支持通配符)"
+
+msgid "Wildcard description"
+msgstr "通配符说明"
+
+msgid "Wildcard"
+msgstr "通配符"
+
+msgid "Meaning"
+msgstr "意义"
+
+msgid "Filled with the actual chat ID as the specified path."
+msgstr "以实际频道ID作为指定路径填充。"
+
+msgid "Filled with the actual chat name as the specified path (≥v1.9.6)."
+msgstr "以实际频道名作为指定路径填充(≥v1.9.6)。"
+
+msgid "Filled with the actual file type as the specified path."
+msgstr "以实际文件类型作为指定路径填充。"
+
+msgid "Filled with the actual message ID as the specified path (≥v2.1.1); a media group uses the min-max range of member IDs (for example 123-129)."
+msgstr "以实际消息ID作为指定路径填充(≥v2.1.1);媒体组使用成员ID最小-最大区间(如123-129)。"
+
+msgid "Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk (≥v2.1.1)."
+msgstr "同%MESSAGE_ID%填充规则,并额外将消息文本与格式化实体序列化为json文件({区间或ID}_entities.json)落盘(≥v2.1.1)。"
+
+msgid "Save and continue"
+msgstr "保存并继续"
+
+msgid "Configuration saved, starting…"
+msgstr "配置已保存,正在启动…"
+
+msgid "Configuration cancelled. You may close this page and restart the program."
+msgstr "已取消配置,可关闭此页面后重新启动程序。"
+
+msgid "Save failed. Please check your input and try again."
+msgstr "保存失败,请检查输入后重试。"
+
+msgid "Proxy"
+msgstr "代理"
+
+msgid "Enable proxy"
+msgstr "启用代理"
+
+msgid "Proxy source"
+msgstr "代理来源"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Manual"
+msgstr "手动"
+
+msgid "Detect system proxy"
+msgstr "检测系统代理"
+
+msgid "No system proxy detected."
+msgstr "未检测到系统代理。"
+
+msgid "Detection failed. Please fill in manually."
+msgstr "检测失败,请手动填写。"
+
+msgid "System proxy filled in."
+msgstr "已填入系统代理。"
+
+msgid "api_id must be digits and less than 32 characters."
+msgstr "api_id须为纯数字且少于32位。"
+
+msgid "api_hash must be 32 characters."
+msgstr "api_hash须为32位字符串。"
+
+msgid "bot_token must contain \":\"."
+msgstr "bot_token须包含\":\"。"
+
+msgid "links must be an existing .txt file."
+msgstr "links须为已存在的.txt文件。"
+
+msgid "save_directory is invalid or cannot be created."
+msgstr "save_directory无效或无法创建目录。"
+
+msgid "Must be a positive integer."
+msgstr "须为正整数。"
+
+msgid "Select at least one download type."
+msgstr "请至少选择一种下载类型。"
+
+msgid "Select a valid proxy scheme."
+msgstr "请选择代理协议。"
+
+msgid "hostname must be an IPv4 address."
+msgstr "hostname须为IPv4地址。"
+
+msgid "port must be between 1 and 65535."
+msgstr "port须在1~65535之间。"
+
 msgid "Wildcards supported"
 msgstr "支持通配符"
 
@@ -3211,6 +3343,171 @@ msgstr "退出后需要重新输入账号密码。"
 
 msgid "Incorrect account or password. Please try again."
 msgstr "账号或密码不正确,请重新输入。"
+
+msgid "Log in with QR code"
+msgstr "使用二维码登录"
+
+msgid "Open Telegram on your phone"
+msgstr "打开手机上的Telegram"
+
+msgid "Go to Settings › Devices › Link Device"
+msgstr "进入设置 › 设备 › 链接设备"
+
+msgid "Scan the QR code below to log in"
+msgstr "扫描下方二维码完成登录"
+
+msgid "Log in with phone number"
+msgstr "使用手机号登录"
+
+msgid "Cancel QR login"
+msgstr "取消扫码登录"
+
+msgid "Log in to Telegram"
+msgstr "登录 Telegram"
+
+msgid "Enter your full phone number with country code, e.g. +8615000000000."
+msgstr "请输入带国家区号的完整手机号,例如+8615000000000。"
+
+msgid "Phone number"
+msgstr "手机号"
+
+msgid "+86 15000000000"
+msgstr "+86 15000000000"
+
+msgid "Send code"
+msgstr "发送验证码"
+
+msgid "Enter the code"
+msgstr "输入验证码"
+
+msgid "We sent a {length} code via {channel}."
+msgstr "验证码已通过{channel}发送{length}。"
+
+msgid "Code"
+msgstr "验证码"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Resend code"
+msgstr "重新发送验证码"
+
+msgid "Resend in {n}s"
+msgstr "重新发送({n}s)"
+
+msgid "Change phone number"
+msgstr "更换手机号"
+
+msgid "Two-step verification"
+msgstr "两步验证"
+
+msgid "Your account has two-step verification enabled. {hint}"
+msgstr "该账号已开启两步验证,请输入密码。{hint}"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Hide password"
+msgstr "隐藏密码"
+
+msgid "Sign in"
+msgstr "登录"
+
+msgid "Unable to connect"
+msgstr "无法连接 Telegram"
+
+msgid "Check your network or proxy settings and try again."
+msgstr "请检查网络或代理配置后重试。"
+
+msgid "Try again"
+msgstr "重新连接"
+
+msgid "API not configured"
+msgstr "尚未配置 API"
+
+msgid "Set api_id and api_hash in the config file first."
+msgstr "请先在配置文件中填写api_id与api_hash。"
+
+msgid "Connecting to Telegram"
+msgstr "正在连接 Telegram"
+
+msgid "Saving login session"
+msgstr "正在保存登录会话"
+
+msgid "Checking login state"
+msgstr "正在验证登录状态"
+
+msgid "Generating QR code"
+msgstr "正在生成二维码"
+
+msgid "Taking longer than usual"
+msgstr "连接较慢,请稍候"
+
+msgid "Telegram app"
+msgstr "Telegram应用"
+
+msgid "SMS"
+msgstr "短信"
+
+msgid "phone call"
+msgstr "语音电话"
+
+msgid "missed call"
+msgstr "来电显示"
+
+msgid "email"
+msgstr "邮箱"
+
+msgid "Fragment SMS"
+msgstr "Fragment短信"
+
+msgid "word"
+msgstr "单词"
+
+msgid "phrase"
+msgstr "短语"
+
+msgid "{n} digits"
+msgstr "共{n}位"
+
+msgid "Invalid phone number format."
+msgstr "手机号格式不正确。"
+
+msgid "Invalid code, please try again."
+msgstr "验证码错误,请重新输入。"
+
+msgid "The code expired, please resend it."
+msgstr "验证码已过期,请重新发送。"
+
+msgid "Invalid password, please try again."
+msgstr "密码错误,请重新输入。"
+
+msgid "Login failed, please try again."
+msgstr "登录失败,请重试。"
+
+msgid "Too many requests, please wait."
+msgstr "操作过于频繁,请稍后重试。"
+
+msgid "Login timed out, please try again."
+msgstr "登录超时,请重试。"
+
+msgid "Network error, check your connection or proxy."
+msgstr "网络异常,请检查连接或代理。"
+
+msgid "Login state changed, please try again."
+msgstr "登录状态已变化,请重试。"
+
+msgid "Another login attempt is in progress."
+msgstr "已有登录请求正在进行。"
+
+msgid "Login service is not ready."
+msgstr "登录服务尚未就绪。"
+
+msgid "Sign-up is not supported here. Register in the Telegram app first."
+msgstr "网页端不支持注册新账号,请先在手机端注册。"
+
+msgid "Retry in {n}s"
+msgstr "等待{n}秒后可重试"
 
 msgid "Unable to connect to the program. Please try again later."
 msgstr "无法连接程序,请稍后重试。"

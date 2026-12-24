@@ -13,11 +13,11 @@ from datetime import datetime
 from collections import deque
 from contextlib import aclosing
 from typing import (
-    AsyncIterator,
-    AsyncGenerator,
     Union,
     Callable,
-    Optional
+    Optional,
+    AsyncIterator,
+    AsyncGenerator
 )
 
 import pyrogram
@@ -377,6 +377,13 @@ class TRMDClient(pyrogram.Client):
                         self.password = None
             else:
                 break
+
+    @staticmethod
+    async def authorize_web(login) -> pyrogram.types.User:
+        """等待网页面板完成授权,再按标准流程初始化客户端并返回用户。"""
+        await login.wait_ready()
+        await login.client.start(use_qr=False)
+        return login.client.me
 
     async def get_chat_history(
             self: pyrogram.Client,

@@ -1,0 +1,404 @@
+/* 配置向导页样式:直接复用修改配置弹窗的modal-card与cfg-block布局。 */
+
+.config-body {
+    padding: 0;
+}
+
+/* 覆盖.modal-mask的固定定位与.modal-card的内部滚动,改由网页自身滚动。 */
+.config-mask {
+    position: static;
+    min-height: 100vh;
+    align-items: flex-start;
+    padding: 24px 20px 48px;
+    background: rgba(5, 7, 11, .45);
+}
+
+/* 未登录时隐藏向导卡片,只保留登录卡片与渐变背景。 */
+body.logged-out .config-mask {
+    display: none;
+}
+
+#loginModal .login-error {
+    grid-column: 1 / -1;
+    margin-top: -10px;
+}
+
+.config-card {
+    width: min(520px, 100%);
+    max-height: none;
+    overflow: visible;
+    margin: auto;
+    background-color: rgba(26, 26, 30, .92);
+}
+
+/* 卡片为overflow:visible以容纳通配符弹层,顶部标题栏需自带圆角,否则直角背景盖住卡片圆角。 */
+.config-card .modal-head {
+    border-radius: 13px 13px 0 0;
+}
+
+.config-version {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.config-body-form {
+    padding: 16px 16px;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+/* 分组、标签、两列网格与#settingsModal保持同一配方,间距收紧避免过长。 */
+.config-card .cfg-block {
+    margin-bottom: 14px;
+}
+.config-card .cfg-block:last-of-type {
+    margin-bottom: 0;
+}
+.config-card .cfg-block-title {
+    padding-left: 9px;
+    border-left: 3px solid var(--accent);
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1;
+}
+.config-card .cfg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+    padding-left: 9px;
+    box-sizing: border-box;
+}
+.config-card .cfg-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.config-card .cfg-grid .cfg-item {
+    margin-bottom: 0;
+}
+.config-card .cfg-full {
+    padding-left: 9px;
+    box-sizing: border-box;
+}
+.config-card .cfg-block > .cfg-grid:last-child,
+.config-card .cfg-full:last-child {
+    margin-bottom: 0;
+}
+.config-card .login-label {
+    display: block;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--text);
+}
+.config-card .login-label em {
+    font-style: normal;
+    color: var(--muted);
+    font-weight: 400;
+}
+.config-card .trmd-input {
+    flex: none;
+    height: 36px;
+}
+
+/* 信息符号,内联在标签文字末尾,点击弹出通配符说明。 */
+.config-help {
+    margin-left: 4px;
+    cursor: pointer;
+}
+
+.config-help:hover {
+    color: var(--accent);
+}
+
+.cfg-prefix {
+    position: relative;
+}
+
+.config-popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 9px;
+    z-index: 10;
+    width: min(460px, calc(100vw - 64px));
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(26, 26, 30, .98);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+}
+
+.config-prefix-title {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.config-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.config-table th,
+.config-table td {
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.config-table th {
+    background: rgba(34, 34, 39, .85);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.config-table td {
+    color: var(--text);
+}
+
+.config-table td:first-child {
+    white-space: nowrap;
+}
+
+.config-table code {
+    color: var(--accent);
+    font-family: inherit;
+}
+
+.config-error {
+    display: block;
+    font-size: 11px;
+    color: var(--danger);
+    line-height: 1.4;
+}
+
+.config-error:empty {
+    display: none;
+}
+
+.config-global {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.config-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-left: 9px;
+}
+
+.config-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(34, 34, 39, .85);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* 向导内复选框统一尺寸,强调色沿用浏览器默认(系统强调色),与开关、分段按钮同源。 */
+.config-check input,
+.config-toggle input {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: auto;
+    cursor: pointer;
+}
+
+.config-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 9px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.config-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-left: 9px;
+    padding: 8px 0;
+}
+
+.config-setting-text {
+    min-width: 0;
+}
+
+.config-setting-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.config-setting-desc {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.config-switch {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.config-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.config-switch-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: rgba(138, 147, 166, .35);
+    transition: background .2s;
+}
+
+.config-switch-slider::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    transition: transform .2s;
+}
+
+/* 与深色主题下accent-color:auto复选框一致的淡蓝:AccentColor按40%混入白色。 */
+.config-switch input:checked + .config-switch-slider {
+    background: #99c8ff;
+    background: color-mix(in srgb, AccentColor 40%, white);
+}
+
+.config-switch input:checked + .config-switch-slider::before {
+    transform: translateX(18px);
+    background: #04201c;
+}
+
+.config-segment {
+    display: inline-flex;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.config-seg-btn {
+    min-width: 54px;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+}
+
+.config-seg-btn:not(.active):hover {
+    color: #99c8ff;
+    color: color-mix(in srgb, AccentColor 40%, white);
+}
+
+.config-seg-btn + .config-seg-btn {
+    border-left: 1px solid var(--border);
+}
+
+.config-seg-btn.active {
+    background: #99c8ff;
+    background: color-mix(in srgb, AccentColor 40%, white);
+    color: #04201c;
+}
+
+.config-proxy-preview {
+    margin: 10px 0 0 9px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .18);
+    font-size: 12px;
+    color: var(--text);
+}
+
+.config-proxy-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 0 9px;
+}
+
+.config-proxy-bar .modal-btn {
+    flex: 0 0 auto;
+}
+
+.config-proxy-bar .modal-btn:hover {
+    border-color: #99c8ff;
+    border-color: color-mix(in srgb, AccentColor 40%, white);
+    color: #99c8ff;
+    color: color-mix(in srgb, AccentColor 40%, white);
+}
+
+.config-proxy-tip {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.config-proxy {
+    margin: 10px 0 0 9px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .18);
+}
+.config-proxy .cfg-grid {
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.config-actions {
+    justify-content: flex-end;
+}
+
+.config-done {
+    text-align: center;
+    color: var(--accent2);
+    font-size: 13px;
+}
+
+@media (max-width: 520px) {
+    .config-card .cfg-grid {
+        grid-template-columns: 1fr;
+    }
+}

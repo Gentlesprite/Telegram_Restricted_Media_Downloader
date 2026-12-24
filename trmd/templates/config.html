@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<title>TRMD · Setup</title>
+<link rel="icon" type="image/x-icon" href="img/favicon.ico">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/config.css">
+</head>
+<body class="config-body">
+<canvas class="bg-gradient" id="bgGradient" width="100" height="100" data-colors="#4f5bd5,#962fbf,#dd6cb9,#fec496"></canvas>
+<div class="modal-mask config-mask">
+    <main class="modal-card config-card">
+        <div class="modal-head">
+            <span class="modal-title" id="configTitle"></span>
+            <span class="config-version" id="configVersion"></span>
+        </div>
+        <form id="configForm" autocomplete="off">
+            <div class="modal-body config-body-form">
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Telegram API"></div>
+                    <div class="cfg-grid">
+                        <div class="cfg-item">
+                            <label class="login-label" for="apiId">api_id</label>
+                            <input class="trmd-input" id="apiId" name="api_id" type="text" required>
+                            <span class="config-error" data-err="api_id"></span>
+                        </div>
+                        <div class="cfg-item">
+                            <label class="login-label" for="apiHash">api_hash</label>
+                            <input class="trmd-input" id="apiHash" name="api_hash" type="text" required>
+                            <span class="config-error" data-err="api_hash"></span>
+                        </div>
+                    </div>
+                    <div class="cfg-item cfg-full">
+                        <label class="login-label" for="botToken">bot_token <em data-i18n="(optional)"></em></label>
+                        <input class="trmd-input" id="botToken" name="bot_token" type="text">
+                        <span class="config-error" data-err="bot_token"></span>
+                    </div>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Directories and links"></div>
+                    <div class="cfg-item cfg-full">
+                        <label class="login-label" for="links">links <em data-i18n="(optional)"></em></label>
+                        <input class="trmd-input" id="links" name="links" type="text">
+                        <span class="config-error" data-err="links"></span>
+                    </div>
+                    <div class="cfg-item cfg-full cfg-prefix">
+                        <label class="login-label" for="saveDirectory">save_directory <em data-i18n="(supports wildcards)"></em><span class="config-help" id="prefixHelp" role="button" tabindex="0">ⓘ</span></label>
+                        <input class="trmd-input" id="saveDirectory" name="save_directory" type="text" required>
+                        <span class="config-error" data-err="save_directory"></span>
+                        <div class="config-popover" id="prefixPopover" hidden>
+                            <div class="config-prefix-title" data-i18n="Wildcard description"></div>
+                            <table class="config-table" id="prefixTable"></table>
+                        </div>
+                    </div>
+                    <div class="cfg-item cfg-full">
+                        <label class="login-label" for="sessionDirectory">session_directory <em data-i18n="(optional)"></em></label>
+                        <input class="trmd-input" id="sessionDirectory" name="session_directory" type="text">
+                    </div>
+                    <div class="cfg-item cfg-full">
+                        <label class="login-label" for="tempDirectory">temp_directory <em data-i18n="(optional)"></em></label>
+                        <input class="trmd-input" id="tempDirectory" name="temp_directory" type="text">
+                    </div>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Concurrency and retries"></div>
+                    <div class="cfg-grid">
+                        <div class="cfg-item">
+                            <label class="login-label" for="maxTaskDownload">max_tasks.download</label>
+                            <input class="trmd-input" id="maxTaskDownload" type="number" min="1" value="3">
+                            <span class="config-error" data-err="max_tasks.download"></span>
+                        </div>
+                        <div class="cfg-item">
+                            <label class="login-label" for="maxTaskUpload">max_tasks.upload</label>
+                            <input class="trmd-input" id="maxTaskUpload" type="number" min="1" value="3">
+                            <span class="config-error" data-err="max_tasks.upload"></span>
+                        </div>
+                        <div class="cfg-item">
+                            <label class="login-label" for="maxRetryDownload">max_retries.download</label>
+                            <input class="trmd-input" id="maxRetryDownload" type="number" min="1" value="5">
+                            <span class="config-error" data-err="max_retries.download"></span>
+                        </div>
+                        <div class="cfg-item">
+                            <label class="login-label" for="maxRetryUpload">max_retries.upload</label>
+                            <input class="trmd-input" id="maxRetryUpload" type="number" min="1" value="3">
+                            <span class="config-error" data-err="max_retries.upload"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Download types"></div>
+                    <div class="config-checks" id="dtypeChecks"></div>
+                    <span class="config-error" data-err="download_type"></span>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Shutdown"></div>
+                    <label class="config-toggle">
+                        <input id="isShutdown" type="checkbox">
+                        <span data-i18n="Shut down automatically after download"></span>
+                    </label>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Proxy"></div>
+                    <div class="config-setting-row">
+                        <div class="config-setting-text">
+                            <div class="config-setting-title" data-i18n="Enable proxy"></div>
+                        </div>
+                        <label class="config-switch">
+                            <input id="enableProxy" type="checkbox">
+                            <span class="config-switch-slider"></span>
+                        </label>
+                    </div>
+                    <div id="proxyPanel" hidden>
+                        <div class="config-setting-row">
+                            <div class="config-setting-text">
+                                <div class="config-setting-title" data-i18n="Proxy source"></div>
+                            </div>
+                            <div class="config-segment" id="proxySource">
+                                <button class="config-seg-btn" type="button" data-source="system" data-i18n="System"></button>
+                                <button class="config-seg-btn" type="button" data-source="manual" data-i18n="Manual"></button>
+                            </div>
+                        </div>
+                        <div class="config-proxy-bar">
+                            <button class="modal-btn" id="detectProxy" type="button"></button>
+                            <span class="config-proxy-tip" id="proxyTip"></span>
+                        </div>
+                        <div class="config-proxy-preview" id="proxyPreview" hidden></div>
+                        <div class="config-proxy" id="proxyFields" hidden>
+                        <div class="cfg-grid">
+                            <div class="cfg-item">
+                                <label class="login-label" for="proxyScheme">scheme</label>
+                                <select class="trmd-input" id="proxyScheme">
+                                    <option value="http">http</option>
+                                    <option value="socks4">socks4</option>
+                                    <option value="socks5">socks5</option>
+                                </select>
+                                <span class="config-error" data-err="proxy.scheme"></span>
+                            </div>
+                            <div class="cfg-item">
+                                <label class="login-label" for="proxyHostname">hostname</label>
+                                <input class="trmd-input" id="proxyHostname" type="text" placeholder="127.0.0.1">
+                                <span class="config-error" data-err="proxy.hostname"></span>
+                            </div>
+                            <div class="cfg-item">
+                                <label class="login-label" for="proxyPort">port</label>
+                                <input class="trmd-input" id="proxyPort" type="number" min="1" max="65535">
+                                <span class="config-error" data-err="proxy.port"></span>
+                            </div>
+                            <div class="cfg-item">
+                                <label class="login-label" for="proxyUsername">username <em data-i18n="(optional)"></em></label>
+                                <input class="trmd-input" id="proxyUsername" type="text">
+                            </div>
+                            <div class="cfg-item">
+                                <label class="login-label" for="proxyPassword">password <em data-i18n="(optional)"></em></label>
+                                <input class="trmd-input" id="proxyPassword" type="password">
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <p class="config-error config-global" id="configGlobal" role="alert"></p>
+                <p class="config-done" id="configDone" role="status" hidden></p>
+            </div>
+            <div class="modal-foot config-actions">
+                <button class="modal-btn danger" id="configCancel" type="button"></button>
+                <button class="modal-btn" id="configSubmit" type="submit"></button>
+            </div>
+        </form>
+    </main>
+</div>
+<div class="modal-mask" id="loginModal" hidden>
+    <div class="modal-card login-card">
+        <div class="modal-head">
+            <span class="modal-title" id="loginTitle"></span>
+        </div>
+        <div class="modal-body">
+            <div class="login-row">
+                <label class="login-label" for="loginUser"></label>
+                <input class="login-input trmd-input" id="loginUser" type="text" autocomplete="username">
+            </div>
+            <div class="login-row">
+                <label class="login-label" for="loginPass"></label>
+                <input class="login-input trmd-input" id="loginPass" type="password" autocomplete="current-password">
+            </div>
+            <label class="login-remember">
+                <input id="loginRemember" type="checkbox" checked>
+                <span></span>
+            </label>
+            <button class="modal-btn login-submit" id="loginSubmit" type="button"></button>
+            <p class="config-error config-global login-error" id="loginError" role="alert"></p>
+        </div>
+    </div>
+</div>
+<script>var CONFIG_DATA = __CONFIG_DATA__;</script>
+<script src="js/jedGettextParser.js"></script>
+<script src="js/background.js"></script>
+<script src="js/config.js"></script>
+</body>
+</html>

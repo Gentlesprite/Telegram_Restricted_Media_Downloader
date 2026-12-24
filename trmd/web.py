@@ -4,14 +4,17 @@
 # Time:2026-09-10 12:00:00
 # File:web.py
 import os
+import io
 import re
 import sys
 import json
 import time
+import math
 import copy
 import base64
 import shutil
 import socket
+import secrets
 import asyncio
 import datetime
 import mimetypes
@@ -19,6 +22,10 @@ import threading
 
 from typing import Union
 from asyncio import AbstractEventLoop
+from dataclasses import (
+    field,
+    dataclass
+)
 from urllib.parse import (
     unquote,
     urlparse,
@@ -29,7 +36,10 @@ from http.server import (
     BaseHTTPRequestHandler
 )
 
+import pyrogram
+
 from pyrogram import __version__ as pyrogram_version  # noqa.
+from pyrogram.qrlogin import QRLogin
 
 from trmd import (
     log,
@@ -60,20 +70,26 @@ from trmd.task import (
 )
 from trmd.utils import (
     ChatInfo,
-    is_frozen,
     is_docker,
     get_local_ip,
     parse_chat_id,
     get_web_session,
-    reset_web_session,
     normalize_msgid,
     get_message_dtype,
+    reset_web_session,
     gen_random_credential
 )
 from trmd.enums import (
     Issues,
     WebMeta,
+    WebLoginKey,
     UploadStatus,
+    DownloadType,
+    WebLoginError,
+    WebLoginEvent,
+    WebLoginPhase,
+    WebLoginAction,
+    WebLoginMethod,
     DownloadStatus,
     SaveDirectoryPrefix
 )
@@ -85,8 +101,6 @@ class WebHandler(BaseHTTPRequestHandler):
     remember_session: bool = False  # 本次响应是否需要下发Cookie。
     expire_session: bool = False  # 本次响应是否需要清除Cookie(退出登录)。
     first_login: bool = False  # 本次请求是否属于未携带有效Cookie的首次登录。
-    # 首页<body>起始标签,用正则匹配,模板给<body>新增属性后替换依然生效。
-    BODY_TAG_PATTERN: bytes = rb'<body\b[^>]*>'
     # data-auth 表示已启用密码认证,前端据此显示"退出登录"入口。
     FIRST_LOGIN_BODY: bytes = b'<body data-auth="1" data-first-login="1" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'  # 首次登录时写入首页的标记,供页面自动展示卡片。
     # 已设置账号密码时注入:首屏先隐藏页面内容,避免F5刷新时闪现一瞬间的已登录界面。
@@ -96,13 +110,21 @@ class WebHandler(BaseHTTPRequestHandler):
     PYROGRAM_PLACEHOLDER: bytes = b'__PYROGRAM_VERSION__'
     HAS_BOT_PLACEHOLDER: bytes = b'__HAS_BOT__'  # 是否配置了机器人(bot_token),前端据此隐藏上传与监听侧边栏。
     HAS_STORAGE_PLACEHOLDER: bytes = b'__HAS_STORAGE__'  # 记录数据库是否可用,前端据此展示记录侧边栏。
+    CONFIG_LOGIN_BODY: bytes = b'<body class="config-body logged-out">'  # 配置向导未登录时标记前端展示登录卡片。
 
     def do_GET(self) -> None:  # noqa.
         if self.path.startswith('/trmd.mo'):
             self.__response_mo()
             return
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        if web is not None and web.config_guide is not None:
+            self.__config_do_get(web)
+            return
         if urlparse(self.path).path == '/login':
             self.__response_login_link()
+            return
+        if urlparse(self.path).path == '/api/telegram/state':
+            self.__response_telegram_state()
             return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
@@ -120,11 +142,18 @@ class WebHandler(BaseHTTPRequestHandler):
         self.__response_static()
 
     def do_POST(self) -> None:  # noqa.
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        if web is not None and web.config_guide is not None:
+            self.__config_do_post(web)
+            return
         if self.path.startswith('/api/login'):
             self.__response_login()  # 登录接口本身不能被认证拦截。
             return
         if self.path.startswith('/api/logout'):
             self.__response_logout()  # 退出登录同样不能被认证拦截。
+            return
+        if urlparse(self.path).path == '/api/telegram/login':
+            self.__response_telegram_login()
             return
         if self.__check_auth() is False:  # noqa.
             return
@@ -147,16 +176,98 @@ class WebHandler(BaseHTTPRequestHandler):
     def replace_body_tag(body: bytes, tag: bytes) -> bytes:
         """替换首页的<body>起始标签,注入认证标记与机器人标记。
         模板的<body>可能携带属性,直接按固定字符串替换会漏掉,故用正则匹配起始标签本身。"""
-        return re.sub(WebHandler.BODY_TAG_PATTERN, tag, body, count=1)
+        return re.sub(WebMeta.BODY_TAG_PATTERN, tag, body, count=1)
+
+    def __config_do_get(self, web: 'Web') -> None:
+        """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
+        path: str = urlparse(self.path).path
+        if path == '/login':
+            self.__response_login_link()
+            return
+        if path in ('/', '/index.html', '/config.html'):
+            self.__response_config_page(web)
+            return
+        if path == '/api/config/system_proxy':
+            if self.__check_auth() is False:  # noqa.
+                return
+            system_proxy = web.config_guide.get_system_proxy()
+            self.__response_body(
+                body=json.dumps({'status': bool(system_proxy), 'system_proxy': system_proxy},
+                                ensure_ascii=False).encode(
+                    'UTF-8'),
+                content_type='application/json; charset=utf-8'
+            )
+            return
+        self.__response_static()
+
+    def __config_do_post(self, web: 'Web') -> None:
+        """处理配置向导模式的POST请求,复用主面板的登录与认证机制。"""
+        path: str = urlparse(self.path).path
+        if path == '/api/login':
+            self.__response_login()  # 登录接口本身不能被认证拦截。
+            return
+        if self.__check_auth() is False:  # noqa.
+            return
+        payload: dict = self.__read_json()
+        if path == '/api/config/submit':
+            config, errors = web.config_guide.validate(payload)
+            if errors:
+                self.__response_body(
+                    body=json.dumps({'status': False, 'errors': errors}, ensure_ascii=False).encode('UTF-8'),
+                    content_type='application/json; charset=utf-8'
+                )
+                return
+            web.config_guide.save(config)
+            self.__response_body(
+                body=json.dumps({'status': True}, ensure_ascii=False).encode('UTF-8'),
+                content_type='application/json; charset=utf-8'
+            )
+            return
+        if path == '/api/config/cancel':
+            web.config_guide.finish(None)
+            self.__response_body(
+                body=json.dumps({'status': True}, ensure_ascii=False).encode('UTF-8'),
+                content_type='application/json; charset=utf-8'
+            )
+            return
+        self.send_error(404)
+
+    def __response_config_page(self, web: 'Web') -> None:
+        """返回注入了配置预填数据的向导首页,未认证时标记前端展示登录卡片。"""
+        with open(file=os.path.join(web.template_directory, WebMeta.CONFIG_FILE), mode='rb') as f:
+            body: bytes = f.read()
+        authed: bool = web.check_session(self.__get_cookie())
+        if not authed:
+            body = WebHandler.replace_body_tag(body, WebHandler.CONFIG_LOGIN_BODY)
+        data: dict = {} if not authed else {
+            'config': web.config_guide.initial,
+            'last_record': web.config_guide.last_record,
+            'download_types': list(DownloadType()),
+            'prefixes': list(SaveDirectoryPrefix()),
+            'defaults': {
+                'save_directory': os.path.join(os.getcwd(), 'downloads'),
+                'links': os.path.join(os.getcwd(), 'links.txt'),
+                'session_directory': web.config_guide.user_config.WORK_DIRECTORY,
+                'temp_directory': web.config_guide.user_config.TEMP_DIRECTORY
+            },
+            'version': VERSION_WITH_COMMIT,
+            'system_proxy': web.config_guide.get_system_proxy()
+        }
+        payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
+        body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
+        self.__response_body(body=body, content_type='text/html; charset=utf-8')
 
     def log_message(self, fmt, *args) -> None:
         """屏蔽默认的请求日志,避免污染终端输出。"""
 
     def __check_auth(self) -> bool:
-        """校验认证:优先Cookie免密,其次前端持有的临时令牌,最后回退到Basic认证。"""
+        """校验认证:必须先完成Telegram授权,再校验Cookie、临时令牌或Basic认证。"""
         self.remember_session = False
         self.first_login = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
+        if web is not None and web.login is not None and not web.login.state.authorized:
+            self.__response_unauthorized()  # Telegram未授权时拒绝一切面板数据接口与一键登录链接。
+            return False
         if web is None or not web.username:
             return True
         if web.check_session(self.__get_cookie()):
@@ -203,6 +314,14 @@ class WebHandler(BaseHTTPRequestHandler):
         改为把令牌返回给前端存放在sessionStorage,关闭标签页即需重新登录。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         payload: dict = self.__read_json()
+        if web is not None and web.login is not None and not web.login.state.authorized:
+            self.__response_body(
+                body=json.dumps({'status': False, 'error': 'telegram_unauthorized'}, ensure_ascii=False).encode(
+                    'UTF-8'),
+                content_type='application/json; charset=utf-8',
+                status=401
+            )  # 未授权Telegram时禁止账号密码入口下发面板令牌。
+            return
         ok: bool = False
         if web is not None:
             if not web.username:  # 未设置账号密码时直接放行。
@@ -212,8 +331,8 @@ class WebHandler(BaseHTTPRequestHandler):
                 password: str = str(payload.get('password') or '')
                 ok = username == web.username and password == web.password
         if ok:
-            # 未勾选时不置 remember_session,即不下发任何Cookie。
-            self.remember_session = bool(payload.get('remember'))
+            # 未勾选时不置 remember_session,即不下发任何Cookie;配置向导与面板首次登录逻辑一致。
+            self.remember_session = bool(payload.get('remember')) or bool(web and web.config_guide is not None)
             self.first_login = bool(web and web.username)
         self.__response_body(
             body=json.dumps(
@@ -228,13 +347,62 @@ class WebHandler(BaseHTTPRequestHandler):
             status=200 if ok else 401
         )
 
+    def __response_telegram_state(self) -> None:
+        """返回Telegram登录状态快照,登录卡片在获得面板会话前轮询此接口。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        login: Union[Web.WebLogin, None] = web.login if web else None
+        state: dict = login.snapshot() if login else {WebLoginKey.PHASE: WebLoginPhase.CHECKING}
+        if login is not None and state.get(WebLoginKey.PHASE) == WebLoginPhase.CONNECTED:
+            if login.state.granted:
+                self.remember_session = True
+            else:
+                state = {WebLoginKey.PHASE: WebLoginPhase.CHECKING}  # 退出登录后不再下发会话Cookie。
+        self.__response_body(
+            body=json.dumps(state, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
+    def __response_telegram_login(self) -> None:
+        """处理Telegram登录动作,授权成功后下发网页面板会话Cookie。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        try:
+            if web is None or web.login is None:
+                raise Web.LoginError(WebLoginError.NOT_READY, 503)
+            state: dict = web.login.dispatch(self.__read_json())
+        except Web.LoginError as e:
+            self.__response_body(
+                body=json.dumps({'status': False, 'error': e.code}, ensure_ascii=False).encode('UTF-8'),
+                content_type='application/json; charset=utf-8',
+                status=e.status
+            )
+            return
+        except Exception as e:  # noqa: BLE001.
+            log.debug(_('Telegram login request failed due to "{error}".').format(error=e))
+            self.__response_body(
+                body=json.dumps({'status': False, 'error': WebLoginError.LOGIN_FAILED}, ensure_ascii=False).encode(
+                    'UTF-8'),
+                content_type='application/json; charset=utf-8',
+                status=500
+            )
+            return
+        if state.get(WebLoginKey.PHASE) == WebLoginPhase.CONNECTED:
+            self.remember_session = True
+        self.__response_body(
+            body=json.dumps({'status': True, 'state': state}, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
     def __response_login_link(self) -> None:
         """处理一键登录链接:令牌有效则下发长期Cookie并重定向首页,同时记住登录态。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         query: dict = parse_qs(urlparse(self.path).query)
         token: str = (query.get('token') or [''])[0]
-        if web is not None and web.check_session(token):
-            self.remember_session = True
+        if (
+                web is not None
+                and web.check_session(token)
+                and (web.config_guide is not None or (web.login is not None and web.login.state.authorized))
+        ):
+            self.remember_session = True  # 配置向导或Telegram已授权时允许一键登录链接下发面板会话。
         self.send_response(302)
         self.send_header('Location', '/')
         self.send_header('Content-Length', '0')
@@ -250,7 +418,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if self.remember_session:
             cookie: str = (
                 f'{WebMeta.COOKIE_NAME}={web.token}; '
-                f'Max-Age={Web.REMEMBER_COOKIE_MAX_AGE}; Path=/; HttpOnly; SameSite=Lax'
+                f'Max-Age={WebMeta.REMEMBER_COOKIE_MAX_AGE}; Path=/; HttpOnly; SameSite=Lax'
             )
         elif self.expire_session:
             # Max-Age=0 让浏览器立即丢弃该Cookie(HttpOnly 无法由前端 JS 删除)。
@@ -437,7 +605,7 @@ class WebHandler(BaseHTTPRequestHandler):
         name: str = unquote(self.path.split('?')[0].lstrip('/'))
         if not name or name in Web.TEMPLATE_FILES:  # 根路径返回首页,登记的模板名称从模板目录取。
             root: str = os.path.abspath(web.template_directory)
-            file_path: str = os.path.join(root, name or Web.INDEX_FILE)
+            file_path: str = os.path.join(root, name or WebMeta.INDEX_FILE)
         else:
             root = os.path.abspath(web.static_directory)
             file_path = os.path.abspath(os.path.join(root, name))
@@ -458,17 +626,19 @@ class WebHandler(BaseHTTPRequestHandler):
             ))
             self.send_error(404)
             return
-        if os.path.basename(file_path) == Web.INDEX_FILE:  # 首页需要替换标记与版本号。
+        if os.path.basename(file_path) == WebMeta.INDEX_FILE:  # 首页需要替换标记与版本号。
             # body 在此处已确定赋值(正常路径来自文件读取,异常路径已在上方 return)。
             # 先取出基准内容到 page,后续替换均基于 page,避免在分支内回头读取 try 赋值的 body。
             page: bytes = body  # type: ignore[reportPossiblyUnboundVariable]
-            if self.first_login:
+            tg_authorized = bool(web and web.login and web.login.state.authorized)
+            session_ok = bool(not web or not web.username or web.check_session(self.__get_cookie()))
+            if self.first_login and tg_authorized:
                 page = WebHandler.replace_body_tag(page, WebHandler.FIRST_LOGIN_BODY)
-            elif web and web.username:
+            elif web and (not tg_authorized or not session_ok):
                 page = WebHandler.replace_body_tag(
                     page,
                     WebHandler.LOGIN_BODY
-                )  # 需要认证:首屏即隐藏页面内容,认证通过后由前端移除该类,避免刷新时闪现已登录界面。
+                )  # Telegram未授权或未认证时首屏隐藏面板,已授权且持有有效Cookie时直接展示面板。
             page = page.replace(
                 WebHandler.VERSION_PLACEHOLDER,
                 f'{VERSION_WITH_COMMIT}'.encode('UTF-8')
@@ -499,11 +669,9 @@ class Web:
     # 页面里用相对于站点根的路径引用,如"css/style.css"。
     TEMPLATE_DIRECTORY: str = 'templates'
     STATIC_DIRECTORY: str = 'static'
-    INDEX_FILE: str = 'index.html'
-    TEMPLATE_FILES: tuple = ('index.html',)  # 模板目录提供的页面,其余请求一律按静态资源处理。
+    TEMPLATE_FILES: tuple = (WebMeta.INDEX_FILE,)  # 模板目录提供的页面,其余请求一律按静态资源处理。
     UNGROUPED: str = _('Ungrouped')
     REMOVE_LISTEN_TIMEOUT: int = 10  # 等待事件循环移除监听的超时时间,单位为秒。
-    REMEMBER_COOKIE_MAX_AGE: int = 30 * 24 * 3600  # Cookie的有效期,单位为秒(30天)。
     STORAGE_TIMEOUT: int = 3  # 等待事件循环返回网页记录的超时时间,单位为秒。
     CACHE_SIZE_INTERVAL: int = 30  # 缓存目录大小的最短重算间隔,单位为秒:全盘遍历开销大,不能跟着3秒轮询跑。
     UNFINISHED_STATE: tuple = (
@@ -512,15 +680,14 @@ class Web:
     )  # 尚未出结果的消息状态。
     LOCAL_IP: str = get_local_ip()
 
-    def __init__(self, downloader):
+    def __init__(self, downloader, config_guide=None):
         self.downloader = downloader  # 下载器实例,用于读取app,进度条与监听信息。
+        self.config_guide = config_guide  # 配置向导业务对象,非None表示当前服务处于配置向导模式。
         self.cache_size_stamp: float = 0.0  # 上次统计缓存目录大小的时刻,用于节流。
         self.cache_size_value: int = 0  # 上次统计出的缓存目录字节数。
         self.filled_chat_ids: set = set()  # 已补全过标题的频道ID,避免重复扫描与重复回写。
         self.has_bot = bool(downloader and getattr(downloader.app.user_config, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。  # @formatter:off
         self.credential: dict = gen_random_credential()
-        self.protocol: str = 'http'
-        self.ip: str = '0.0.0.0'
         self.port: int = self.get_free_port(PARSE_ARGS.port)
         self.username: str = self.credential.get(WebMeta.USERNAME)
         self.password: str = self.credential.get(WebMeta.PASSWORD)
@@ -528,6 +695,7 @@ class Web:
         self.template_directory, self.static_directory = self.get_web_directory()
         self.server: Union[ThreadingHTTPServer, None] = None
         self.thread: Union[threading.Thread, None] = None
+        self.login: Union[Web.WebLogin, None] = Web.WebLogin(downloader) if downloader else None
 
     @property
     def has_storage(self) -> bool:
@@ -560,10 +728,8 @@ class Web:
 
     @staticmethod
     def get_web_directory() -> tuple:
-        """获取网页模板目录与静态资源目录,打包环境取资源解压目录。"""
+        """获取网页模板目录与静态资源目录,打包环境下资源与模块同级。"""
         package_directory: str = os.path.dirname(os.path.abspath(__file__))
-        if is_frozen():
-            package_directory = os.path.join(getattr(sys, '_MEIPASS', sys.prefix), 'trmd')  # noqa.
         template_directory: str = os.path.join(package_directory, Web.TEMPLATE_DIRECTORY)
         static_directory: str = os.path.join(package_directory, Web.STATIC_DIRECTORY)
         log.info(_('Web template directory: "{template_dir}", static resource directory: "{static_dir}".').format(
@@ -590,6 +756,8 @@ class Web:
 
     def start(self) -> bool:
         """在后台线程启动网页面板。"""
+        if self.server is not None:
+            return True  # 已启动时保持幂等,避免重复创建服务与登录状态机。
         for directory in (self.template_directory, self.static_directory):
             if not os.path.isdir(directory):
                 log.error(_('Web panel failed to start, web directory not found: "{directory}".').format(
@@ -597,7 +765,7 @@ class Web:
                 ))
                 return False
         try:
-            self.server = ThreadingHTTPServer((self.ip, self.port), WebHandler)  # type: ignore[arg-type]
+            self.server = ThreadingHTTPServer((WebMeta.BIND_IP, self.port), WebHandler)  # type: ignore[arg-type]
         except OSError as e:
             log.error(_('Web panel failed to start due to "{error}"').format(error=e))
             return False
@@ -606,8 +774,10 @@ class Web:
         self.server.daemon_threads = True
         self.thread = threading.Thread(target=self.server.serve_forever, name='TRMDWeb', daemon=True)
         self.thread.start()
+        if self.login is not None:
+            self.login.start()
         log.info(_('Web panel started, link: "{protocol}://{ip}:{port}".').format(
-            protocol=self.protocol,
+            protocol=WebMeta.PROTOCOL,
             ip=self.LOCAL_IP,
             port=self.port
         ))
@@ -617,6 +787,8 @@ class Web:
 
     def stop(self) -> None:
         """停止网页面板。"""
+        if self.login is not None:
+            self.login.close()
         srv = self.server
         if srv is None:
             return
@@ -643,8 +815,8 @@ class Web:
                 [_('Port'), self.port],
                 [_('Username'), self.username],
                 [_('Password'), self.password],
-                [_('Link'), f'{self.protocol}://{Web.LOCAL_IP}:{self.port}'],
-                [_('Passwordless login link'), f'{self.protocol}://{Web.LOCAL_IP}:{self.port}/login?token={self.token}']
+                [_('Link'), f'{WebMeta.PROTOCOL}://{Web.LOCAL_IP}:{self.port}'],
+                [_('Passwordless login link'), f'{WebMeta.PROTOCOL}://{Web.LOCAL_IP}:{self.port}/login?token={self.token}']
             ],
             show_lines=True
         ).print_meta()
@@ -656,6 +828,8 @@ class Web:
     def logout(self) -> None:
         """退出登录:重新生成令牌并持久化,使所有已下发的Cookie失效。"""
         self.token = reset_web_session()
+        if self.login is not None:
+            self.login.state.granted = False  # 防止退出后轮询登录状态又自动下发新Cookie。
 
     @staticmethod
     def get_outer_links() -> dict:
@@ -1497,3 +1671,377 @@ class Web:
             if need_notices:
                 result['notices'] = self.get_notices()
             return result
+
+    class LoginError(Exception):
+        """登录接口返回给前端的业务错误。"""
+
+        def __init__(self, code: str, status: int = 400):
+            self.code = code
+            self.status = status
+            super().__init__(code)
+
+    @dataclass
+    class WebLoginState:
+        """网页登录的全部可变状态,收敛在单一数据类中。"""
+        phase: str = WebLoginPhase.CHECKING
+        error: Union[str, None] = None
+        account: Union[dict, None] = None
+        user: Union[pyrogram.types.User, None] = None
+        attempt: str = ''
+        step: int = 0
+        mode: str = WebLoginMethod.QR
+        qr_svg: str = ''
+        token: str = ''
+        expires: float = 0.0
+        server_time: float = 0.0
+        phone: str = ''
+        phone_code_hash: str = ''
+        channel: str = ''
+        length: Union[int, None] = None
+        resend_at: Union[float, None] = None
+        password_hint: str = ''
+        flood_until: float = 0.0
+        next_phone: float = 0.0
+        touched: float = field(default_factory=time.monotonic)
+        granted: bool = False
+        authorized: bool = False
+        done: asyncio.Event = field(default_factory=asyncio.Event)
+
+
+    class WebLogin:
+        """承载网页端二维码与手机号登录,登录后放行主流程继续启动。"""
+
+        @staticmethod
+        def make_qr_svg(url: str) -> str:
+            """把登录链接渲染成SVG字符串,前端直接内嵌显示。"""
+            try:
+                import qrcode
+                import qrcode.image.svg
+
+                image = qrcode.make(
+                    url,
+                    image_factory=qrcode.image.svg.SvgPathImage,
+                    box_size=10,
+                    border=2
+                )
+                stream = io.BytesIO()
+                image.save(stream)
+                return stream.getvalue().decode('UTF-8')
+            except Exception as e:  # noqa: BLE001.
+                raise Web.LoginError(WebLoginError.QR_FAILED) from e
+
+        @staticmethod
+        def error_code(exc: Exception) -> str:
+            """把Kurigram异常映射为前端可识别的错误码。"""
+            errors = pyrogram.errors
+            if isinstance(exc, errors.FloodWait):
+                return WebLoginError.FLOOD_WAIT
+            if isinstance(exc, errors.PhoneNumberInvalid):
+                return WebLoginError.PHONE_INVALID
+            if isinstance(exc, errors.PhoneCodeInvalid):
+                return WebLoginError.CODE_INVALID
+            if isinstance(exc, errors.PhoneCodeExpired):
+                return WebLoginError.CODE_EXPIRED
+            if isinstance(exc, errors.AuthTokenExpired):
+                return WebLoginError.QR_EXPIRED
+            if isinstance(exc, errors.BadRequest):
+                return WebLoginError.BAD_REQUEST
+            if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
+                return WebLoginError.LOGIN_TIMEOUT
+            if isinstance(exc, (ConnectionError, OSError)):
+                return WebLoginError.NETWORK_ERROR
+            return WebLoginError.LOGIN_FAILED
+
+        def __init__(self, downloader):
+            self.downloader = downloader
+            self.client = downloader.app.client
+            self.loop = downloader.loop
+            self.state = Web.WebLoginState()
+            self.inputs: asyncio.Queue = asyncio.Queue()
+            self.task: Union[asyncio.Task, None] = None
+
+        def start(self) -> None:
+            """启动登录状态机驱动协程。"""
+            if self.task is None or self.task.done():
+                self.task = self.loop.create_task(self.drive())
+
+        def close(self) -> None:
+            """停止登录状态机驱动协程。"""
+            task = self.task
+            self.task = None
+            if task is not None and not task.done():
+                task.cancel()
+
+        async def wait_ready(self) -> pyrogram.types.User:
+            """等待网页授权完成并返回已登录用户。"""
+            await self.state.done.wait()
+            return self.state.user
+
+        def snapshot(self) -> dict:
+            """生成供前端轮询的登录状态快照,可在HTTP线程中安全调用。"""
+            state = self.state
+            now = time.monotonic()
+            result = {
+                WebLoginKey.PHASE: state.phase,
+                WebLoginKey.SERVER_TIME: time.time(),
+                WebLoginKey.ERROR: state.error,
+                WebLoginKey.ACCOUNT: state.account,
+                WebLoginKey.ATTEMPT: state.attempt,
+                WebLoginKey.STEP: state.step,
+                WebLoginKey.MODE: state.mode,
+                WebLoginKey.QR_SVG: state.qr_svg,
+                WebLoginKey.TOKEN: state.token,
+                WebLoginKey.EXPIRES: state.expires,
+                WebLoginKey.CHANNEL: state.channel,
+                WebLoginKey.LENGTH: state.length,
+                WebLoginKey.RESEND_AT: state.resend_at,
+                WebLoginKey.PASSWORD_HINT: state.password_hint,
+                WebLoginKey.RETRY_AFTER: max(0, math.ceil(state.flood_until - now)),
+                WebLoginKey.PHONE_AFTER: max(0, math.ceil(state.next_phone - now))
+            }
+            state.touched = now
+            return result
+
+        def dispatch(self, payload: dict) -> dict:
+            """把HTTP请求投递到主事件循环,避免HTTP线程持有Telegram连接。"""
+            future = asyncio.run_coroutine_threadsafe(self.action(payload), self.loop)
+            return future.result(timeout=20)
+
+        async def action(self, payload: dict) -> dict:
+            """校验前端动作并投递到状态机,处理完成后返回最新快照。"""
+            if not isinstance(payload, dict):
+                raise Web.LoginError(WebLoginError.BAD_REQUEST)
+            state = self.state
+            op = str(payload.get('action') or '')
+            if op == WebLoginAction.RETRY and state.phase == WebLoginPhase.UNAVAILABLE:
+                event = (WebLoginEvent.RETRY, None)
+            elif op == WebLoginAction.START:
+                if state.phase not in (WebLoginPhase.REQUIRED, WebLoginPhase.UNAVAILABLE) or state.attempt:
+                    raise Web.LoginError(WebLoginError.LOGIN_BUSY, 409)
+                now = time.monotonic()
+                if now < state.flood_until or now < state.next_phone:
+                    raise Web.LoginError(WebLoginError.FLOOD_WAIT, 429)
+                method = str(payload.get('method') or '')
+                phone = str(payload.get('phone') or '')
+                if method not in (WebLoginMethod.QR, WebLoginMethod.PHONE):
+                    raise Web.LoginError(WebLoginError.PHONE_INVALID)
+                if method == WebLoginMethod.PHONE:
+                    if not re.fullmatch(r'\+[1-9][0-9]{4,14}', phone):
+                        raise Web.LoginError(WebLoginError.PHONE_INVALID)
+                    state.next_phone = now + 30
+                elif phone:
+                    raise Web.LoginError(WebLoginError.BAD_REQUEST)
+                event = (WebLoginAction.START, (method, phone))
+            else:
+                if (not state.attempt or payload.get('attempt') != state.attempt
+                        or type(payload.get('step')) is not int or payload.get('step') != state.step):
+                    raise Web.LoginError(WebLoginError.STALE_ATTEMPT, 409)
+                value = payload.get('value')
+                if op == WebLoginAction.CANCEL:
+                    event = (WebLoginAction.CANCEL, None)
+                elif op == WebLoginAction.RESEND and state.phase == WebLoginPhase.CODE:
+                    event = (WebLoginAction.RESEND, None)
+                elif op == WebLoginAction.CODE and state.phase == WebLoginPhase.CODE:
+                    if not isinstance(value, str) or not value.strip() or len(value.encode('UTF-8')) > 256:
+                        raise Web.LoginError(WebLoginError.BAD_REQUEST)
+                    event = (WebLoginAction.CODE, value.strip())
+                elif op == WebLoginAction.PASSWORD and state.phase == WebLoginPhase.PASSWORD:
+                    if not isinstance(value, str) or not value or len(value.encode('UTF-8')) > 1024:
+                        raise Web.LoginError(WebLoginError.BAD_REQUEST)
+                    event = (WebLoginAction.PASSWORD, value)
+                else:
+                    raise Web.LoginError(WebLoginError.STALE_ATTEMPT, 409)
+            future = self.loop.create_future()
+            self.inputs.put_nowait((event[0], event[1], future))
+            await future
+            return self.snapshot()
+
+        async def drive(self) -> None:
+            """在事件循环上驱动网页登录状态机。"""
+            state = self.state
+            await self.connect()
+            try:
+                me = await self.client.get_me()
+            except pyrogram.errors.Unauthorized:
+                await self.terminate()
+                state.phase = WebLoginPhase.REQUIRED
+                state.error = None
+            except Exception as e:  # noqa: BLE001.
+                await self.terminate()
+                state.phase = WebLoginPhase.UNAVAILABLE
+                state.error = Web.WebLogin.error_code(e)
+                log.warning(_('Telegram connection check failed due to "{error}".').format(error=e))
+            else:
+                if isinstance(me, pyrogram.types.User):
+                    await self.finish(me)
+                    return
+                await self.terminate()
+                state.phase = WebLoginPhase.SETUP
+                return
+
+            qr_login = None
+            qr_task = None
+            while True:
+                action, value, future = await self.inputs.get()
+                state.touched = time.monotonic()
+                try:
+                    if action == WebLoginEvent.RETRY:
+                        state.phase = WebLoginPhase.REQUIRED
+                        state.error = None
+                    elif action == WebLoginAction.START:
+                        method, phone = value
+                        await self.connect()
+                        state.attempt = secrets.token_urlsafe(24)
+                        state.mode = method
+                        state.error = None
+                        if method == WebLoginMethod.QR:
+                            qr_login = QRLogin(self.client, [])
+                            qr_task = self.loop.create_task(self.wait_qr(qr_login))
+                            state.phase = WebLoginPhase.STARTING
+                        else:
+                            sent_code = await self.client.send_code(phone)
+                            state.phone = phone
+                            state.phone_code_hash = sent_code.phone_code_hash
+                            state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
+                            state.length = getattr(sent_code, 'length', None)
+                            state.resend_at = None
+                            state.phase = WebLoginPhase.CODE
+                    elif action == WebLoginEvent.QR_FAILED:
+                        qr_task = None
+                        state.error = Web.WebLogin.error_code(value)
+                        state.phase = WebLoginPhase.UNAVAILABLE
+                        state.attempt = ''
+                        await self.terminate()
+                    elif action == WebLoginAction.CANCEL:
+                        if qr_task is not None:
+                            qr_task.cancel()
+                            await asyncio.gather(qr_task, return_exceptions=True)
+                        qr_task = None
+                        qr_login = None
+                        state.attempt = ''
+                        state.qr_svg = ''
+                        state.token = ''
+                        state.error = None
+                        state.phase = WebLoginPhase.REQUIRED
+                        await self.terminate()
+                    elif action == WebLoginAction.RESEND:
+                        if state.resend_at and time.time() < state.resend_at:
+                            raise Web.LoginError(WebLoginError.RESEND_UNAVAILABLE, 409)
+                        sent_code = await self.client.send_code(state.phone)
+                        state.phone_code_hash = sent_code.phone_code_hash
+                        state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
+                        state.length = getattr(sent_code, 'length', None)
+                        state.resend_at = None
+                        state.error = None
+                    elif action in (WebLoginEvent.QR_RESULT, WebLoginAction.CODE, WebLoginAction.PASSWORD):
+                        if action == WebLoginEvent.QR_RESULT:
+                            qr_task = None
+                            signed_in = value
+                        elif action == WebLoginAction.CODE:
+                            signed_in = await self.client.sign_in(
+                                state.phone,
+                                state.phone_code_hash,
+                                value
+                            )
+                        else:
+                            signed_in = await self.client.check_password(value)
+                        if isinstance(signed_in, pyrogram.types.TermsOfService):
+                            await self.client.accept_terms_of_service(signed_in.id)
+                            signed_in = await self.client.get_me()
+                        if not isinstance(signed_in, pyrogram.types.User):
+                            raise Web.LoginError(WebLoginError.SIGNUP_UNSUPPORTED)
+                        await self.finish(signed_in)
+                    state.step += 1
+                except pyrogram.errors.SessionPasswordNeeded:
+                    state.phase = WebLoginPhase.PASSWORD
+                    state.error = None
+                    state.step += 1
+                    try:
+                        state.password_hint = await self.client.get_password_hint()
+                    except Exception:  # noqa: noqa.
+                        state.password_hint = ''
+                except Web.LoginError as e:
+                    state.error = e.code
+                    if e.code == WebLoginError.FLOOD_WAIT:
+                        now = time.monotonic()
+                        state.flood_until = max(state.flood_until, now + 60)
+                except Exception as e:  # noqa: noqa.
+                    code = Web.WebLogin.error_code(e)
+                    state.error = code
+                    if code == WebLoginError.FLOOD_WAIT:
+                        state.flood_until = max(
+                            state.flood_until,
+                            time.monotonic() + max(1, getattr(e, 'value', 60))
+                        )
+                    log.warning(_('Telegram login step failed due to "{error}".').format(error=e))
+                finally:
+                    if future is not None and not future.done():
+                        future.set_result(None)
+
+        async def wait_qr(self, qr_login: QRLogin) -> None:
+            """生成二维码并循环等待扫码,过期或超时自动刷新。"""
+            state = self.state
+            while True:
+                try:
+                    await qr_login.recreate()
+                    state.token = getattr(qr_login, 'url', '')
+                    state.qr_svg = Web.WebLogin.make_qr_svg(state.token) if state.token else ''
+                    expires = getattr(qr_login.r, 'expires', None)
+                    state.expires = float(expires) if expires else time.time() + 35
+                    state.server_time = time.time()
+                    state.error = None
+                    state.phase = WebLoginPhase.QR
+                    state.step += 1
+                    signed_in = await qr_login.wait(timeout=35 if expires is None else None)
+                except asyncio.CancelledError:
+                    return
+                except (asyncio.TimeoutError, pyrogram.errors.AuthTokenExpired):
+                    continue
+                except Exception as e:  # noqa: BLE001.
+                    await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
+                    return
+                if signed_in is not None:
+                    await self.inputs.put((WebLoginEvent.QR_RESULT, signed_in, None))
+                    return
+
+        async def connect(self) -> None:
+            """按实际连接状态建立连接,兼容重复connect异常。"""
+            if self.client.is_connected:
+                return
+            try:
+                await self.client.connect()
+            except Exception as e:  # noqa: BLE001.
+                if 'already connected' not in str(e).lower():
+                    raise
+
+        async def terminate(self) -> None:
+            """保存会话并断开连接,把客户端还原到start()可接管的干净状态。"""
+            if not self.client.is_connected:
+                return
+            try:
+                await self.client.storage.save()  # 落盘会话,确保重启后授权仍有效。
+            except Exception:  # noqa: noqa.
+                log.debug(_('Failed to save the session during web login.'))
+            try:
+                await self.client.disconnect()  # 停止session的收发与心跳worker。
+            except Exception:  # noqa: noqa.
+                log.debug(_('Failed to disconnect the client during web login.'))
+
+        async def finish(self, user: pyrogram.types.User) -> None:
+            """保存会话并放行主启动流程,初始化交由Client.start()统一完成。"""
+            state = self.state
+            await self.terminate()
+            state.user = user
+            state.account = {
+                'id': str(user.id),
+                'name': user.full_name or str(user.id)
+            }
+            state.phase = WebLoginPhase.CONNECTED
+            state.error = None
+            state.attempt = ''
+            state.qr_svg = ''
+            state.token = ''
+            state.granted = True
+            state.authorized = True
+            state.done.set()
+            log.info(_('Telegram login succeeded as "{name}".').format(name=state.account['name']))

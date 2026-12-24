@@ -90,20 +90,21 @@ from trmd.utils import (
 )
 from trmd.enums import (
     Issues,
+    WebMeta,
     BotButton,
     BotMessage,
+    NoticeType,
     BotStepText,
     UploadStatus,
     DownloadType,
     KeywordFilter,
-    DateRangeFilter,
-    DownloadTypeFilter,
-    NoticeType,
     BotStepKeyword,
     BotCommandText,
     BotCallbackText,
+    DateRangeFilter,
     CalenderKeyboard,
-    BotCallbackPrefix
+    BotCallbackPrefix,
+    DownloadTypeFilter
 )
 
 
@@ -1169,7 +1170,7 @@ class Bot:
             )
         ]
         if web is not None:
-            web_link: str = f'{web.protocol}://{web.LOCAL_IP}:{web.port}'
+            web_link: str = f'{WebMeta.PROTOCOL}://{web.LOCAL_IP}:{web.port}'
             login_link: str = f'{web_link}/login?token={web.token}'
             blocks.append(pyrogram.types.InputRichBlockSectionHeading(
                 text=_('🌐Web configuration'),

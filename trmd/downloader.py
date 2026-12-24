@@ -3089,7 +3089,11 @@ class TRMDDownloader(Bot):
         console.log(notice, style='#FF4689')
 
     async def __download_media_from_links(self) -> None:
-        await self.app.client.start(use_qr=await get_login_method(self.app.client.storage.database))
+        # 先启动网页面板,让首次授权在网页完成;面板不可用时回退原有终端登录。
+        if self.web.start():
+            await self.app.client.authorize_web(self.web.login)
+        else:
+            await self.app.client.start(use_qr=await get_login_method(self.app.client.storage.database))
         # 打开网页记录数据库,保存目录使用telegram的会话目录;打开失败时放弃记录功能,不影响下载与上传。
         self.storage_database = build_storage_database(work_directory=self.app.user_config.work_directory)
         if not await self.storage_database.open():
