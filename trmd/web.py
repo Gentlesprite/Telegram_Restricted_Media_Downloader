@@ -1815,7 +1815,14 @@ class Web:
                 state.next_phone = now + 30
             elif phone:
                 raise LoginError(WebLoginError.BAD_REQUEST)
-            event = (WebLoginAction.START, (method, phone))
+            # 立即进入starting过渡态并返回快照,由drive后台执行connect/send_code,
+            # 前端先显示"正在发送验证码"中间态,避免乐观跳验证码页后再被错误弹回。
+            state.attempt = secrets.token_urlsafe(24)
+            state.mode = method
+            state.error = None
+            state.phase = WebLoginPhase.STARTING
+            self.inputs.put_nowait((WebLoginAction.START, (method, phone), None))
+            return self.login_snapshot()
         else:
             if (not state.attempt or payload.get('attempt') != state.attempt
                     or type(payload.get('step')) is not int or payload.get('step') != state.step):
@@ -1877,21 +1884,24 @@ class Web:
                     state.error = None
                 elif action == WebLoginAction.START:
                     method, phone = value
-                    await self.connect()
-                    state.attempt = secrets.token_urlsafe(24)
-                    state.mode = method
-                    state.error = None
-                    if method == WebLoginMethod.QR:
-                        qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
-                        state.phase = WebLoginPhase.STARTING
-                    else:
-                        sent_code = await self.client.send_code(phone)
-                        state.phone = phone
-                        state.phone_code_hash = sent_code.phone_code_hash
-                        state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
-                        state.length = getattr(sent_code, 'length', None)
-                        state.resend_at = None
-                        state.phase = WebLoginPhase.CODE
+                    try:
+                        await self.connect()
+                        if method == WebLoginMethod.QR:
+                            qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
+                        else:
+                            sent_code = await self.client.send_code(phone)
+                            state.phone = phone
+                            state.phone_code_hash = sent_code.phone_code_hash
+                            state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
+                            state.length = getattr(sent_code, 'length', None)
+                            state.resend_at = None
+                            state.phase = WebLoginPhase.CODE
+                    except BaseException:
+                        # 启动失败(connect/send_code异常或取消)清理attempt并回退phase,
+                        # 否则残留attempt会让后续START一直被判LOGIN_BUSY。
+                        state.attempt = ''
+                        state.phase = WebLoginPhase.REQUIRED
+                        raise
                 elif action == WebLoginEvent.QR_FAILED:
                     qr_task = None
                     if isinstance(value, SessionPasswordNeeded):

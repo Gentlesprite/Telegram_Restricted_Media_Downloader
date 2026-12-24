@@ -2851,7 +2851,7 @@ function tgHtmlPasswordStage(state) {
         + '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>';
 }
 
-function tgHtmlSimpleStage(phase) {
+function tgHtmlSimpleStage(phase, state) {
     var art = tgHtmlArt('img/logo.png', false);
     var titles = {
         setup: 'API not configured',
@@ -2873,7 +2873,8 @@ function tgHtmlSimpleStage(phase) {
             + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
             + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
     }
-    return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>';
+    return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
+        + (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : '');
 }
 
 function tgRender(state) {
@@ -2899,7 +2900,7 @@ function tgRender(state) {
     } else if (stage === 'password') {
         box.innerHTML = tgHtmlPasswordStage(state);
     } else {
-        box.innerHTML = tgHtmlSimpleStage(phase);
+        box.innerHTML = tgHtmlSimpleStage(phase, state);
     }
     var error = tgError || (state.error && state.error !== 'flood_wait' ? tgErrorText(state.error) : '');
     if (error) {
