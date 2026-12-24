@@ -28,16 +28,13 @@ from pyrogram import (
     utils
 )
 from pyrogram.crypto import aes
-from pyrogram.qrlogin import QRLogin
 from pyrogram.raw.core import TLObject
-from pyrogram.errors.exceptions import PhoneNumberInvalid
 from pyrogram.session import (
     Auth,
     Session
 )
 from pyrogram.errors import (
     FloodWait,
-    AuthTokenExpired,
     FloodPremiumWait,
     AuthBytesInvalid,
     VolumeLocNotFound,
@@ -55,24 +52,14 @@ from pyrogram.file_id import (
 
 from trmd import (
     log,
-    console,
-    __version__,
-    DOWNLOAD_TIMEOUT,
-    SOFTWARE_SHORT_NAME
+    DOWNLOAD_TIMEOUT
 )
-from trmd.utils import (
-    ainput,
-    clear_terminal_line,
-    AdjustableSemaphore
-)
+from trmd.utils import AdjustableSemaphore
 from trmd.enums import (
     WaitingKind,
     DownloadType
 )
-from trmd.stdio import (
-    MetaData,
-    ConnectionStatus
-)
+from trmd.stdio import ConnectionStatus
 from trmd.language import _
 
 
@@ -96,287 +83,6 @@ class TRMDClient(pyrogram.Client):
     async def authorize(self) -> pyrogram.types.User:
         if self.bot_token:
             return await self.sign_in_bot(self.bot_token)
-
-        console.print(
-            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})').format(
-                app_name=SOFTWARE_SHORT_NAME,
-                version=__version__,
-                kurigram_version=pyrogram.__version__
-            ))
-        console.print(
-            _(
-                'Kurigram is free software and comes with ABSOLUTELY NO WARRANTY. Licensed under the terms of the {license}.'
-            ).format(license=pyrogram.__license__))
-        while True:
-            try:
-                while True:
-                    value = (await ainput(
-                        _('Enter your 「phone number」 (the [#6a2c70]phone number[/#6a2c70] must start with [#b83b5e]「+region」[/#b83b5e]! '
-                          'e.g.: [#f08a5d]+86[/#f08a5d][#f9ed69]15000000000[/#f9ed69]):'))).strip()
-                    if not value.startswith('+'):
-                        log.warning(
-                            _('Unexpected parameter "{value}", the phone number must start with 「+region」!').format(
-                                value=value
-                            ))
-                        continue
-                    if len(value) < 8 or len(value) > 16:
-                        log.warning(_('Unexpected parameter "{value}", invalid phone number!').format(value=value))
-                        continue
-                    if not value:
-                        continue
-
-                    confirm = (await ainput(
-                        _('Is the entered 「{value}」 [#B1DB74]correct[/#B1DB74]? - 「y|n」 (default y):').format(
-                            value=value
-                        ))).strip().lower()
-                    if confirm in ('y', ''):
-                        break
-                    elif confirm == 'n':
-                        continue
-                    else:
-                        log.warning(_('Unexpected parameter "{confirm}", supported values - 「y|n」').format(
-                            confirm=confirm
-                        ))
-                self.phone_number = value
-                sent_code = await self.send_code(self.phone_number)
-            except pyrogram.errors.BadRequest as e:
-                console.print(_(e.MESSAGE))
-                self.phone_number = None
-            except (pyrogram.errors.PhoneNumberInvalid, AttributeError) as e:
-                self.phone_number = None
-                log.error(_('Invalid 「phone number」 due to "{error}", please re-enter.').format(
-                    error=_(e.MESSAGE)
-                ))
-            else:
-                break
-        if sent_code.type == pyrogram.enums.SentCodeType.SETUP_EMAIL_REQUIRED:
-            console.print(_('「Set up email」is required to complete authorization.'))
-
-            while True:
-                try:
-                    while True:
-                        email = await ainput(_('Enter the 「email」:'))
-                        if not email:
-                            continue
-                        confirm = (await ainput(_('Is the entered 「{email}」 correct? - 「y|n」 (default y):').format(
-                            email=email
-                        ))).strip().lower()
-                        if confirm in ('y', ''):
-                            break
-                        elif confirm == 'n':
-                            continue
-                        else:
-                            log.warning(_('Unexpected parameter "{confirm}", supported values - 「y|n」').format(
-                                confirm=confirm
-                            ))
-                    await self.invoke(
-                        raw.functions.account.SendVerifyEmailCode(
-                            purpose=raw.types.EmailVerifyPurposeLoginSetup(
-                                phone_number=self.phone_number,
-                                phone_code_hash=sent_code.phone_code_hash
-                            ),
-                            email=email
-                        )
-                    )
-
-                    email_code = await ainput(_('Enter the 「verification code」:'))
-
-                    email_sent_code = await self.invoke(
-                        raw.functions.account.VerifyEmail(
-                            purpose=raw.types.EmailVerifyPurposeLoginSetup(
-                                phone_number=self.phone_number,
-                                phone_code_hash=sent_code.phone_code_hash
-                            ),
-                            verification=raw.types.EmailVerificationCode(code=email_code)
-                        )
-                    )
-
-                    if isinstance(email_sent_code, raw.types.account.EmailVerifiedLogin):
-                        if isinstance(email_sent_code.sent_code, raw.types.auth.SentCodePaymentRequired):
-                            raise pyrogram.errors.Unauthorized(_(
-                                'You need to pay {amount}{currency} or purchase premium to continue authorization '
-                                'process, which is currently not supported by Kurigram.').format(
-                                amount=email_sent_code.sent_code.amount,
-                                currency=email_sent_code.sent_code.currency
-                            ))
-                except pyrogram.errors.BadRequest as e:
-                    console.print(_(e.MESSAGE))
-                else:
-                    break
-
-        else:
-            sent_code_descriptions = {
-                pyrogram.enums.SentCodeType.APP: 'Telegram app',
-                pyrogram.enums.SentCodeType.SMS: 'SMS',
-                pyrogram.enums.SentCodeType.CALL: 'phone call',
-                pyrogram.enums.SentCodeType.FLASH_CALL: 'phone flash call',
-                pyrogram.enums.SentCodeType.FRAGMENT_SMS: 'Fragment SMS',
-                pyrogram.enums.SentCodeType.EMAIL_CODE: 'email code'
-            }
-
-            console.print(
-                _('[#f08a5d]「Verification code」[/#f08a5d] sent via [#f9ed69]「{code_type}」[/#f9ed69].').format(
-                    code_type=sent_code_descriptions[sent_code.type]
-                ))
-
-        while True:
-            if not self.phone_code:
-                self.phone_code = (
-                    await ainput(_('Enter the received [#f08a5d]「verification code」[/#f08a5d]:'))).strip()
-
-            try:
-                signed_in = await self.sign_in(self.phone_number, sent_code.phone_code_hash, self.phone_code)
-            except pyrogram.errors.BadRequest as e:
-                console.print(_(e.MESSAGE))
-                self.phone_code = None
-            except pyrogram.errors.SessionPasswordNeeded:
-                console.print(
-                    _('[#f08a5d]「Two-step verification」[/#f08a5d] is enabled for this account; the [#f9ed69]「password」[/#f9ed69] is required.'))
-
-                while True:
-                    console.print(_('Password hint: {hint}').format(hint=await self.get_password_hint()))
-
-                    if not self.password:
-                        self.password = await ainput(
-                            _('Enter the [#f9ed69]「password」[/#f9ed69] for [#f08a5d]「two-step verification」[/#f08a5d] (empty means [#FF4689]forgot password[/#FF4689]):'))
-
-                    try:
-                        if not self.password:
-                            email_pattern = await self.send_recovery_code()
-                            console.print(
-                                _('[#f08a5d]「Recovery code」[/#f08a5d] sent to email [#f9ed69]「{email_pattern}」[/#f9ed69].').format(
-                                    email_pattern=email_pattern
-                                ))
-
-                            while True:
-                                recovery_code = await ainput(
-                                    _('Enter the [#f08a5d]「recovery code」[/#f08a5d]:'))
-
-                                try:
-                                    return await self.recover_password(recovery_code)
-                                except pyrogram.errors.BadRequest as e:
-                                    console.print(_(e.MESSAGE))
-                                except Exception as _e:
-                                    console.print_exception()
-                                    raise
-                        else:
-                            return await self.check_password(self.password)
-                    except pyrogram.errors.BadRequest as e:
-                        console.print(_(e.MESSAGE))
-                        self.password = None
-            else:
-                break
-
-        if isinstance(signed_in, pyrogram.types.User):
-            return signed_in
-
-        while True:
-            first_name = (await ainput(_('Enter the [#f08a5d]「first name」[/#f08a5d]:'))).strip()
-            last_name = (await ainput(_('Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip):'))).strip()
-
-            try:
-                signed_up = await self.sign_up(
-                    self.phone_number,
-                    sent_code.phone_code_hash,
-                    first_name,
-                    last_name
-                )
-            except pyrogram.errors.BadRequest as e:
-                console.print(_(e.MESSAGE))
-            else:
-                break
-
-        if isinstance(signed_in, pyrogram.types.TermsOfService):
-            console.print('\n' + signed_in.text + '\n')
-            await self.accept_terms_of_service(signed_in.id)
-
-        return signed_up
-
-    async def authorize_qr(self, except_ids: list[int] | None = None) -> pyrogram.types.User:
-        qr_login = QRLogin(self, except_ids or [])
-        await qr_login.recreate()
-
-        console.print(
-            _('Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})').format(
-                app_name=SOFTWARE_SHORT_NAME,
-                version=__version__,
-                kurigram_version=pyrogram.__version__
-            ))
-        console.print(
-            _(
-                'Kurigram is free software and comes with ABSOLUTELY NO WARRANTY. Licensed under the terms of the {license}.'
-            ).format(license=pyrogram.__license__))
-        log.info(_('Waiting for QR code being scanned.'))
-        qr_line_count = 0  # 记录二维码、扫码提示与操作路径提示占用的终端行数,刷新时只清理这块区域。
-
-        while True:
-            try:
-                clear_terminal_line(qr_line_count)
-
-                qr_text = MetaData.qr_terminal_str(qr_login.url)
-                console.print(qr_text, justify='center', soft_wrap=True)
-                scan_notice = _('Please scan the [#ff6b81]「QR code」[/#ff6b81] to login')
-                console.print(scan_notice, justify='center', soft_wrap=True)
-                path_notice = _('[#b83b5e]Settings[/#b83b5e] -> [#f08a5d]Devices[/#f08a5d] -> [#f9ed69]Add Device[/#f9ed69]')  # @formatter:off
-                console.print(path_notice, justify='center', soft_wrap=True)
-                qr_line_count = len(qr_text.splitlines()) + len(scan_notice.splitlines()) + len(path_notice.splitlines())  # @formatter:off
-
-                if getattr(qr_login.r, 'expires', None) is None:  # LoginTokenMigrateTo无expires,使用固定超时避免库报错。
-                    signed_in = await qr_login.wait(timeout=35)
-                else:
-                    signed_in = await qr_login.wait()
-
-                if signed_in:
-                    clear_terminal_line(qr_line_count)
-                    full_name = signed_in.full_name
-                    log.info(_('Logged in successfully as "{name}".').format(name=full_name))
-                    console.log(_('Logged in successfully as "{name}".').format(name=full_name), style='#B1DB74')
-                    return signed_in
-            except asyncio.TimeoutError:
-                log.debug(_('Recreating QR code.'))
-                await qr_login.recreate()
-            except AuthTokenExpired:
-                log.debug(_('Auth token expired. Recreating QR code.'))
-                await qr_login.recreate()
-            except pyrogram.errors.SessionPasswordNeeded:
-                clear_terminal_line(qr_line_count)
-                console.print(
-                    _('[#f08a5d]「Two-step verification」[/#f08a5d] is enabled for this account; the [#f9ed69]「password」[/#f9ed69] is required.'))
-
-                while True:
-                    console.print(_('Password hint: {hint}').format(hint=await self.get_password_hint()))
-
-                    if not self.password:
-                        self.password = await ainput(
-                            _('Enter the [#f9ed69]「password」[/#f9ed69] for [#f08a5d]「two-step verification」[/#f08a5d] (empty means [#FF4689]forgot password[/#FF4689]):'),
-                            password=self.hide_password
-                        )
-
-                    try:
-                        if not self.password:
-                            email_pattern = await self.send_recovery_code()
-                            console.print(
-                                _('[#f08a5d]「Recovery code」[/#f08a5d] sent to email [#f9ed69]「{email_pattern}」[/#f9ed69].').format(
-                                    email_pattern=email_pattern
-                                ))
-
-                            while True:
-                                recovery_code = await ainput(_('Enter the [#f08a5d]「recovery code」[/#f08a5d]:'))
-
-                                try:
-                                    return await self.recover_password(recovery_code)
-                                except pyrogram.errors.BadRequest as e:
-                                    console.print(_(e.MESSAGE))
-                                except Exception as e:
-                                    log.exception(e)
-                                    raise
-                        else:
-                            return await self.check_password(self.password)
-                    except pyrogram.errors.BadRequest as e:
-                        console.print(_(e.MESSAGE))
-                        self.password = None
-            else:
-                break
 
     @staticmethod
     async def authorize_web(login) -> pyrogram.types.User:

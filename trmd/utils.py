@@ -14,7 +14,6 @@ import random
 import sqlite3
 import asyncio
 import logging
-import threading
 import subprocess
 
 from collections import deque
@@ -45,7 +44,6 @@ from pyrogram.errors.exceptions.bad_request_400 import MsgIdInvalid
 from trmd.language import _
 from trmd import (
     log,
-    console,
     __update_date__,
     PLATFORM,
     FILE_LOG_LEVEL,
@@ -96,15 +94,6 @@ def get_terminal_width() -> int:
     except OSError:
         pass
     return terminal_width
-
-
-def clear_terminal_line(line_count: int) -> None:
-    if line_count:
-        sys.stdout.write(f'\x1b[{line_count}A')
-        for __ in range(line_count):
-            sys.stdout.write('\x1b[2K\n')
-        sys.stdout.write(f'\x1b[{line_count}A')
-        sys.stdout.flush()
 
 
 def truncate_display_filename(file_name: str) -> Text:
@@ -724,79 +713,7 @@ def get_local_ip() -> str:
     return '127.0.0.1'
 
 
-async def ainput(prompt: str = '', password: bool = False) -> str:  # noqa.
-    def __set_result(
-            _future: asyncio.Future,
-            _value: Optional[str],
-            _error: Optional[BaseException]
-    ) -> None:
-        if _future.done():
-            return
-        try:
-            if _error is None:
-                _future.set_result(_value)
-            else:
-                _future.set_exception(_error)
-        except BaseException as e:
-            if not _future.done():
-                _future.set_exception(e)
 
-    def __ainput_worker(  # noqa.
-            _future: asyncio.Future,
-            _prompt: str,
-            _password: bool,
-            _loop: asyncio.AbstractEventLoop
-    ) -> None:
-        value = None
-        error = None
-        try:
-            value = console.input(_prompt, password=_password)
-        except BaseException as e:
-            error = e
-        try:
-            _loop.call_soon_threadsafe(__set_result, _future, value, error)
-        except BaseException:  # noqa.
-            pass
-
-    loop = asyncio.get_running_loop()
-    future = loop.create_future()
-    threading.Thread(
-        target=__ainput_worker,
-        args=(future, prompt, password, loop),
-        daemon=True
-    ).start()
-    return await future
-
-
-async def get_login_method(session_path: Union[str, os.PathLike]) -> bool:
-    """根据会话状态询问登录方式,返回是否使用二维码。"""
-    need_choice = not os.path.isfile(session_path)
-    if not need_choice:  # 会话文件存在但用户ID为空或0时仍是未登录状态。
-        try:
-            connection = sqlite3.connect(str(session_path))
-            try:
-                row = connection.execute('SELECT user_id FROM sessions LIMIT 1').fetchone()  # noqa.
-            finally:
-                connection.close()
-            need_choice = row is None or not row[0]
-        except sqlite3.OperationalError:
-            need_choice = True
-    if need_choice:
-        while True:
-            choice = (await ainput(_('1. Phone number (default)\n2. QR code\n🔑 Choose login method:'))).strip()
-            if choice in ('1', ''):
-                use_qr = False
-            elif choice == '2':
-                use_qr = True
-            else:
-                log.warning(_('Unexpected parameter "{choice}", supported values - 「{valid_format}」!').format(
-                    choice=choice,
-                    valid_format='1|2'
-                ))
-                continue
-            log.info(_('Login method: QR code.') if use_qr else _('Login method: Phone number.'))
-            return use_qr
-    return True
 
 
 async def delete_own_message(

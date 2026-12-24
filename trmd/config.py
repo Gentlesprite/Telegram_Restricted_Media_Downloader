@@ -652,7 +652,7 @@ class WebConfig:
             config['links'] = links or None
 
         save_directory: str = str(payload.get('save_directory') or '').strip().strip('"')
-        if not Validator.is_valid_save_directory(save_directory, interactive=False):
+        if not Validator.is_valid_save_directory(save_directory):
             errors['save_directory'] = 'invalid_save_directory'
         else:
             config['save_directory'] = save_directory

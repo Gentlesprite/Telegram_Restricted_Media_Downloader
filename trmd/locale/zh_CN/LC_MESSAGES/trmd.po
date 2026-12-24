@@ -203,74 +203,11 @@ msgstr "如果无法正常下载,请尝试不使用中文路径后重试。"
 msgid "When manually editing config.yaml, api_id must be quoted!"
 msgstr "手动编辑config.yaml时,api_id需要有引号!"
 
-msgid "Please configure the proxy!"
-msgstr "请配置代理!"
-
-msgid "Proxy username or password not entered!"
-msgstr "代理账号或密码未输入!"
-
 msgid "Unknown"
 msgstr "未知"
 
 msgid "None"
 msgstr "无"
-
-msgid "Switch account? - 「y|n」(default n):"
-msgstr "是否需要切换账号? - 「y|n」(默认n):"
-
-msgid "Enter 「session_directory」, the directory for sessions (can be 「an empty directory」 or 「an already logged-in session directory」):"
-msgstr "请输入「会话文件目录」(可为「空目录」,也可为「已登录的会话文件目录」):"
-
-msgid "Enable 「the bot」 (requires bot_token)? - 「y|n」(default n):"
-msgstr "是否启用「机器人」(需要提供bot_token)? - 「y|n」(默认n):"
-
-msgid "Enter 「the username」:"
-msgstr "请输入「账号」:"
-
-msgid "Enter 「the password」:"
-msgstr "请输入「密码」:"
-
-msgid "No previous record, set to the default directory."
-msgstr "没有上一次的记录,已设置为默认目录。"
-
-msgid "No need to switch 「account」."
-msgstr "用户不需要切换「账号」。"
-
-msgid "Will switch 「account」."
-msgstr "用户需要切换「账号」。"
-
-msgid "Set to not enable 「the bot」."
-msgstr "已设置为不启用「机器人」。"
-
-msgid "Please configure 「bot_token」."
-msgstr "请配置「bot_token」。"
-
-msgid "Set 「is_shutdown」 to 「y」, the system will shut down after download!"
-msgstr "已设置「is_shutdown」为:「y」,下载完成后将自动关机!"
-
-msgid "Set 「is_shutdown」 to 「n」"
-msgstr "已设置「is_shutdown」为:「n」"
-
-msgid "Set to:「proxy requires authentication」"
-msgstr "已设置为:「代理需要认证」"
-
-msgid "Set to:「proxy does not require authentication」"
-msgstr "已设置为:「代理不需要认证」"
-
-msgid "(default n)"
-msgstr "(默认n)"
-
-msgid "(default 3)"
-msgstr "(默认3)"
-
-msgid "(default 5)"
-msgstr "(默认5)"
-
-msgid "(default is all supported download types)"
-msgstr "(默认为所有已支持的下载类型)"
-
-msgid "(bot configured, this step can be skipped)"
-msgstr "(检测到已配置机器人,此步骤可忽略)"
 
 msgid "Show available commands.\n`/help`"
 msgstr "展示可用命令。\n`/help`"
@@ -673,42 +610,6 @@ msgstr "\n关机已被用户取消!"
 
 msgid "Split archive \"{filename}\" detected; the original filename was kept to preserve volume references. Handle name conflicts manually."
 msgstr "检测到分卷压缩包\"{filename}\",为保留分卷关联已保留原始文件名,如遇命名冲突请手动处理。"
-
-msgid "Unexpected parameter \"{value}\", the phone number must start with 「+region」!"
-msgstr "意外的参数:\"{value}\",电话号码需以「+地区」开头!"
-
-msgid "Enter your 「phone number」 (the [#6a2c70]phone number[/#6a2c70] must start with [#b83b5e]「+region」[/#b83b5e]! e.g.: [#f08a5d]+86[/#f08a5d][#f9ed69]15000000000[/#f9ed69]):"
-msgstr "请输入「电话号码」([#6a2c70]电话号码[/#6a2c70]需以[#b83b5e]「+地区」[/#b83b5e]开头!如:[#f08a5d]+86[/#f08a5d][#f9ed69]15000000000[/#f9ed69]):"
-
-msgid "「Set up email」is required to complete authorization."
-msgstr "需要「设置邮箱」以完成授权。"
-
-msgid "Enter the 「email」:"
-msgstr "请输入「邮箱」:"
-
-msgid "Enter the 「verification code」:"
-msgstr "请输入「验证码」:"
-
-msgid "Enter the received [#f08a5d]「verification code」[/#f08a5d]:"
-msgstr "请输入收到的[#f08a5d]「验证码」[/#f08a5d]:"
-
-msgid "[#f08a5d]「Two-step verification」[/#f08a5d] is enabled for this account; the [#f9ed69]「password」[/#f9ed69] is required."
-msgstr "当前登录账号设置了[#f08a5d]「两步验证」[/#f08a5d],需要提供两步验证的[#f9ed69]「密码」[/#f9ed69]。"
-
-msgid "Password hint: {hint}"
-msgstr "密码提示:{hint}"
-
-msgid "Enter the [#f9ed69]「password」[/#f9ed69] for [#f08a5d]「two-step verification」[/#f08a5d] (empty means [#FF4689]forgot password[/#FF4689]):"
-msgstr "输入[#f08a5d]「两步验证」[/#f08a5d]的[#f9ed69]「密码」[/#f9ed69](为空代表[#FF4689]忘记密码[/#FF4689]):"
-
-msgid "Enter the [#f08a5d]「recovery code」[/#f08a5d]:"
-msgstr "请输入[#f08a5d]「恢复代码」[/#f08a5d]:"
-
-msgid "Enter the [#f08a5d]「first name」[/#f08a5d]:"
-msgstr "输入[#f08a5d]「名字」[/#f08a5d]:"
-
-msgid "Enter the [#f9ed69]「last name」[/#f9ed69] (empty to skip):"
-msgstr "输入[#f9ed69]「姓氏」[/#f9ed69](为空代表跳过):"
 
 msgid "Reconnecting"
 msgstr "正在重连"
@@ -1469,9 +1370,6 @@ msgstr "⚠️未知命令\n请查看帮助后重试。"
 msgid "⬇️Error.\n(See the terminal for details)"
 msgstr "⬇️出错了\n(具体原因请前往终端查看报错信息)"
 
-msgid "Please re-enter the download type."
-msgstr "请重新输入下载类型"
-
 msgid "Connection abnormal"
 msgstr "连接异常"
 
@@ -1540,9 +1438,6 @@ msgstr "查看或导出当前下载、上传情况的统计信息。\n`/table`"
 
 msgid "Assign a new download task (see the manual for multiple usages).\n`/download https://t.me/x/x start_id end_id`"
 msgstr "分配新的下载任务(多种使用方式见使用说明)。\n`/download https://t.me/x/x 起始ID 结束ID`"
-
-msgid "\nInput timeout, automatically set to the default value.\n"
-msgstr "\n输入超时,已自动设置为默认值。\n"
 
 msgid "# Config file description"
 msgstr "# 配置文件说明"
@@ -1673,38 +1568,11 @@ msgstr "打开数据库失败,原因:\"{error}\""
 msgid "Failed to open database \"{storage_path}\" due to \"{error}\""
 msgstr "打开数据库\"{storage_path}\"失败,原因:\"{error}\""
 
-msgid "Welcome to [#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})"
-msgstr "欢迎使用[#b4009e]{app_name}[/#b4009e] {version} (Kurigram {kurigram_version})"
-
-msgid "Kurigram is free software and comes with ABSOLUTELY NO WARRANTY. Licensed under the terms of the {license}."
-msgstr "Kurigram是自由软件,不提供任何担保。遵循{license}条款授权。"
-
-msgid "[#f08a5d]「Verification code」[/#f08a5d] sent via [#f9ed69]「{code_type}」[/#f9ed69]."
-msgstr "[#f08a5d]「验证码」[/#f08a5d]已通过[#f9ed69]「{code_type}」[/#f9ed69]发送。"
-
-msgid "Invalid 「phone number」 due to \"{error}\", please re-enter."
-msgstr "「电话号码」错误,请重新输入!原因:\"{error}\""
-
 msgid "Sending \"{query_name}\" request."
 msgstr "正在发送\"{query_name}\"请求。"
 
 msgid "[{client_name}] Unable to call \"{query_name}\" due to \"{error}\", attempting to reconnect."
 msgstr "[{client_name}]由于\"{error}\"导致无法调用\"{query_name}\",正在尝试重连。"
-
-msgid "Unexpected parameter \"{value}\", invalid phone number!"
-msgstr "意外的参数:\"{value}\",电话号码无效!"
-
-msgid "Unexpected parameter \"{confirm}\", supported values - 「y|n」"
-msgstr "意外的参数:\"{confirm}\",支持的参数 - 「y|n」"
-
-msgid "[#f08a5d]「Recovery code」[/#f08a5d] sent to email [#f9ed69]「{email_pattern}」[/#f9ed69]."
-msgstr "[#f08a5d]「恢复代码」[/#f08a5d]已发送到邮箱[#f9ed69]「{email_pattern}」[/#f9ed69]。"
-
-msgid "Is the entered 「{value}」 [#B1DB74]correct[/#B1DB74]? - 「y|n」 (default y):"
-msgstr "所输入的「{value}」是否[#B1DB74]正确[/#B1DB74]? - 「y|n」(默认y):"
-
-msgid "Is the entered 「{email}」 correct? - 「y|n」 (default y):"
-msgstr "所输入的「{email}」是否正确? - 「y|n」(默认y):"
 
 msgid "\"{origin_file}\" does not exist or is not a file."
 msgstr "\"{origin_file}\"不存在或不是一个文件。"
@@ -2084,123 +1952,6 @@ msgstr "意外的参数:\"{api_id}\",不是「纯数字」请重新输入!"
 msgid "Unexpected parameter \"{api_id}\" may be 「api_hash」, please enter the correct 「api_id」!"
 msgstr "意外的参数,填写的\"{api_id}\"可能是「api_hash」,请填入正确的「api_id」!"
 
-msgid "Directory \"{save_directory}\" does not exist, create it? - 「y|n」(default y):"
-msgstr "目录:\"{save_directory}\"不存在,是否创建? - 「y|n」(默认y):"
-
-msgid "Directory \"{save_directory}\" created successfully"
-msgstr "成功创建目录:\"{save_directory}\""
-
-msgid "Unexpected parameter \"{question}\", supported values - 「y|n」"
-msgstr "意外的参数:\"{question}\",支持的参数 - 「y|n」"
-
-msgid "System proxy \"{proxy_info}\" detected, auto-fill? - 「y|n」(default y):"
-msgstr "获取到系统代理\"{proxy_info}\",是否自动填入? - 「y|n」(默认y):"
-
-msgid "「Exit tip」: save the parameters just entered? - 「{valid_format}」:"
-msgstr "「退出提示」是否需要保存当前已填写的参数? - 「{valid_format}」:"
-
-msgid "Unexpected parameter \"{is_save_config}\", supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{is_save_config}\",支持的参数 - 「{valid_format}」"
-
-msgid "An existing configuration was found. Reconfigure it? (will be backed up) - 「{valid_format}」"
-msgstr "检测到已配置完成的配置文件,是否需要重新配置?(配置文件将自动备份) - 「{valid_format}」"
-
-msgid "Unexpected parameter \"{is_re_config}\", supported values - 「{valid_format}」(default n)"
-msgstr "意外的参数:\"{is_re_config}\",支持的参数 - 「{valid_format}」(默认n)"
-
-msgid "Unexpected parameter \"{is_change_account}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{is_change_account}\",支持的参数 - 「{valid_format}」!"
-
-msgid "Unexpected parameter \"{choice}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{choice}\",支持的参数 - 「{valid_format}」!"
-
-msgid "「session_directory」 set to:{session_directory}."
-msgstr "「会话文件夹的路径」设置为:{session_directory}。"
-
-msgid "Unexpected parameter \"{api_hash}\", not 「a {valid_length}-digit」 「value」, please re-enter!"
-msgstr "意外的参数:\"{api_hash}\",不是一个「{valid_length}位」的「值」!请重新输入!"
-
-msgid "Unexpected parameter \"{enable_bot}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{enable_bot}\",支持的参数 - 「{valid_format}」!"
-
-msgid "Enter the current account 「bot_token」 last record was:「{last_record}」:"
-msgstr "请输入当前账号的「bot_token」上一次的记录是:「{last_record}」:"
-
-msgid "Unexpected parameter \"{bot_token}\", 「bot_token」 must contain \":\", please re-enter!"
-msgstr "意外的参数:\"{bot_token}\",「bot_token」中需要包含\":\",请重新输入!"
-
-msgid "Enter the 「full path」 of the media link file 「links」. Last record:「{last_record}」format - 「{valid_format}」{bot_notice}:"
-msgstr "请输入需要下载的媒体「链接」的「完整路径」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」{bot_notice}:"
-
-msgid "Unexpected parameter \"{links_file_path}\", the file path must end with 「{valid_format}」, please re-enter!"
-msgstr "意外的参数:\"{links_file_path}\",文件路径必须以「{valid_format}」结尾,请重新输入!"
-
-msgid "Unexpected parameter \"{links_file_path}\", the file 「must exist」 (case-sensitive), please re-enter!"
-msgstr "意外的参数:\"{links_file_path}\",文件「必须存在」(区分大小写),请重新输入!"
-
-msgid "Enter 「save_directory」, the directory for saving downloaded media. Last record:「{last_record}」:"
-msgstr "请输入媒体「保存路径」。上一次的记录是:「{last_record}」:"
-
-msgid "Unexpected parameter \"{save_directory}\", the path is a file not a directory, please re-enter!"
-msgstr "意外的参数:\"{save_directory}\",指定的路径是一个文件并非目录,请重新输入!"
-
-msgid "Unexpected parameter \"{save_directory}\", the path is invalid or not a directory, please re-enter!"
-msgstr "意外的参数:\"{save_directory}\",指定的路径无效或不是一个目录,请重新输入!"
-
-msgid "Enter 「max_tasks」, the maximum number of download tasks. Last record:「{last_record}」a high value may cause network issues, default recommended{default_prompt}:"
-msgstr "请输入「最大下载任务数」。上一次的记录是:「{last_record}」,值过高可能会导致网络相关问题,建议默认{default_prompt}:"
-
-msgid "Unexpected parameter \"{max_download_task}\", the task count must be 「a positive integer」, please re-enter!"
-msgstr "意外的参数:\"{max_download_task}\",任务数必须是「正整数」,请重新输入!"
-
-msgid "Enter 「max_retries」, the maximum number of retries on failure. Last record:「{last_record}」{default_prompt}:"
-msgstr "请输入任务失败时「最大重试次数」。上一次的记录是:「{last_record}」{default_prompt}:"
-
-msgid "Unexpected parameter \"{max_retry_count}\", the maximum retries must be 「a positive integer」, please re-enter!"
-msgstr "意外的参数:\"{max_retry_count}\",最大重试次数必须是「正整数」,请重新输入!"
-
-msgid "Enter 「download_type」 to download (space-separated, multiple allowed). Last record:「{last_record}」format - 「{support_dtype}」{default_prompt}:"
-msgstr "输入需要下载的「媒体类型」(以空格分隔可多选)。上一次的记录是:「{last_record}」格式 - 「{support_dtype}」{default_prompt}:"
-
-msgid "Use 「is_shutdown」 to shut down automatically after download? Last record:「{last_record}」 - 「{valid_format}」{default_prompt}:"
-msgstr "下载完成后是否「自动关机」。上一次的记录是:「{last_record}」 - 「{valid_format}」{default_prompt}:"
-
-msgid "Unexpected parameter \"{is_shutdown}\", supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{is_shutdown}\",支持的参数 - 「{valid_format}」"
-
-msgid "Use 「enable_proxy」 to enable the proxy? Last record:「{ep_notice}」format - 「{valid_format}」{default_prompt}:"
-msgstr "是否需要使用「代理」。上一次的记录是:「{ep_notice}」格式 - 「{valid_format}」{default_prompt}:"
-
-msgid "Unexpected parameter \"{enable_proxy}\", please enter a valid value! Supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{enable_proxy}\",请输入有效参数!支持的参数 - 「{valid_format}」!"
-
-msgid "Enter 「scheme」, the proxy protocol. Last record:「{last_record}」format - 「{fmt_valid_format}」:"
-msgstr "请输入「代理类型」。上一次的记录是:「{last_record}」格式 - 「{fmt_valid_format}」:"
-
-msgid "Unexpected parameter \"{scheme}\", please enter a valid proxy scheme! Supported values - 「{fmt_valid_format}」!"
-msgstr "意外的参数:\"{scheme}\",请输入有效的代理类型!支持的参数 - 「{fmt_valid_format}」!"
-
-msgid "Enter 「hostname」, the IP address for the proxy with scheme \"{scheme}\". Last record:「{last_record}」format - 「{valid_format}」:"
-msgstr "请输入代理类型为:\"{scheme}\"的「ip地址」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」:"
-
-msgid "\"{hostname}\" is not 「an IP address」, please enter a valid IPv4 address! Supported values - 「{valid_format}」!"
-msgstr "\"{hostname}\"不是一个「ip地址」,请输入有效的ipv4地址!支持的参数 - 「{valid_format}」!"
-
-msgid "Enter 「port」, the proxy port for IP \"{hostname}\" with scheme \"{scheme}\". Last record:「{last_record}」format - 「{valid_format}」:"
-msgstr "请输入ip地址为:\"{hostname}\",代理类型为:\"{scheme}\"的「代理端口」。上一次的记录是:「{last_record}」格式 - 「{valid_format}」:"
-
-msgid "Unexpected parameter \"{port}\", the port must be between 「{valid_format}」!"
-msgstr "意外的参数:\"{port}\",端口号必须在「{valid_format}」之间!"
-
-msgid "Unexpected parameter \"{port}\", please enter a valid integer! Supported values - 「{valid_format}」"
-msgstr "意外的参数:\"{port}\",请输入一个有效的整数!支持的参数 - 「{valid_format}」"
-
-msgid "Does the proxy require 「authentication」? - 「{valid_format}」(default n):"
-msgstr "代理是否需要「认证」? - 「{valid_format}」(默认n):"
-
-msgid "Unexpected parameter \"{is_proxy}\", supported values - 「{valid_format}」!"
-msgstr "意外的参数:\"{is_proxy}\",支持的参数 - 「{valid_format}」!"
-
 msgid "⬇️Source channel does not exist\n{origin_link}"
 msgstr "⬇️源频道不存在\n{origin_link}"
 
@@ -2320,75 +2071,6 @@ msgstr "区分大小写"
 
 msgid "Case insensitive"
 msgstr "不区分大小写"
-
-msgid "「api_id」 set to: 「{api_id}」"
-msgstr "已设置「api_id」为:「{api_id}」"
-
-msgid "「api_hash」 set to: 「{api_hash}」"
-msgstr "已设置「api_hash」为:「{api_hash}」"
-
-msgid "「bot_token」 set to: 「{bot_token}」"
-msgstr "已设置「bot_token」为:「{bot_token}」"
-
-msgid "「save_directory」 set to: 「{directory}」"
-msgstr "已设置「save_directory」为:「{directory}」"
-
-msgid "「download_type」 set to: 「{dtype}」"
-msgstr "已设置「download_type」为:「{dtype}」"
-
-msgid "Unexpected parameter: \"{download_type}\""
-msgstr "意外的参数:\"{download_type}\""
-
-msgid "{prompt}, supported values - 「{support_dtype}」 (separate multiple with spaces)"
-msgstr "{prompt},支持的参数 - 「{support_dtype}」(以空格分隔可多选)"
-
-msgid "「scheme」 set to: 「{scheme}」"
-msgstr "已设置「scheme」为:「{scheme}」"
-
-msgid "Unable to set automatically, please set manually due to \"{error}\""
-msgstr "无法自动设置!请手动进行设置,原因:\"{error}\""
-
-msgid "Enter 「api_id」, last record: 「{last_record}」:"
-msgstr "请输入「api_id」上一次的记录是:「{last_record}」:"
-
-msgid "「links」 set to: 「{links_file_path}」"
-msgstr "已设置「links」为:「{links_file_path}」"
-
-msgid "Unexpected parameter: \"{links_file_path}\", the file path must end with 「{valid_format}」 and 「must exist」, please re-enter due to \"{error}\""
-msgstr "意外的参数:\"{links_file_path}\",文件路径必须以「{valid_format}」结尾,并且「必须存在」,请重新输入!原因:\"{error}\""
-
-msgid "「max_download_task」 set to: 「{max_tasks}」"
-msgstr "已设置「max_download_task」为:「{max_tasks}」"
-
-msgid "「max_retry_count」 set to: 「{retries}」"
-msgstr "已设置「max_retry_count」为:「{retries}」"
-
-msgid "「enable_proxy」 set to: 「{enable_proxy}」"
-msgstr "已设置「enable_proxy」为:「{enable_proxy}」"
-
-msgid "「hostname」 set to: 「{hostname}」"
-msgstr "已设置「hostname」为:「{hostname}」"
-
-msgid "「port」 set to: 「{port}」"
-msgstr "已设置「port」为:「{port}」"
-
-msgid "System proxy auto-filled 「scheme」 as: 「{value}」"
-msgstr "已从系统代理自动获取「scheme」为:「{value}」"
-
-msgid "Enter 「api_hash」, last record: 「{last_record}」:"
-msgstr "请输入「api_hash」上一次的记录是:「{last_record}」:"
-
-msgid "Unable to create file: \"{links_file_path}\", check permissions due to \"{error}\""
-msgstr "无法创建文件:\"{links_file_path}\",请排查权限问题,原因:\"{error}\""
-
-msgid "System proxy auto-filled 「hostname」 as: 「{value}」"
-msgstr "已从系统代理自动获取「hostname」为:「{value}」"
-
-msgid "{prompt}(default n):"
-msgstr "{prompt}(默认n):"
-
-msgid "System proxy auto-filled 「port」 as: 「{value}」"
-msgstr "已从系统代理自动获取「port」为:「{value}」"
 
 msgid "{text}\n⏳ Scanning all matching messages in this channel, please wait.\n💡 Ignore the frequent request warnings in the terminal, they do not affect the download."
 msgstr "{text}\n⏳需要检索该频道所有匹配的消息,请耐心等待。\n💡请忽略终端中的请求频繁提示,不会影响下载。"
@@ -2884,9 +2566,6 @@ msgstr "实况照片的负偏移量需要file_size"
 
 msgid "Negative offsets are not supported for file ids, pass a Message object instead"
 msgstr "文件ID不支持负偏移量,请改用Message对象"
-
-msgid "You need to pay {amount}{currency} or purchase premium to continue authorization process, which is currently not supported by Kurigram."
-msgstr "需要支付{amount}{currency}或开通会员才能继续授权,当前Kurigram不支持此流程。"
 
 msgid "The file is empty or has invalid format"
 msgstr "文件为空或格式无效"
@@ -3674,24 +3353,6 @@ msgstr "可用{size}"
 msgid "Total {size}"
 msgstr "共{size}"
 
-msgid "Please scan the [#ff6b81]「QR code」[/#ff6b81] to login"
-msgstr "请扫描[#ff6b81]「二维码」[/#ff6b81]登录"
-
-msgid "[#b83b5e]Settings[/#b83b5e] -> [#f08a5d]Devices[/#f08a5d] -> [#f9ed69]Add Device[/#f9ed69]"
-msgstr "[#b83b5e]Settings(设置)[/#b83b5e] -> [#f08a5d]Devices(设备)[/#f08a5d] -> [#f9ed69]Add Device(添加设备)[/#f9ed69]"
-
-msgid "Waiting for QR code being scanned."
-msgstr "等待扫描二维码。"
-
-msgid "Logged in successfully as \"{name}\"."
-msgstr "登录成功,用户:\"{name}\"。"
-
-msgid "Recreating QR code."
-msgstr "正在重新生成二维码。"
-
-msgid "Auth token expired. Recreating QR code."
-msgstr "授权令牌已过期,正在重新生成二维码。"
-
 msgid "The two-step verification password is invalid."
 msgstr "两步验证密码错误。"
 
@@ -3760,15 +3421,6 @@ msgstr "密码已更改。"
 
 msgid "This session was created less than 24 hours ago, try again in {seconds} seconds."
 msgstr "此会话创建不足24小时,请在{seconds}秒后重试。"
-
-msgid "1. Phone number (default)\n2. QR code\n🔑 Choose login method:"
-msgstr "1. 电话号码(默认)\n2. 二维码\n🔑 选择登录方式:"
-
-msgid "Login method: QR code."
-msgstr "登录方式:二维码。"
-
-msgid "Login method: Phone number."
-msgstr "登录方式:电话号码。"
 
 msgid "The bot session does not match the current token, the old session has been deleted and will be reauthorized on startup."
 msgstr "bot会话与当前token不一致,已删除旧会话,待启动时重新授权。"
