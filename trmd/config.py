@@ -590,7 +590,7 @@ class WebConfig:
         self.result: Union[dict, None] = None
 
     def run(self) -> Union[dict, None]:
-        """以配置向导模式启动Web并阻塞等待用户提交或取消。"""
+        """以配置向导模式启动Web并阻塞等待用户提交或取消,提交后保留同一实例供主面板复用。"""
         web = Web(None, config_guide=self)
         MetaData.print_helper()
         MetaData.print_meta()
@@ -601,7 +601,8 @@ class WebConfig:
         except KeyboardInterrupt:
             self.result = None
         finally:
-            web.stop()
+            web.config_guide = None  # 退出向导模式,同一服务与端口继续承载主面板。
+            self.user_config.config_web = web
         return self.result
 
     def finish(self, config: Union[dict, None]) -> None:
