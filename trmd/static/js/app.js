@@ -2701,7 +2701,6 @@ var tgPhone = '';
 var tgCode = '';
 var tgPassword = '';
 var tgShowPassword = false;
-var tgEyes = false;
 var tgPollTimer = 0;
 var tgTickTimer = 0;
 var tgRenderKey = '';
@@ -2762,7 +2761,6 @@ function tgRenderKeyOf(state) {
         state.expires || 0,
         state.error || '',
         tgError,
-        tgEyes ? 1 : 0,
         state.channel || '',
         state.length || 0,
         tgBusy ? 1 : 0
@@ -2840,7 +2838,7 @@ function tgHtmlPasswordStage(state) {
     var summary = state.passwordHint
         ? tgFormat('Your account has two-step verification enabled.\nHint: {hint}', {hint: state.passwordHint})
         : _('Your account has two-step verification enabled.');
-    return tgHtmlArt(tgEyes ? 'img/peek.svg' : 'img/cover.svg', true)
+    return tgHtmlArt('img/key.svg', true)
         + '<h1>' + tgEsc(_('Two-step verification')) + '</h1>'
         + '<p class="tg-auth-summary">' + tgEsc(summary) + '</p>'
         + '<div class="tg-auth-fields">'
@@ -3114,7 +3112,6 @@ async function tgOnClick(event) {
         tgAct({action: 'password', value: tgPassword});
     } else if (act === 'toggle-password') {
         tgShowPassword = !tgShowPassword;
-        tgEyes = tgShowPassword;
         tgRenderKey = '';
         tgRender(tgState || {});
     }
