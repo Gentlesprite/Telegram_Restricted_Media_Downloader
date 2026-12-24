@@ -359,9 +359,9 @@ _版本需要`≥v1.7.1`。_
 
 - 拼接机器人的请求链接为`https://t.me/developer_bot`。
 
-        ```bash
-        /download_chat https://t.me/developer_bot
-        ```
+      ```bash
+      /download_chat https://t.me/developer_bot
+      ```
 
 - 下载个人收藏夹（任选一种命令即可）：
 

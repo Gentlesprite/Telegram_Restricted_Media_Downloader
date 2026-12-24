@@ -359,9 +359,9 @@ _Version must be `≥v1.7.1`._
 
 - Compose the bot's request link as `https://t.me/developer_bot`.
 
-        ```bash
-        /download_chat https://t.me/developer_bot
-        ```
+      ```bash
+      /download_chat https://t.me/developer_bot
+      ```
 
 - Download Saved Messages (either command is fine):
 
