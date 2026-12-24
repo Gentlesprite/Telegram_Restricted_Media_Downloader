@@ -378,6 +378,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 raise LoginError(WebLoginError.NOT_READY, 503)
             state: dict = web.dispatch(self.__read_json())
         except LoginError as e:
+            log.warning(_('Telegram login request failed due to "{error}"').format(error=e.code))
             self.__response_body(
                 body=json.dumps({'status': False, 'error': e.code}, ensure_ascii=False).encode('UTF-8'),
                 content_type='application/json; charset=utf-8',
