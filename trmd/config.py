@@ -643,7 +643,9 @@ class WebConfig:
             config['bot_token'] = bot_token or None
 
         links: str = str(payload.get('links') or '').strip().strip('"')
-        if links and not Validator.is_valid_links_file(links, create=True):
+        if not links and not bot_token:
+            errors['links'] = 'invalid_links'
+        elif links and not Validator.is_valid_links_file(links, create=True):
             errors['links'] = 'invalid_links'
         else:
             config['links'] = links or None

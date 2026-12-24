@@ -89,6 +89,7 @@ function wzInit() {
     wzFill('apiHash', wzPick(config.api_hash, last.api_hash, ''));
     wzFill('botToken', wzPick(config.bot_token, last.bot_token, ''));
     wzFill('links', wzPick(config.links, last.links, ''));
+    wzToggleLinksOptional();
     wzFill('saveDirectory', wzPick(config.save_directory, last.save_directory, defaults.save_directory));
     wzFill('sessionDirectory', wzPick(config.session_directory, last.session_directory, defaults.session_directory));
     wzFill('tempDirectory', wzPick(config.temp_directory, last.temp_directory, defaults.temp_directory));
@@ -118,12 +119,19 @@ function wzInit() {
     }
     document.getElementById('enableProxy').addEventListener('change', wzToggleProxy);
     document.getElementById('detectProxy').addEventListener('click', wzDetectProxy);
+    document.getElementById('botToken').addEventListener('input', wzToggleLinksOptional);
     document.getElementById('configForm').addEventListener('submit', wzSubmit);
     document.getElementById('configForm').addEventListener('input', wzAdvanceBackground);
     document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
     document.addEventListener('click', wzClosePrefix);
     document.getElementById('configCancel').addEventListener('click', wzCancel);
+}
+
+function wzToggleLinksOptional() {
+    var hasBot = Boolean(document.getElementById('botToken').value.trim());
+    document.getElementById('links').required = !hasBot;
+    document.getElementById('linksOptional').hidden = !hasBot;
 }
 
 function wzAdvanceBackground() {
