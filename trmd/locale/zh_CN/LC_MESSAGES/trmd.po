@@ -1907,6 +1907,9 @@ msgstr "因超时重新生成二维码"
 msgid "Recreating QR code due to auth token expiration"
 msgstr "因授权令牌过期重新生成二维码"
 
+msgid "QR task stop timed out"
+msgstr "等待二维码任务停止超时"
+
 msgid "Telegram login succeeded as \"{name}\"."
 msgstr "Telegram登录成功,账号:\"{name}\"。"
 

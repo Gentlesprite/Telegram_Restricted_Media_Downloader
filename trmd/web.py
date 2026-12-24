@@ -1723,6 +1723,9 @@ class Web:
     class WebLogin:
         """承载网页端二维码与手机号登录,登录后放行主流程继续启动。"""
 
+        QR_WAIT_TIMEOUT: int = 120  # 单次等待扫码/换码的硬超时,防止底层网络await无超时卡死状态机。
+        QR_STOP_TIMEOUT: int = 3  # 取消扫码时等待qr_task退出的超时。
+
         @staticmethod
         def make_qr_svg(url: str) -> str:
             """把登录链接渲染成SVG字符串,前端直接内嵌显示。"""
@@ -1940,7 +1943,13 @@ class Web:
                     elif action == WebLoginAction.CANCEL:
                         if qr_task is not None:
                             qr_task.cancel()
-                            await asyncio.gather(qr_task, return_exceptions=True)
+                            try:
+                                await asyncio.wait_for(
+                                    asyncio.gather(qr_task, return_exceptions=True),
+                                    timeout=Web.WebLogin.QR_STOP_TIMEOUT
+                                )
+                            except asyncio.TimeoutError:
+                                log.debug(_('QR task stop timed out'))
                         qr_task = None
                         state.attempt = ''
                         state.qr_svg = ''
@@ -2010,7 +2019,18 @@ class Web:
         async def wait_qr(self, qr_login: QRLogin) -> None:
             """生成二维码并循环等待扫码,过期或超时自动刷新(照搬终端authorize_qr的QR逻辑)。"""
             state = self.state
-            await qr_login.recreate()
+            timeout = Web.WebLogin.QR_WAIT_TIMEOUT
+
+            async def recreate() -> bool:
+                try:
+                    await asyncio.wait_for(qr_login.recreate(), timeout=timeout)
+                    return True
+                except (asyncio.TimeoutError, AuthTokenExpired) as e:
+                    await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
+                    return False
+
+            if not await recreate():
+                return
             while True:
                 try:
                     state.token = getattr(qr_login, 'url', '')
@@ -2021,10 +2041,10 @@ class Web:
                     state.error = None
                     state.phase = WebLoginPhase.QR
                     state.step += 1
-                    if getattr(qr_login.r, 'expires', None) is None:  # LoginTokenMigrateTo无expires,使用固定超时避免库报错。
-                        signed_in = await qr_login.wait(timeout=35)
+                    if expires is None:  # LoginTokenMigrateTo无expires,使用固定超时避免库报错。
+                        signed_in = await asyncio.wait_for(qr_login.wait(timeout=35), timeout=timeout)
                     else:
-                        signed_in = await qr_login.wait()
+                        signed_in = await asyncio.wait_for(qr_login.wait(), timeout=timeout)
                     if signed_in:
                         await self.inputs.put((WebLoginEvent.QR_RESULT, signed_in, None))
                         return
@@ -2032,10 +2052,12 @@ class Web:
                     return
                 except asyncio.TimeoutError:
                     log.debug(_('Recreating QR code due to timeout'))
-                    await qr_login.recreate()
+                    if not await recreate():
+                        return
                 except AuthTokenExpired:
                     log.debug(_('Recreating QR code due to auth token expiration'))
-                    await qr_login.recreate()
+                    if not await recreate():
+                        return
                 except Exception as e:  # noqa: BLE001.
                     await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
                     return

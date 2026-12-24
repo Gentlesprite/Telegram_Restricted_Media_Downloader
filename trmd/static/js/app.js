@@ -2705,6 +2705,7 @@ var tgPollTimer = 0;
 var tgTickTimer = 0;
 var tgRenderKey = '';
 var tgBusy = false;
+var tgSwitching = false;  // 模式切换协调进行中,避免连续点击并发cancel/start。
 var tgError = '';
 var tgStartedAt = 0;
 var tgAutoPending = false;
@@ -2769,7 +2770,7 @@ function tgRenderKeyOf(state) {
 
 function tgStageOf(state) {
     var phase = state.phase || 'checking';
-    if (phase === 'required' || (phase === 'starting' && tgMode === 'qr')) {
+    if (phase === 'required' || phase === 'qr' || (phase === 'starting' && tgMode === 'qr')) {
         return tgMode;
     }
     return phase;
@@ -2813,7 +2814,7 @@ function tgHtmlPhoneStage(state) {
         + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+86 15000000000')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
         + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
-        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Log in with QR code')) + '</button>';
+        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>';
 }
 
 function tgHtmlCodeStage(state) {
@@ -2992,6 +2993,7 @@ async function tgPost(payload) {
     var res = await fetch(TG_LOGIN_POST, {
         method: 'POST',
         cache: 'no-store',
+        signal: AbortSignal.timeout(25000),
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
     });
@@ -3032,10 +3034,30 @@ async function tgAct(payload) {
     }
 }
 
-async function tgCancelIfAlive() {
-    var state = tgState || {};
-    if (state.attempt && state.step != null) {
-        await tgAct({action: 'cancel'});
+/* 串行协调模式切换:连续点击收敛到最后一次意图,每步读取最新的tgMode/tgState,避免tgBusy吞请求。 */
+async function tgSwitchMode() {
+    if (tgSwitching) {
+        return;
+    }
+    tgSwitching = true;
+    try {
+        for (var i = 0; i < 3; i++) {
+            var state = tgState || {};
+            if (state.attempt && state.step != null) {
+                await tgAct({action: 'cancel'});
+                if (tgError) {
+                    break;
+                }
+                continue;
+            }
+            if (tgMode === 'qr' && state.phase === 'required') {
+                tgAutoPending = false;
+                await tgAct({action: 'start', method: 'qr'});
+            }
+            break;
+        }
+    } finally {
+        tgSwitching = false;
     }
 }
 
@@ -3085,17 +3107,13 @@ async function tgOnClick(event) {
     } else if (act === 'switch-phone') {
         tgMode = 'phone';
         tgError = '';
-        tgCancelIfAlive();
         tgRender(tgState || {});
+        tgSwitchMode();
     } else if (act === 'switch-qr') {
         tgMode = 'qr';
         tgError = '';
-        tgCancelIfAlive();
-        if (tgState && tgState.phase === 'required') {
-            tgAct({action: 'start', method: 'qr'});
-        } else {
-            tgRender(tgState || {});
-        }
+        tgRender(tgState || {});
+        tgSwitchMode();
     } else if (act === 'cancel') {
         tgAct({action: 'cancel'});
     } else if (act === 'retry') {
