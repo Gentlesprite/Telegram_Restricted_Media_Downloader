@@ -1887,7 +1887,6 @@ class Web:
                 state.phase = WebLoginPhase.SETUP
                 return
 
-            qr_login = None
             qr_task = None
             while True:
                 action, value, future = await self.inputs.get()
@@ -1903,8 +1902,7 @@ class Web:
                         state.mode = method
                         state.error = None
                         if method == WebLoginMethod.QR:
-                            qr_login = QRLogin(self.client, [])
-                            qr_task = self.loop.create_task(self.wait_qr(qr_login))
+                            qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
                             state.phase = WebLoginPhase.STARTING
                         else:
                             sent_code = await self.client.send_code(phone)
@@ -1925,7 +1923,6 @@ class Web:
                             qr_task.cancel()
                             await asyncio.gather(qr_task, return_exceptions=True)
                         qr_task = None
-                        qr_login = None
                         state.attempt = ''
                         state.qr_svg = ''
                         state.token = ''
