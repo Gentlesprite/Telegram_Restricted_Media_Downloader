@@ -691,6 +691,7 @@ class Web:
     UNGROUPED: str = _('Ungrouped')
     REMOVE_LISTEN_TIMEOUT: int = 10  # 等待事件循环移除监听的超时时间,单位为秒。
     STORAGE_TIMEOUT: int = 3  # 等待事件循环返回网页记录的超时时间,单位为秒。
+    LOGIN_START_TIMEOUT: int = 30  # 启动登录(connect/send_code)的硬超时,防止网络半开导致starting永久卡住。
     QR_WAIT_TIMEOUT: int = 120  # 单次等待扫码/换码的硬超时,防止底层网络await无超时卡死状态机。
     QR_STOP_TIMEOUT: int = 3  # 取消扫码时等待qr_task退出的超时。
     CACHE_SIZE_INTERVAL: int = 30  # 缓存目录大小的最短重算间隔,单位为秒:全盘遍历开销大,不能跟着3秒轮询跑。
@@ -1885,11 +1886,13 @@ class Web:
                 elif action == WebLoginAction.START:
                     method, phone = value
                     try:
-                        await self.connect()
+                        await asyncio.wait_for(self.connect(), timeout=Web.LOGIN_START_TIMEOUT)
                         if method == WebLoginMethod.QR:
                             qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
                         else:
-                            sent_code = await self.client.send_code(phone)
+                            sent_code = await asyncio.wait_for(
+                                self.client.send_code(phone), timeout=Web.LOGIN_START_TIMEOUT
+                            )
                             state.phone = phone
                             state.phone_code_hash = sent_code.phone_code_hash
                             state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
