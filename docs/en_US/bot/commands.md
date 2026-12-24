@@ -193,24 +193,24 @@ _Send the command used to create the listen to the bot again, and the bot will p
 | `≥v1.8.5` | To ensure the "restricted forwarding" feature completes successfully, the check for whether a link has been added twice is **ignored** when creating the download task during **download-then-upload**. |
 
 - `/listen_forward` is used for listen-and-forward, monitoring the latest messages (any message) of a specified channel in real time and forwarding them.
-- Like the `/forward` command, whether a message can be forwarded depends on whether the channel has `Restrict saving content` enabled.
-- But since `≥v1.6.7`, "forwarding" can be done through download-then-upload.
-- After the user sends a correct listen command, a success message from the bot is received.
-- When the monitored channel has **any** new content, it is automatically forwarded to the channel specified by the user.
+    - Like the `/forward` command, whether a message can be forwarded depends on whether the channel has `Restrict saving content` enabled.
+    - But since `≥v1.6.7`, "forwarding" can be done through download-then-upload.
+    - After the user sends a correct listen command, a success message from the bot is received.
+    - When the monitored channel has **any** new content, it is automatically forwarded to the channel specified by the user.
 
 ##### Listen behavior notes
 
 - **Channel exclusivity principle:**
-- Each channel can have only one listen mode active **at the same time** (download or forward).
-- For the `/listen_forward` command, "same channel" specifically refers to the **monitored source channel**.
-- The forward target channel is **not subject to this restriction** and can still have a download task created through `/listen_download`.
+    - Each channel can have only one listen mode active **at the same time** (download or forward).
+    - For the `/listen_forward` command, "same channel" specifically refers to the **monitored source channel**.
+    - The forward target channel is **not subject to this restriction** and can still have a download task created through `/listen_download`.
 - **Operation restrictions:**
-- When `channel A` is listen-forwarding `channel B`:
-- You can **simultaneously** set up listen-and-download on `channel B`.
-- But listen-and-download on `channel B` does not respond to listen-and-forward from `channel A`.
+    - When `channel A` is listen-forwarding `channel B`:
+        - You can **simultaneously** set up listen-and-download on `channel B`.
+        - But listen-and-download on `channel B` does not respond to listen-and-forward from `channel A`.
 - **Listen switching process:**
-- You must first cancel the existing listen through the **same command** (the command used to register the listen).
-- Then you can create a **new listen** event.
+    - You must first cancel the existing listen through the **same command** (the command used to register the listen).
+    - Then you can create a **new listen** event.
 
 ##### Register listen-and-forward
 
