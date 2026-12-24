@@ -388,7 +388,7 @@ class WebHandler(BaseHTTPRequestHandler):
             )
             return
         except Exception as e:  # noqa: BLE001.
-            log.debug(_('Telegram login request failed due to "{error}".').format(error=e))
+            log.debug(_('Telegram login request failed due to "{error}"').format(error=e))
             self.__response_body(
                 body=json.dumps({'status': False, 'error': WebLoginError.LOGIN_FAILED}, ensure_ascii=False).encode(
                     'UTF-8'),
@@ -1887,7 +1887,7 @@ class Web:
                 await self.terminate()
                 state.phase = WebLoginPhase.UNAVAILABLE
                 state.error = Web.WebLogin.error_code(e)
-                log.warning(_('Telegram connection check failed due to "{error}".').format(error=e))
+                log.warning(_('Telegram connection check failed due to "{error}"').format(error=e))
             else:
                 if isinstance(me, pyrogram.types.User):
                     await self.finish(me)
@@ -1993,7 +1993,7 @@ class Web:
                             state.flood_until,
                             time.monotonic() + max(1, getattr(e, 'value', 60))
                         )
-                    log.warning(_('Telegram login step failed due to "{error}".').format(error=e))
+                    log.warning(_('Telegram login step failed due to "{error}"').format(error=e))
                 finally:
                     if future is not None and not future.done():
                         future.set_result(None)

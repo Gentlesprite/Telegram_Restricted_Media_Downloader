@@ -1886,14 +1886,14 @@ msgstr "网页面板启动失败,原因:\"{error}\""
 msgid "Failed to close the web panel listening socket due to \"{error}\""
 msgstr "关闭网页面板监听套接字失败,原因:\"{error}\""
 
-msgid "Telegram connection check failed due to \"{error}\"."
-msgstr "Telegram连接检查失败,原因:\"{error}\"。"
+msgid "Telegram connection check failed due to \"{error}\""
+msgstr "Telegram连接检查失败,原因:\"{error}\""
 
-msgid "Telegram login request failed due to \"{error}\"."
-msgstr "Telegram登录请求失败,原因:\"{error}\"。"
+msgid "Telegram login request failed due to \"{error}\""
+msgstr "Telegram登录请求失败,原因:\"{error}\""
 
-msgid "Telegram login step failed due to \"{error}\"."
-msgstr "Telegram登录步骤失败,原因:\"{error}\"。"
+msgid "Telegram login step failed due to \"{error}\""
+msgstr "Telegram登录步骤失败,原因:\"{error}\""
 
 msgid "QR login failed due to \"{error}\""
 msgstr "二维码登录失败,原因:\"{error}\""
