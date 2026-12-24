@@ -2,8 +2,11 @@ name: Deploy Docs
 
 on:
   push:
-    tags:
-      - 'v*.*.*'
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - '!README.md'
+      - '!README_zh.md'
   workflow_dispatch:
 
 permissions:
