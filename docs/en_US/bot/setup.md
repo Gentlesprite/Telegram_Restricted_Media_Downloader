@@ -76,17 +76,17 @@
     | Command | Usage | Explanation |
     | :----------------- |:----------------------------------------------------------------|:-----------------------------------------------------------------------|
     | `/help` | Just send `/help` to the bot. | Show **available** commands. |
-    | `/download` | `/download link1 link2 link3 linkn` or `/download channel link 1 100` | Assign a **new** download task. Two methods are available (**download specified links** and **range download**; see the notes below for details). |
+    | `/download` | `/download link1 link2 link3 linkn` or `/download channel_link 1 100` | Assign a **new** download task. Two methods are available (**download specified links** and **range download**; see the notes below for details). |
     | `/table` | Just send `/table` to the bot. | View or export current download and upload statistics. |
     | `/forward` | `/forward https://t.me/A https://t.me/B 1 100` | Forward messages from **channel A** to **channel B**, where `1` is the **start ID** and `100` is the end `ID`. |
     | `/exit` | Just send `/exit` to the bot. | **Exit** the software. |
     | `/listen_download` | `/listen_download https://t.me/A https://t.me/B https://t.me/n` | **Monitor in real time** the **latest messages** (any message) of **channel A**, **channel B**, and **channel n** and download them. |
     | `/listen_forward` | `/listen_forward https://t.me/A https://t.me/B` | **Monitor in real time** the **latest messages** (any message) of **channel A** and forward them to **channel B**. When **channel A** has `Restrict saving content`, it falls back to download-then-upload. |
     | `/listen_info` | Just send `/listen_info` to the bot. | View the monitoring information currently created. |
-    | `/upload` | `/upload` `local file` `target channel` | Upload a local file to the specified channel. |
-    | `/upload_r` | `/upload_r local folder target channel` | Recursively upload a folder (including subfolders) to the specified channel. |
-    | `/download_chat` | `/download_chat channel link` | Get all content of the specified channel (supports custom filtering). |
-    | `/auth` | `/auth` or `/auth user ID` or `/auth @username` | Add/remove/view users authorized to use the bot, supporting user `ID` or `@username`. |
+    | `/upload` | `/upload` `local_file` `target_channel` | Upload a local file to the specified channel. |
+    | `/upload_r` | `/upload_r local_folder target_channel` | Recursively upload a folder (including subfolders) to the specified channel. |
+    | `/download_chat` | `/download_chat channel_link` | Get all content of the specified channel (supports custom filtering). |
+    | `/auth` | `/auth` or `/auth user_ID` or `/auth @username` | Add/remove/view users authorized to use the bot, supporting user `ID` or `@username`. |
 
     Other features:
 
