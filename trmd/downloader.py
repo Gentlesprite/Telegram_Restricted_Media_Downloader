@@ -9,7 +9,10 @@ import asyncio
 
 from functools import partial
 from contextlib import aclosing
-from sqlite3 import OperationalError
+from sqlite3 import (
+    OperationalError,
+    ProgrammingError
+)
 from typing import (
     Set,
     Dict,
@@ -3162,6 +3165,21 @@ class TRMDDownloader(Bot):
         await self.queue.join()  # 等待所有任务完成。
 
     def stop(self) -> None:
+        _prev_handler = self.loop.get_exception_handler()
+
+        def _exception_handler(
+                _loop,
+                _context
+        ):
+            exc = _context.get('exception')
+            if isinstance(exc, ProgrammingError):
+                return
+            if _prev_handler is not None:
+                _prev_handler(_loop, _context)
+            else:
+                _loop.default_exception_handler(_context)
+
+        self.loop.set_exception_handler(_exception_handler)
         for client in (self.app.client, self.bot):
             if client is None:
                 continue
