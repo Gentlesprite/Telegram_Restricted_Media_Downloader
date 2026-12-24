@@ -720,7 +720,7 @@ class MetaData:
             try:
                 console.print(
                     GradientColor.gen_gradient_text(
-                        text=_('💰 Support author'),
+                        text=_('💰Support author'),
                         gradient_color=GradientColor.YELLOW2GREEN_10
                     ),
                     justify='center'

@@ -344,9 +344,6 @@ msgstr "🛒购买代理"
 msgid "💰Support author"
 msgstr "💰支持作者"
 
-msgid "💰 Support author"
-msgstr "💰 支持作者"
-
 msgid "USDT TRC20:"
 msgstr "USDT TRC20:"
 
@@ -1040,14 +1037,14 @@ msgstr "(等待所有媒体上传完成以媒体组发送)"
 msgid "(Local file deleted)"
 msgstr "(本地文件已删除)"
 
-msgid "🌐 Web configuration"
-msgstr "🌐 Web配置"
+msgid "🌐Web configuration"
+msgstr "🌐Web配置"
 
-msgid "🎮️ Available commands"
-msgstr "🎮️ 可用命令"
+msgid "🎮️Available commands"
+msgstr "🎮️可用命令"
 
-msgid "✨ Other features"
-msgstr "✨ 其他功能"
+msgid "✨Other features"
+msgstr "✨其他功能"
 
 msgid "📊Output 「statistics table」"
 msgstr "📊输出「统计表」"

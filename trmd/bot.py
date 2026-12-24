@@ -1121,7 +1121,7 @@ class Bot:
 
         blocks: List[pyrogram.types.InputRichBlock] = [
             pyrogram.types.InputRichBlockSectionHeading(
-                text=f'💎 {SOFTWARE_SHORT_NAME}',
+                text=f'💎{SOFTWARE_SHORT_NAME}',
                 size=1
             ),
             pyrogram.types.InputRichBlockTable(
@@ -1151,7 +1151,7 @@ class Bot:
                 is_striped=True
             ),
             pyrogram.types.InputRichBlockSectionHeading(
-                text=_('🎮️ Available commands'),
+                text=_('🎮️Available commands'),
                 size=1
             ),
             pyrogram.types.InputRichBlockTable(
@@ -1172,7 +1172,7 @@ class Bot:
             web_link: str = f'{web.protocol}://{web.LOCAL_IP}:{web.port}'
             login_link: str = f'{web_link}/login?token={web.token}'
             blocks.append(pyrogram.types.InputRichBlockSectionHeading(
-                text=_('🌐 Web configuration'),
+                text=_('🌐Web configuration'),
                 size=1
             ))
             blocks.append(pyrogram.types.InputRichBlockTable(
@@ -1213,7 +1213,7 @@ class Bot:
                 ))
         if more_feature:
             blocks.append(pyrogram.types.InputRichBlockSectionHeading(
-                text=_('✨ Other features'),
+                text=_('✨Other features'),
                 size=1
             ))
             blocks.append(pyrogram.types.InputRichBlockTable(

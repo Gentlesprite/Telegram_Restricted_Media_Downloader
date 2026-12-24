@@ -366,7 +366,7 @@ class TRMDDownloader(Bot):
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=_('💰 Support author'),
+                            text=_('💰Support author'),
                             size=1
                         ),
                         pyrogram.types.InputRichBlockList(items=[
