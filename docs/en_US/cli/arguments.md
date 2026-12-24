@@ -12,7 +12,6 @@ _**Setting command-line parameters** requires opening a **terminal** in the **so
 |:----:|:-----------:| :------------------------: |
 | `-h` |  `--help`   |          Show help          |
 | `-v` | `--version` |        Show version information        |
-| `-q` |  `--quiet`  | Skip the confirmation prompt for reconfiguring the file |
 | `-c` | `--config`  |   Set the path of the user configuration file   |
 | `-s` | `--session` |     Set the path of the session file     |
 | `-t` |  `--temp`   |     Set the path of the runtime cache     |
@@ -99,48 +98,6 @@ This parameter is used to show version information.
 
      ```bash
      ./TRMD --version
-     ```
-
----
-
-#### -q, --quiet
-
-| Usage notes |
-| ------------------------------------------------ |
-| _1. This parameter is used to skip the confirmation prompt for reconfiguring the file._ |
-| _2. This parameter has no effect when the user configuration file is missing required parameters._ |
-| _3. This parameter is a one-time setting and is not remembered._ |
-
-- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
-    
-     ```bash
-     python3 -m trmd -q
-     ```
-    
-     ```bash
-     python3 -m trmd --quiet
-     ```
-    
-
-- For Windows users:
-    
-     ```bash
-     TRMD.exe -q
-     ```
-    
-     ```bash
-     TRMD.exe --quiet
-     ```
-    
-
-- For Linux users:
-    
-     ```bash
-     ./TRMD -q
-     ```
-    
-     ```bash
-     ./TRMD --quiet
      ```
 
 ---
