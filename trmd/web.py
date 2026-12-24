@@ -1949,7 +1949,7 @@ class Web:
                                     timeout=Web.WebLogin.QR_STOP_TIMEOUT
                                 )
                             except asyncio.TimeoutError:
-                                log.debug(_('QR task stop timed out'))
+                                log.debug(_('QR task stop timed out.'))
                         qr_task = None
                         state.attempt = ''
                         state.qr_svg = ''
