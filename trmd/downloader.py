@@ -175,11 +175,6 @@ class TRMDDownloader(Bot):
         self.my_id: int = 0
         # 复用配置向导已启动的Web实例,保证全程只有一个服务与端口;未经过向导时才新建。
         self.web: Web = getattr(self.app.user_config, 'config_web', None) or Web(self)
-        if self.web.downloader is None:
-            self.web.downloader = self
-            self.web.has_bot = bool(self.app.user_config.bot_token)
-            self.web.login = Web.WebLogin(self)
-            self.web.login.start()
         self.storage_database: Union[StorageDatabase, None] = None  # 网页存储数据库,保存下载与上传存储。
         self.pending_storage_tasks: Set[asyncio.Task] = set()  # 待落库的存储任务,退出前统一等待,避免丢失最后的存储。
         self.chat_progress_trackers: Set[asyncio.Task] = set()  # /download_chat后台进度跟踪协程,事件循环对task仅持弱引用,显式保存防中途回收。
@@ -3094,7 +3089,11 @@ class TRMDDownloader(Bot):
         console.log(notice, style='#FF4689')
 
     async def __download_media_from_links(self) -> None:
-        # 先启动网页面板,让首次授权在网页完成;面板不可用则退出,不再回退终端登录。
+        if self.web.downloader is None:
+            self.web.downloader = self
+            self.web.has_bot = bool(self.app.user_config.bot_token)
+            self.web.login = Web.WebLogin(self)
+            self.web.login.start()
         if not self.web.start():
             raise SystemExit(1)
         await self.app.client.authorize_web(self.web.login)
