@@ -256,7 +256,7 @@ _Send the command used to create the listen to the bot again, and the bot will p
 - _When the specified path is a **folder**, **all** files in the specified folder will be uploaded._
 - Upload file syntax:
   
-    ```bash
+   ```bash
    /upload local file (or folder) target channel
    ```
 ##### Notes
