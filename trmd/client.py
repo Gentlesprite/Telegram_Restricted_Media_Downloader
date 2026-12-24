@@ -36,7 +36,6 @@ from pyrogram.session import (
     Session
 )
 from pyrogram.errors import (
-    RPCError,
     FloodWait,
     AuthTokenExpired,
     FloodPremiumWait,
