@@ -3051,7 +3051,7 @@ msgid "Cancel QR login"
 msgstr "取消扫码登录"
 
 msgid "Log in to Telegram"
-msgstr "登录 Telegram"
+msgstr "登录Telegram"
 
 msgid "Enter your full phone number with country code, e.g. +8615000000000."
 msgstr "请输入带国家区号的完整手机号,例如+8615000000000。"
@@ -3089,8 +3089,11 @@ msgstr "更换手机号"
 msgid "Two-step verification"
 msgstr "两步验证"
 
-msgid "Your account has two-step verification enabled. {hint}"
-msgstr "该账号已开启两步验证,请输入密码。{hint}"
+msgid "Your account has two-step verification enabled.\nHint: {hint}"
+msgstr "该账号已开启两步验证,请输入密码。\n提示:{hint}"
+
+msgid "Your account has two-step verification enabled."
+msgstr "该账号已开启两步验证,请输入密码。"
 
 msgid "Show password"
 msgstr "显示密码"
@@ -3102,7 +3105,7 @@ msgid "Sign in"
 msgstr "登录"
 
 msgid "Unable to connect"
-msgstr "无法连接 Telegram"
+msgstr "无法连接Telegram"
 
 msgid "Check your network or proxy settings and try again."
 msgstr "请检查网络或代理配置后重试。"
@@ -3111,13 +3114,13 @@ msgid "Try again"
 msgstr "重新连接"
 
 msgid "API not configured"
-msgstr "尚未配置 API"
+msgstr "尚未配置API"
 
 msgid "Set api_id and api_hash in the config file first."
 msgstr "请先在配置文件中填写api_id与api_hash。"
 
 msgid "Connecting to Telegram"
-msgstr "正在连接 Telegram"
+msgstr "正在连接Telegram"
 
 msgid "Saving login session"
 msgstr "正在保存登录会话"

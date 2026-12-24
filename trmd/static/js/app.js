@@ -2837,10 +2837,12 @@ function tgHtmlCodeStage(state) {
 }
 
 function tgHtmlPasswordStage(state) {
-    var hint = state.passwordHint ? '(' + state.passwordHint + ')' : '';
+    var summary = state.passwordHint
+        ? tgFormat('Your account has two-step verification enabled.\nHint: {hint}', {hint: state.passwordHint})
+        : _('Your account has two-step verification enabled.');
     return tgHtmlArt(tgEyes ? 'img/peek.svg' : 'img/cover.svg', true)
         + '<h1>' + tgEsc(_('Two-step verification')) + '</h1>'
-        + '<p class="tg-auth-summary">' + tgEsc(tgFormat('Your account has two-step verification enabled. {hint}', {hint: hint})) + '</p>'
+        + '<p class="tg-auth-summary">' + tgEsc(summary) + '</p>'
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPassword">' + tgEsc(_('Password')) + '</label>'
         + '<div class="tg-field-in"><input id="tgPassword" type="' + (tgShowPassword ? 'text' : 'password') + '" autocomplete="off" maxlength="1024" value="' + tgEsc(tgPassword) + '">'

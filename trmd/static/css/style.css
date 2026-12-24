@@ -2197,6 +2197,7 @@ body.resizing {
     font-size: 13px;
     line-height: 1.65;
     text-wrap: pretty;
+    white-space: pre-line;
 }
 
 .tg-auth-fields {
