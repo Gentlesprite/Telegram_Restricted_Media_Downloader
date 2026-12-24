@@ -45,7 +45,7 @@ As shown below:
 
 - **`≥v2.0.8` automatically handles resource competition caused by duplicate links.**
 - **Submit only one complete link** (for example, the version with `?comment`). The system automatically handles the **original content and the comment section**, so there is no need to also submit the parameter-free version.
-- **Avoid submitting the same resource more than once**. Make the `t.me/c/<channel>/<message ID>` part of each link unique to prevent redundant tasks.
+- **Avoid submitting the same resource more than once**. Make the `t.me/c/<channel>/<message_ID>` part of each link unique to prevent redundant tasks.
 - Since these links have exactly the same **channel name** and **message ID**, they actually point to **different forms of the same resource**.
 - However, note the functional differences of the following parameters:
     - `?comment` indicates whether to download the **comment section**.
@@ -71,10 +71,10 @@ As shown below:
 
 |  Channel type  |  Link composition  |
 | :----------: | :-----------------------------------------------: |
-|  Normal channel  |           `https://t.me/channel name/message ID`            |
-|  Private channel  |    `https://t.me/c/channel name (10 digits)/message ID`     |
-|  Topic channel  |        `https://t.me/channel name/topic ID/message ID`        |
-| Private topic channel | `https://t.me/c/channel name (10 digits)/topic ID/message ID` |
+|  Normal channel  |           `https://t.me/channel_name/message_ID`            |
+|  Private channel  |    `https://t.me/c/channel_name_(10_digits)/message_ID`     |
+|  Topic channel  |        `https://t.me/channel_name/topic_ID/message_ID`        |
+| Private topic channel | `https://t.me/c/channel_name_(10_digits)/topic_ID/message_ID` |
 
 ##### All `Telegram` link formats
 

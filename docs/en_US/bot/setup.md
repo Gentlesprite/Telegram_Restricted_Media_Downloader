@@ -90,10 +90,10 @@
 
     Other features:
 
-- (`≥v1.8.7`) Forward messages of type `video`, `photo`, `audio`, `voice`, `GIF`, `document`, `video note`, or `live photo` to the bot to create a download task.
-- This feature is not restricted by the custom download types set by the user. Any supported media type forwarded to the bot will create a download task.
-- This feature only applies to the logged-in user; authorized users cannot use it. It is designed for convenience in daily use. For messages that cannot be forwarded or downloaded, use the corresponding command as needed.
-- When forwarding private chats, saved messages, or messages sent by the logged-in user to the bot, the source message reference cannot be obtained. The link and channel name will point to the bot's private chat box, and each forwarded message is treated as a new message with a new `message ID`. Therefore, duplicate file detection is not supported, and you need to manually manage the same content forwarded multiple times.
-- When the sender information is hidden, the forwarded message cannot be recognized, so no download task is created. To successfully create a download task, do not hide the sender information when forwarding.
+    - (`≥v1.8.7`) Forward messages of type `video`, `photo`, `audio`, `voice`, `GIF`, `document`, `video note`, or `live photo` to the bot to create a download task.
+        - This feature is not restricted by the custom download types set by the user. Any supported media type forwarded to the bot will create a download task.
+        - This feature only applies to the logged-in user; authorized users cannot use it. It is designed for convenience in daily use. For messages that cannot be forwarded or downloaded, use the corresponding command as needed.
+        - When forwarding private chats, saved messages, or messages sent by the logged-in user to the bot, the source message reference cannot be obtained. The link and channel name will point to the bot's private chat box, and each forwarded message is treated as a new message with a new `message ID`. Therefore, duplicate file detection is not supported, and you need to manually manage the same content forwarded multiple times.
+        - When the sender information is hidden, the forwarded message cannot be recognized, so no download task is created. To successfully create a download task, do not hide the sender information when forwarding.
 
 ---
