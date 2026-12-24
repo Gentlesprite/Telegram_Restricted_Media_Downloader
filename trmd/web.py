@@ -41,6 +41,16 @@ import pyrogram
 
 from pyrogram import __version__ as pyrogram_version  # noqa.
 from pyrogram.qrlogin import QRLogin
+from pyrogram.errors import (
+    FloodWait,
+    BadRequest,
+    Unauthorized,
+    AuthTokenExpired,
+    PhoneCodeExpired,
+    PhoneCodeInvalid,
+    PhoneNumberInvalid,
+    SessionPasswordNeeded
+)
 
 from trmd import (
     log,
@@ -1735,18 +1745,17 @@ class Web:
         @staticmethod
         def error_code(exc: Exception) -> str:
             """把Kurigram异常映射为前端可识别的错误码。"""
-            errors = pyrogram.errors
-            if isinstance(exc, errors.FloodWait):
+            if isinstance(exc, FloodWait):
                 return WebLoginError.FLOOD_WAIT
-            if isinstance(exc, errors.PhoneNumberInvalid):
+            if isinstance(exc, PhoneNumberInvalid):
                 return WebLoginError.PHONE_INVALID
-            if isinstance(exc, errors.PhoneCodeInvalid):
+            if isinstance(exc, PhoneCodeInvalid):
                 return WebLoginError.CODE_INVALID
-            if isinstance(exc, errors.PhoneCodeExpired):
+            if isinstance(exc, PhoneCodeExpired):
                 return WebLoginError.CODE_EXPIRED
-            if isinstance(exc, errors.AuthTokenExpired):
+            if isinstance(exc, AuthTokenExpired):
                 return WebLoginError.QR_EXPIRED
-            if isinstance(exc, errors.BadRequest):
+            if isinstance(exc, BadRequest):
                 return WebLoginError.BAD_REQUEST
             if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
                 return WebLoginError.LOGIN_TIMEOUT
@@ -1866,7 +1875,7 @@ class Web:
             try:
                 await self.connect()
                 me = await self.client.get_me()
-            except pyrogram.errors.Unauthorized:
+            except Unauthorized:
                 await self.terminate()
                 state.phase = WebLoginPhase.REQUIRED
                 state.error = None
@@ -1957,7 +1966,7 @@ class Web:
                             raise Web.LoginError(WebLoginError.SIGNUP_UNSUPPORTED)
                         await self.finish(signed_in)
                     state.step += 1
-                except pyrogram.errors.SessionPasswordNeeded:
+                except SessionPasswordNeeded:
                     state.phase = WebLoginPhase.PASSWORD
                     state.error = None
                     state.step += 1
@@ -2004,7 +2013,7 @@ class Web:
                     signed_in = await qr_login.wait(timeout=35 if expires is None else None)
                 except asyncio.CancelledError:
                     return
-                except (asyncio.TimeoutError, pyrogram.errors.AuthTokenExpired):
+                except (asyncio.TimeoutError, AuthTokenExpired):
                     continue
                 except Exception as e:  # noqa: BLE001.
                     await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
