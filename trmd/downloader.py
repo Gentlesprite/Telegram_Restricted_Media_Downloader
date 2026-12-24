@@ -3096,11 +3096,12 @@ class TRMDDownloader(Bot):
             self.web.login.start()
         if not self.web.start():
             raise SystemExit(1)
-        await self.app.client.authorize_web(self.web.login)
-        # 打开网页记录数据库,保存目录使用telegram的会话目录;打开失败时放弃记录功能,不影响下载与上传。
+        # 先打开网页记录数据库,保证前端在phase=connected跳转首屏时has_storage已为真,避免记录侧边栏延迟显示。
+        # 保存目录使用telegram的会话目录;打开失败时放弃记录功能,不影响下载与上传。
         self.storage_database = build_storage_database(work_directory=self.app.user_config.work_directory)
         if not await self.storage_database.open():
             self.storage_database = None
+        await self.app.client.authorize_web(self.web.login)
         remote_config: dict = await rc.read()
         self.my_id = await get_my_id(self.app.client)
         await js_referral(
