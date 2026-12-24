@@ -46,7 +46,7 @@ jobs:
         cp "output\TRMD.exe" "release\TRMD.exe"
         cp "LICENCE" "release\LICENCE"
         cd release
-        "..\res\bin\rar.exe" a "TRMD_${{ env.CLEAN_VERSION }}-windows-64.rar" "TRMD.exe" "LICENCE"
+        7z a "TRMD_${{ env.CLEAN_VERSION }}-windows-64.zip" "TRMD.exe" "LICENCE"
 
     - name: Upload release asset to GitHub
       uses: softprops/action-gh-release@v3

@@ -44,8 +44,7 @@ jobs:
         cp "output/TRMD" "release/TRMD"
         cp "LICENCE" "release/LICENCE"
         cd release
-        chmod +x "../res/bin/rar"
-        "../res/bin/rar" a "TRMD_${{ env.CLEAN_VERSION }}-linux-64.rar" "TRMD" "LICENCE"
+        zip -r "TRMD_${{ env.CLEAN_VERSION }}-linux-64.zip" "TRMD" "LICENCE"
 
     - name: Upload release asset to GitHub
       uses: softprops/action-gh-release@v3
