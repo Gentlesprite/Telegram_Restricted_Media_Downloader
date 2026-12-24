@@ -1923,11 +1923,20 @@ class Web:
                             state.phase = WebLoginPhase.CODE
                     elif action == WebLoginEvent.QR_FAILED:
                         qr_task = None
-                        state.error = Web.WebLogin.error_code(value)
-                        state.phase = WebLoginPhase.UNAVAILABLE
-                        state.attempt = ''
-                        log.warning(_('QR login failed due to "{error}"').format(error=value))
-                        await self.terminate()
+                        if isinstance(value, SessionPasswordNeeded):
+                            state.error = None
+                            state.phase = WebLoginPhase.PASSWORD
+                            state.step += 1
+                            try:
+                                state.password_hint = await self.client.get_password_hint()
+                            except Exception:  # noqa: noqa.
+                                state.password_hint = ''
+                        else:
+                            state.error = Web.WebLogin.error_code(value)
+                            state.phase = WebLoginPhase.UNAVAILABLE
+                            state.attempt = ''
+                            log.warning(_('QR login failed due to "{error}"').format(error=value))
+                            await self.terminate()
                     elif action == WebLoginAction.CANCEL:
                         if qr_task is not None:
                             qr_task.cancel()
