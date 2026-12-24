@@ -1859,8 +1859,8 @@ class Web:
         async def drive(self) -> None:
             """在事件循环上驱动网页登录状态机。"""
             state = self.state
-            await self.connect()
             try:
+                await self.connect()
                 me = await self.client.get_me()
             except pyrogram.errors.Unauthorized:
                 await self.terminate()
