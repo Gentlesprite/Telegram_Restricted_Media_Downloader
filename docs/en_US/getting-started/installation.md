@@ -5,7 +5,7 @@
 | Lanzou Cloud | [Click here](https://wwgr.lanzn.com/b0fopovuf) | Password: ceze |
 | Telegram group | [Join here](https://t.me/+6KKA-buFaixmNTE1) | In group files |
 
-## 1.1 Recommended terminal (optional)
+## Recommended terminal (optional)
 
 !!! warning
     The default Windows 10 terminal cannot display QR codes properly. If you log in with a QR code, be sure to configure your terminal as recommended in this section.

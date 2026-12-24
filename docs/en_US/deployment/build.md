@@ -8,7 +8,7 @@ _Build instructions for `Windows`:_
 - On `Windows`, `build.py` must be run in the **x64 Native Tools Command Prompt for VS**. `Nuitka` relies on the `MSVC` and `Windows SDK` build environment preconfigured in that command line.
 - Running in `CMD`/`PowerShell` will cause errors during compilation due to missing required environment variables, and `Nuitka` will no longer fall back to `gcc`/`zig` (the fallback is only triggered when `MSVC` cannot be detected at all).
 
-The **prerequisites are the same** as [_"3.0. Running in a Production Environment"_](source.md).
+The **prerequisites are the same** as [_"Running in a Production Environment"_](source.md).
 
 Run the command:
 

@@ -8,7 +8,7 @@ _`Windows`构建说明：_
 - 在`Windows`下，`build.py`必须在**x64 Native Tools Command Prompt for VS**中运行，`Nuitka`依靠该命令行预置的`MSVC`与`Windows SDK`编译环境。
 - 在`CMD`/`PowerShell`中运行，将因所需环境变量在编译期报错，并且`Nuitka`不再回退至`gcc`/`zig`（仅当`MSVC`完全探测不到时才触发回退）。
 
-同[_“3.0.在生产环境中运行”_](source.md)**前置步骤一致**。
+同[_“在生产环境中运行”_](source.md)**前置步骤一致**。
 
 执行代码：
 

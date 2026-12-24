@@ -5,7 +5,7 @@
 
 
 
-### 2.2.1.申请教程
+### 申请教程
 
 1. 前往网站：https://t.me/BotFather 
 
@@ -43,19 +43,19 @@
 
     如果结果如**上图**所示，则代表`bot_token`申请成功了，箭头指的红框处就是你所申请的`bot_token`，**切记不要泄露给任何人！**
 
-### 2.2.2.使用教程
+### 使用教程
 
 1. 申请完成后，在软件配置时询问"是否启用「机器人」（需要提供bot_token）？ - 「y|n」（默认n）"选择`y`代表**需要**使用，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_8.png)
 
-    然后在**上图**箭头所指处填入"2.2.1.申请教程"第7步申请的`bot_token`后回车，即可配置完成。
+    然后在**上图**箭头所指处填入"申请教程"第7步申请的`bot_token`后回车，即可配置完成。
 
 2. 在一切配置完成，软件启动成功后等待提示"「机器人」启动成功。"，就代表机器人可以使用了，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_9.png)
 
-3. 在`Telegram`客户端中找到与`BotFather`的对话框，找到"2.2.1.申请教程"第7步对话的位置（或者用你自己的方式找到你的机器人的对话框），如下图所示：
+3. 在`Telegram`客户端中找到与`BotFather`的对话框，找到"申请教程"第7步对话的位置（或者用你自己的方式找到你的机器人的对话框），如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_10.png)
 

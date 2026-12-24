@@ -5,7 +5,7 @@
 
 
 
-### 2.2.1. Application tutorial
+### Application tutorial
 
 1. Go to the website: https://t.me/BotFather
 
@@ -43,19 +43,19 @@
 
     If the result is as shown in the **image above**, it means the `bot_token` was successfully applied for. The `bot_token` you applied for is in the red box indicated by the arrow. **Never share it with anyone!**
 
-### 2.2.2. Usage tutorial
+### Usage tutorial
 
 1. After applying, during software configuration, when asked "Whether to enable the bot (requires bot_token)? - y|n (default n)", select `y` to **use** it, as shown below:
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_8.png)
 
-    Then fill in the `bot_token` applied for in step 7 of "2.2.1. Application tutorial" at the place indicated by the arrow in the **image above** and press Enter. The configuration is complete.
+    Then fill in the `bot_token` applied for in step 7 of "Application tutorial" at the place indicated by the arrow in the **image above** and press Enter. The configuration is complete.
 
 2. After everything is configured and the software starts successfully, wait for the message "Bot started successfully." Then the bot is ready to use, as shown below:
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_9.png)
 
-3. In the `Telegram` client, find the conversation with `BotFather`, locate the message from step 7 of "2.2.1. Application tutorial" (or find your bot's conversation in your own way), as shown below:
+3. In the `Telegram` client, find the conversation with `BotFather`, locate the message from step 7 of "Application tutorial" (or find your bot's conversation in your own way), as shown below:
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_10.png)
 

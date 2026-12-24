@@ -23,14 +23,14 @@ _**Long options and short options produce the same final result.**_
 
 ---
 
-## 4.1. Parameters
+## Parameters
 
 #### -h, --help
 
 This parameter is used to show help.
 
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
 
      ```bash
      python3 -m trmd -h
@@ -69,7 +69,7 @@ This parameter is used to show help.
 This parameter is used to show version information.
 
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
 
      ```bash
      TRMD.exe -v
@@ -111,7 +111,7 @@ This parameter is used to show version information.
 | _2. This parameter has no effect when the user configuration file is missing required parameters._ |
 | _3. This parameter is a one-time setting and is not remembered._ |
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
     
      ```bash
      python3 -m trmd -q
@@ -151,11 +151,11 @@ This parameter is used to show version information.
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | _1. This parameter is used to set the path of the user configuration file._ |
 | _2. **This parameter is a configuration separation scheme designed to avoid repeatedly deploying the software itself in multi-instance (multi-open) scenarios.**_ |
-| _3. This parameter must specify a file that **conforms** to the format specification of ["2.3. Configuration file description (user configuration file)"](../configuration/user.md) **and the extension must be `.yaml`**. |
+| _3. This parameter must specify a file that **conforms** to the format specification of ["Configuration file description (user configuration file)"](../configuration/user.md) **and the extension must be `.yaml`**. |
 | _4. When the specified **file path is invalid**, the software's **default** settings will be used._ |
 | _5. This parameter is a one-time setting and is not remembered._ |
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
 
     Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the user configuration file is located at `/home/username/files/example.yaml`.
 
@@ -213,7 +213,7 @@ This parameter is used to show version information.
 | _5. This parameter is remembered after being set and does not need to be set again next time (`≥v1.8.5`)._ |
 | _6. In addition to `.session` session files, a `TRMDStorage.db` database file is generated in the session folder (`≥v2.1.1`) to store the download and upload records of the web panel. Deleting or migrating this file only clears web records, not account login._ |
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
 
     Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the session file is located at `/home/username/files/session`.
 
@@ -269,7 +269,7 @@ This parameter is used to show version information.
 | _4. This parameter must specify a **folder**. If an empty folder or a non-existent one is specified, cache files will be **automatically generated at that path** at runtime._ |
 | _5. This parameter is remembered after being set and does not need to be set again next time (`≥v1.8.5`)._ |
 
-- For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+- For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
     
     Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the cache file is located at `/home/username/files/temp`.
     
@@ -320,7 +320,7 @@ This parameter is used to show version information.
 | _5. This parameter is used to specify the **port number** of the web panel, ranging from `0` to `65535`. If not specified, port `2921` is used, and an available port is assigned automatically when it is occupied._ |
 | _6. This parameter is a one-time setting and is not remembered._ |
   
-  - For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+  - For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
   
     Here we assume port `1024` is used.
   
@@ -370,7 +370,7 @@ This parameter is used to show version information.
 | _4. This parameter is remembered after being set._ |
 | _5. Currently `en_US` and `zh_CN` are supported. Other languages default to `en_US`._ |
 
-  - For production environment users (**the prerequisites must be completed first** [_"3.0. Running in a Production Environment"_](../deployment/source.md)):
+  - For production environment users (**the prerequisites must be completed first** [_"Running in a Production Environment"_](../deployment/source.md)):
 
     Here we assume the `zh_CN` language is used.
 
