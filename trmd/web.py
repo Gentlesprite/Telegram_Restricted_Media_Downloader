@@ -1997,11 +1997,11 @@ class Web:
                         future.set_result(None)
 
         async def wait_qr(self, qr_login: QRLogin) -> None:
-            """生成二维码并循环等待扫码,过期或超时自动刷新。"""
+            """生成二维码并循环等待扫码,过期或超时自动刷新(照搬终端authorize_qr的QR逻辑)。"""
             state = self.state
+            await qr_login.recreate()
             while True:
                 try:
-                    await qr_login.recreate()
                     state.token = getattr(qr_login, 'url', '')
                     state.qr_svg = Web.WebLogin.make_qr_svg(state.token) if state.token else ''
                     expires = getattr(qr_login.r, 'expires', None)
@@ -2010,16 +2010,21 @@ class Web:
                     state.error = None
                     state.phase = WebLoginPhase.QR
                     state.step += 1
-                    signed_in = await qr_login.wait(timeout=35 if expires is None else None)
+                    if getattr(qr_login.r, 'expires', None) is None:  # LoginTokenMigrateTo无expires,使用固定超时避免库报错。
+                        signed_in = await qr_login.wait(timeout=35)
+                    else:
+                        signed_in = await qr_login.wait()
+                    if signed_in:
+                        await self.inputs.put((WebLoginEvent.QR_RESULT, signed_in, None))
+                        return
                 except asyncio.CancelledError:
                     return
-                except (asyncio.TimeoutError, AuthTokenExpired):
-                    continue
+                except asyncio.TimeoutError:
+                    await qr_login.recreate()
+                except AuthTokenExpired:
+                    await qr_login.recreate()
                 except Exception as e:  # noqa: BLE001.
                     await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
-                    return
-                if signed_in is not None:
-                    await self.inputs.put((WebLoginEvent.QR_RESULT, signed_in, None))
                     return
 
         async def connect(self) -> None:

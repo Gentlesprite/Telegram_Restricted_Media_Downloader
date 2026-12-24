@@ -2948,15 +2948,6 @@ function tgTick() {
         location.reload();
         return;
     }
-    if (state.phase === 'qr' && state.expires && state.qrSvg) {
-        var elapsed = (Date.now() - tgStartedAt) / 1000;
-        var serverNow = (state.serverTime || 0) + elapsed;
-        if (serverNow > state.expires - 0.15) {
-            tgStartedAt = Date.now();
-            tgPoll();
-            return;
-        }
-    }
     if (state.phase === 'code' && state.resendAt) {
         var left = Math.max(0, Math.ceil(state.resendAt - ((state.serverTime || 0) + (Date.now() - tgStartedAt) / 1000)));
         var resend = document.getElementById('tgResend');
@@ -2975,8 +2966,10 @@ async function tgPoll() {
         }
         var state = await res.json();
         var before = tgState ? tgState.phase : '';
+        var beforeStep = tgState ? tgState.step : null;
         tgState = state;
-        if (before !== 'qr' && state.phase === 'qr') {
+        // 后端每次recreate都会递增step并下发新的serverTime,此处对齐锚点,与终端recreate后立即重绘一致。
+        if (before !== state.phase || beforeStep !== state.step) {
             tgStartedAt = Date.now();
         }
         if (state.phase === 'connected') {
@@ -3053,8 +3046,8 @@ function tgStart() {
     tgAutoPending = true;
     tgStartedAt = Date.now();
     tgPoll();
-    tgPollTimer = setInterval(tgPoll, 1000);
-    tgTickTimer = setInterval(tgTick, 1000);
+    tgPollTimer = setInterval(tgPoll, 500);
+    tgTickTimer = setInterval(tgTick, 500);
 }
 
 function tgStop() {
@@ -3136,6 +3129,12 @@ function tgOnInput(event) {
     } else if (id === 'tgPassword') {
         tgPassword = event.target.value;
         tgSyncButtons(tgState || {});
+    } else {
+        return;
+    }
+    // 每输入一个字符就推进一格渐变,与登录框、修改配置弹窗复用同一套官方推进逻辑。
+    if (bgCtx) {
+        bgAdvancePosition();
     }
 }
 
