@@ -1895,6 +1895,18 @@ msgstr "Telegram登录请求失败,原因:\"{error}\"。"
 msgid "Telegram login step failed due to \"{error}\"."
 msgstr "Telegram登录步骤失败,原因:\"{error}\"。"
 
+msgid "QR login failed due to \"{error}\""
+msgstr "二维码登录失败,原因:\"{error}\""
+
+msgid "Web login step failed due to \"{error}\""
+msgstr "网页登录步骤失败,原因:\"{error}\""
+
+msgid "Recreating QR code due to timeout"
+msgstr "因超时重新生成二维码"
+
+msgid "Recreating QR code due to auth token expiration"
+msgstr "因授权令牌过期重新生成二维码"
+
 msgid "Telegram login succeeded as \"{name}\"."
 msgstr "Telegram登录成功,账号:\"{name}\"。"
 

@@ -1926,6 +1926,7 @@ class Web:
                         state.error = Web.WebLogin.error_code(value)
                         state.phase = WebLoginPhase.UNAVAILABLE
                         state.attempt = ''
+                        log.warning(_('QR login failed due to "{error}"').format(error=value))
                         await self.terminate()
                     elif action == WebLoginAction.CANCEL:
                         if qr_task is not None:
@@ -1976,6 +1977,7 @@ class Web:
                         state.password_hint = ''
                 except Web.LoginError as e:
                     state.error = e.code
+                    log.debug(_('Web login step failed due to "{error}"').format(error=e.code))
                     if e.code == WebLoginError.FLOOD_WAIT:
                         now = time.monotonic()
                         state.flood_until = max(state.flood_until, now + 60)
@@ -2020,8 +2022,10 @@ class Web:
                 except asyncio.CancelledError:
                     return
                 except asyncio.TimeoutError:
+                    log.debug(_('Recreating QR code due to timeout'))
                     await qr_login.recreate()
                 except AuthTokenExpired:
+                    log.debug(_('Recreating QR code due to auth token expiration'))
                     await qr_login.recreate()
                 except Exception as e:  # noqa: BLE001.
                     await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
