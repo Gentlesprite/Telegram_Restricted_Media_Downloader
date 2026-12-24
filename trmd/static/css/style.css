@@ -2144,34 +2144,6 @@ body.resizing {
     background: radial-gradient(ellipse at 50% 0%, rgba(5, 7, 11, .18), rgba(5, 7, 11, .54));
 }
 
-.tg-login-head {
-    height: 80px;
-    padding-inline: clamp(22px, 3vw, 54px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: none;
-}
-
-.tg-login-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-    color: var(--text);
-    font-size: 1rem;
-    letter-spacing: -.02em;
-    font-weight: 640;
-}
-
-.tg-login-brand img {
-    width: 35px;
-    height: 35px;
-}
-
-.tg-login-brand span {
-    color: var(--muted);
-}
-
 .tg-auth {
     width: min(368px, 100% - 32px);
     margin: auto;
@@ -2475,10 +2447,6 @@ body.resizing {
 }
 
 @media (max-height: 760px) {
-    .tg-login-head {
-        height: 64px;
-    }
-
     .tg-auth {
         padding: 22px 24px;
     }
@@ -2496,26 +2464,6 @@ body.resizing {
     .tg-auth-fields {
         margin-top: 24px;
         gap: 18px;
-    }
-}
-
-@media (max-width: 650px) {
-    .tg-login-head {
-        padding: 0 14px 0 19px;
-        height: 64px;
-    }
-
-    .tg-login-brand img {
-        width: 30px;
-        height: 30px;
-    }
-
-    .tg-login-brand strong span {
-        display: none;
-    }
-
-    .tg-login-status {
-        display: none;
     }
 }
 
