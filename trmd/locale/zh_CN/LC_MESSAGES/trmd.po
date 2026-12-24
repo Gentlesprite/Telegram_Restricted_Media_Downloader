@@ -770,9 +770,6 @@ msgstr "展示帮助"
 msgid "Show version information"
 msgstr "展示版本信息"
 
-msgid "Skip the confirmation prompt for reconfiguring the file"
-msgstr "跳过重新配置文件的确认提示"
-
 msgid "Set the path to the user configuration file"
 msgstr "设置用户配置文件的路径"
 

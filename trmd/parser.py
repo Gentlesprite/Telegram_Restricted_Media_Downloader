@@ -38,12 +38,6 @@ class TRMDArgumentParser(argparse.ArgumentParser):
             help=_('Show version information')
         )
         self.add_argument(
-            '-q', '--quiet',
-            action='store_true',
-            default=False,
-            help=_('Skip the confirmation prompt for reconfiguring the file')
-        )
-        self.add_argument(
             '-c', '--config',
             type=str,
             required=False,
