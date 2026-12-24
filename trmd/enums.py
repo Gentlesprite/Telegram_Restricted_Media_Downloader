@@ -5,7 +5,11 @@
 # File:enums.py
 import os
 import re
+import time
+import asyncio
 import ipaddress
+
+import pyrogram
 
 from dataclasses import (
     dataclass,
@@ -224,6 +228,35 @@ class WebLoginKey:
     PASSWORD_HINT: str = 'passwordHint'
     RETRY_AFTER: str = 'retryAfter'
     PHONE_AFTER: str = 'phoneAfter'
+
+
+@dataclass
+class WebLoginState:
+    """网页登录的全部可变状态,收敛在单一数据类中。"""
+    phase: str = WebLoginPhase.CHECKING
+    error: Union[str, None] = None
+    account: Union[dict, None] = None
+    user: Union[pyrogram.types.User, None] = None
+    attempt: str = ''
+    step: int = 0
+    mode: str = WebLoginMethod.QR
+    qr_svg: str = ''
+    token: str = ''
+    expires: float = 0.0
+    server_time: float = 0.0
+    phone: str = ''
+    phone_code_hash: str = ''
+    channel: str = ''
+    length: Union[int, None] = None
+    resend_at: Union[float, None] = None
+    password_hint: str = ''
+    flood_until: float = 0.0
+    next_phone: float = 0.0
+    touched: float = field(default_factory=time.monotonic)
+    granted: bool = False
+    authorized: bool = False
+    fatal: Union[BaseException, None] = None  # 需向外抛给主流程的致命异常(如多开导致的OperationalError)。
+    done: asyncio.Event = field(default_factory=asyncio.Event)
 
 
 class ConnectionState:
