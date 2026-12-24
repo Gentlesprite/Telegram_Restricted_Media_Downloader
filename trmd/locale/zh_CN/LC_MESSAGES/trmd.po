@@ -344,6 +344,21 @@ msgstr "🛒购买代理"
 msgid "💰Support author"
 msgstr "💰支持作者"
 
+msgid "💰 Support author"
+msgstr "💰 支持作者"
+
+msgid "USDT TRC20:"
+msgstr "USDT TRC20:"
+
+msgid "Alipay, WeChat:"
+msgstr "支付宝、微信:"
+
+msgid "Afdian:"
+msgstr "爱发电:"
+
+msgid "Click here"
+msgstr "点击跳转"
+
 msgid "💬Startup notice|Disabled ❌"
 msgstr "💬启动提示|已关闭 ❌"
 
@@ -836,9 +851,6 @@ msgstr "下载类型"
 msgid "Runtime environment"
 msgstr "运行环境"
 
-msgid "Scan the QR code with WeChat to support the author. Your support keeps the project updated."
-msgstr "微信扫码支持作者,您的支持是我持续更新的动力。"
-
 msgid "Unable to read the media link file; it may have been deleted."
 msgstr "无法读取媒体链接文件,可能已被删除。"
 
@@ -1232,9 +1244,6 @@ msgstr "发送移除命令失败:\"{result}\""
 msgid "Listen-and-download added, channel link: \"{link}\"."
 msgstr "已新增监听下载,频道链接:\"{link}\"。"
 
-msgid "😊Welcome! Your support keeps the project updated."
-msgstr "😊欢迎使用,您的支持是我持续更新的动力。"
-
 msgid "🚛Forwarding messages, please wait..."
 msgstr "🚛消息转发中,请稍候..."
 
@@ -1439,11 +1448,8 @@ msgstr "查看授权用户失败\n(具体原因请前往终端查看报错信息
 msgid "Failed to view listen info.\n(See the terminal for details)"
 msgstr "查看监听信息失败\n(具体原因请前往终端查看报错信息)"
 
-msgid "✅The 「QR code」 for payment has been sent to your 「terminal」 and 「chat」. Thank you for your support!"
-msgstr "✅收款「二维码」已发送至您的「终端」与「对话框」。十分感谢您的支持!"
-
-msgid "✅The 「QR code」 for payment has been sent to your 「terminal」. Thank you for your support!"
-msgstr "✅收款「二维码」已发送至您的「终端」。十分感谢您的支持!"
+msgid "Failed to send the support rich message due to \"{error}\""
+msgstr "发送支持作者富文本消息失败,原因:\"{error}\""
 
 msgid "Failed to enable or disable bot message notifications.\n(See the terminal for details)"
 msgstr "启用或禁用机器人消息通知失败\n(具体原因请前往终端查看报错信息)"
@@ -2179,12 +2185,6 @@ msgstr "代理是否需要「认证」? - 「{valid_format}」(默认n):"
 
 msgid "Unexpected parameter \"{is_proxy}\", supported values - 「{valid_format}」!"
 msgstr "意外的参数:\"{is_proxy}\",支持的参数 - 「{valid_format}」!"
-
-msgid "🚛Loading {load_name}, please wait. . ."
-msgstr "🚛请稍后{load_name}加载中. . ."
-
-msgid "✅{load_name} loaded successfully!"
-msgstr "✅{load_name}加载成功!"
 
 msgid "⬇️Source channel does not exist\n{origin_link}"
 msgstr "⬇️源频道不存在\n{origin_link}"
@@ -3026,8 +3026,8 @@ msgstr "消息ID"
 msgid "Completion date"
 msgstr "完成日期"
 
-msgid "Scan with WeChat or Alipay to support the author. Your support keeps this project going."
-msgstr "微信或支付宝扫码支持作者,您的支持是我持续更新的动力。"
+msgid "Your support keeps this project going."
+msgstr "您的支持是我持续更新的动力。"
 
 msgid "Confirm action"
 msgstr "确认操作"

@@ -514,16 +514,53 @@ body.paused .logo:hover {
     color: var(--danger);
 }
 
+.support-body {
+    padding: 4px 16px 14px;
+}
+
+.support-item + .support-item {
+    margin-top: 14px;
+}
+
+.support-label {
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.support-code {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel2);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    word-break: break-all;
+    user-select: all;
+}
+
+.support-link {
+    color: var(--accent);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.support-link:hover {
+    text-decoration: underline;
+}
+
 .modal-pay {
     display: block;
     width: 100%;
     box-sizing: border-box;  /* border 不额外撑宽,二维码保持原始尺寸、不被缩小。 */
-    margin: 14px 0 6px;
     border: 1px solid var(--border);
 }
 
 .modal-tip {
-    padding: 10px 16px 14px;
+    padding: 14px 0 0;
     color: var(--muted);
     font-size: 12px;
     text-align: center;

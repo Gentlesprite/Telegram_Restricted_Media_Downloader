@@ -3490,15 +3490,11 @@ class PayHandler(CallbackHandler):
         downloader = ctx.downloader
         client = ctx.client
         query = ctx.query
-        res = await downloader.send_pay_qr(
+        await downloader.send_pay_qr(
             client=client,
-            chat_id=query.from_user.id,
-            load_name=_('Payment QR code')
+            chat_id=query.from_user.id
         )
         MetaData.pay()
-        if res:
-            msg = _('✅The 「QR code」 for payment has been sent to your 「terminal」. Thank you for your support!')
-            await query.message.reply_text(msg)
 
 
 class BackHandler(CallbackHandler):

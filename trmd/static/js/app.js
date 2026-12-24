@@ -92,8 +92,12 @@ function applyI18n() {
 
     document.querySelector('#supportModal .modal-title').textContent = _('Support author');
     document.getElementById('supportClose').title = _('Close');
+    document.getElementById('supportUsdtLabel').textContent = _('USDT TRC20:');
+    document.getElementById('supportQrLabel').textContent = _('Alipay, WeChat:');
     document.querySelector('#supportModal .modal-pay').alt = _('Payment QR code');
-    document.querySelector('#supportModal .modal-tip').textContent = _('Scan with WeChat or Alipay to support the author. Your support keeps this project going.');
+    document.getElementById('supportAfdianLabel').textContent = _('Afdian:');
+    document.getElementById('supportAfdianLink').textContent = _('Click here');
+    document.getElementById('supportTip').textContent = _('Your support keeps this project going.');
     document.getElementById('confirmTitle').textContent = _('Confirm action');
     document.getElementById('confirmClose').title = _('Cancel');
     document.getElementById('confirmCancel').textContent = _('Cancel');

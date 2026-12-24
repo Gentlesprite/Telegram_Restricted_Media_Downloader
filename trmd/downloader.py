@@ -358,31 +358,52 @@ class TRMDDownloader(Bot):
     @staticmethod
     async def send_pay_qr(
             client: pyrogram.Client,
-            chat_id: Union[int, str],
-            load_name: str
-    ) -> Union[list, str, None]:
+            chat_id: Union[int, str]
+    ) -> None:
         try:
-            last_msg = await client.send_message(
+            await client.send_rich_message(
                 chat_id=chat_id,
-                text=_('🚛Loading {load_name}, please wait. . .').format(load_name=load_name),
-                link_preview_options=Bot.LINK_PREVIEW_OPTIONS
-            )
-            photo_msg = await client.send_photo(
-                chat_id=chat_id,
-                photo=Base64Image.base64_to_binary_io(Base64Image.pay),
-                caption=_('✅{load_name} loaded successfully!').format(load_name=load_name),
+                rich_message=pyrogram.types.InputRichMessage(
+                    blocks=[
+                        pyrogram.types.InputRichBlockSectionHeading(
+                            text=_('💰 Support author'),
+                            size=1
+                        ),
+                        pyrogram.types.InputRichBlockList(items=[
+                            pyrogram.types.InputRichBlockListItem(blocks=[
+                                pyrogram.types.InputRichBlockParagraph(text=_('USDT TRC20:')),
+                                pyrogram.types.InputRichBlockPreformatted(
+                                    text=MetaData.USDT_TRC20,
+                                    language='text'
+                                )
+                            ]),
+                            pyrogram.types.InputRichBlockListItem(blocks=[
+                                pyrogram.types.InputRichBlockParagraph(text=_('Alipay, WeChat:')),
+                                pyrogram.types.InputRichBlockPhoto(
+                                    photo=pyrogram.types.InputMediaPhoto(
+                                        media=Base64Image.base64_to_binary_io(Base64Image.pay)
+                                    )
+                                )
+                            ]),
+                            pyrogram.types.InputRichBlockListItem(blocks=[
+                                pyrogram.types.InputRichBlockParagraph(text=_('Afdian:')),
+                                pyrogram.types.InputRichBlockParagraph(
+                                    text=pyrogram.types.RichTextUrl(
+                                        text=_('Click here'),
+                                        url=MetaData.AFDIAN_URL
+                                    )
+                                )
+                            ])
+                        ]),
+                        pyrogram.types.InputRichBlockFooter(
+                            text=_('Your support keeps this project going.')
+                        )
+                    ]
+                ),
                 disable_notification=True
             )
-            await safe_delete_message(last_msg)
-            await asyncio.sleep(2)
-            await client.edit_message_caption(
-                chat_id=chat_id,
-                message_id=photo_msg.id,
-                caption=_(
-                    '✅The 「QR code」 for payment has been sent to your 「terminal」 and 「chat」. Thank you for your support!')
-            )
         except Exception as e:
-            return str(e)
+            log.info(_('Failed to send the support rich message due to "{error}"').format(error=e))
 
     async def start(
             self,
@@ -395,25 +416,8 @@ class TRMDDownloader(Bot):
             return None
         if self.gc.config.get(BotCallbackText.NOTICE):
             chat_id = message.from_user.id
-            load_msg = await client.send_message(
-                chat_id=chat_id,
-                text=_('🚛Loading {load_name}, please wait. . .').format(load_name=_('Bot')),
-                link_preview_options=Bot.LINK_PREVIEW_OPTIONS
-            )
             await super().start(client, message)
-            await safe_delete_message(load_msg)
-            photo_msg = await client.send_photo(
-                chat_id=chat_id,
-                photo=Base64Image.base64_to_binary_io(Base64Image.pay),
-                caption=_('✅{load_name} loaded successfully!').format(load_name=_('Bot')),
-                disable_notification=True
-            )
-            await asyncio.sleep(2)
-            await client.edit_message_caption(
-                chat_id=chat_id,
-                message_id=photo_msg.id,
-                caption=_('😊Welcome! Your support keeps the project updated.')
-            )
+            await self.send_pay_qr(client=client, chat_id=chat_id)
 
     async def callback_data(self, client: pyrogram.Client, callback_query: pyrogram.types.CallbackQuery):
         data = await super().callback_data(client, callback_query)

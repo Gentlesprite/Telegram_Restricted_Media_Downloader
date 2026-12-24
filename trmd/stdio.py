@@ -693,6 +693,10 @@ class QrcodeRender:
 
 
 class MetaData:
+    USDT_TRC20 = 'TGVje1JfeCBqfnFLrzWs2Gd9sXBJep5bMt'
+    AFDIAN_URL = 'https://afdian.com/a/Gentlesprite'
+    WECHAT_PAY_URL = 'wxp://f2f0g8lKGhzEsr0rwtKWTTB2gQzs9Xg9g31aBvlpbILowMTa5SAMMEwn0JH1VEf2TGbS'
+
     @staticmethod
     def print_current_task_num(
             prompt: str,
@@ -715,18 +719,21 @@ class MetaData:
         if MetaData.check_run_env():  # 是终端才打印,生产环境会报错。
             try:
                 console.print(
-                    MetaData.qr_terminal_str(
-                        'wxp://f2f0g8lKGhzEsr0rwtKWTTB2gQzs9Xg9g31aBvlpbILowMTa5SAMMEwn0JH1VEf2TGbS'),  # noqa.
-                    justify='center'
-                )
-                console.print(
                     GradientColor.gen_gradient_text(
-                        text=_(
-                            'Scan the QR code with WeChat to support the author. Your support keeps the project updated.'),
+                        text=_('💰 Support author'),
                         gradient_color=GradientColor.YELLOW2GREEN_10
                     ),
                     justify='center'
                 )
+                console.print(_('USDT TRC20:'), justify='center')
+                console.print(MetaData.USDT_TRC20, justify='center')
+                console.print(_('Alipay, WeChat:'), justify='center')
+                console.print(
+                    MetaData.qr_terminal_str(MetaData.WECHAT_PAY_URL),  # noqa.
+                    justify='center'
+                )
+                console.print(_('Afdian:'), justify='center')
+                console.print(MetaData.AFDIAN_URL, justify='center')
             except Exception:  # noqa.
                 pass
 
