@@ -1852,31 +1852,38 @@ class Web:
         await future
         return self.login_snapshot()
 
-    async def drive(self) -> None:
-        """在事件循环上驱动网页登录状态机。"""
+    async def __check_existing_session(self) -> bool:
+        """连接并用本地session校验登录态;返回True表示已恢复登录或遇致命错误,drive应结束。"""
         state = self.state
         try:
-            await self.connect()
-            me = await self.client.get_me()
+            await asyncio.wait_for(self.connect(), timeout=Web.LOGIN_START_TIMEOUT)
+            me = await asyncio.wait_for(self.client.get_me(), timeout=Web.LOGIN_START_TIMEOUT)
         except Unauthorized:
-            await self.terminate()
             state.phase = WebLoginPhase.REQUIRED
             state.error = None
+            await self.terminate()
+            return False
         except OperationalError as e:
             state.fatal = e  # 多开共用SESSION等数据库锁异常,交由wait_ready向外抛给主流程。
             state.done.set()
-            return
+            return True
         except Exception as e:  # noqa: BLE001.
-            await self.terminate()
             state.phase = WebLoginPhase.UNAVAILABLE
             state.error = Web.error_code(e)
-            log.warning(_('Telegram connection check failed due to "{error}"').format(error=e))
-        else:
-            if isinstance(me, pyrogram.types.User):
-                await self.finish(me)
-                return
             await self.terminate()
-            state.phase = WebLoginPhase.SETUP
+            log.warning(_('Telegram connection check failed due to "{error}"').format(error=e))
+            return False
+        if isinstance(me, pyrogram.types.User):
+            await self.finish(me)
+            return True
+        await self.terminate()
+        state.phase = WebLoginPhase.SETUP
+        return True
+
+    async def drive(self) -> None:
+        """在事件循环上驱动网页登录状态机。"""
+        state = self.state
+        if await self.__check_existing_session():
             return
 
         qr_task = None
@@ -1885,8 +1892,9 @@ class Web:
             state.touched = time.monotonic()
             try:
                 if action == WebLoginEvent.RETRY:
-                    state.phase = WebLoginPhase.REQUIRED
-                    state.error = None
+                    # 重新连接:先用本地session重连校验,已授权则直接恢复登录,避免有session却被踢去重新登录。
+                    if await self.__check_existing_session():
+                        return
                 elif action == WebLoginAction.START:
                     method, phone = value
                     try:
