@@ -3110,9 +3110,6 @@ async function tgOnClick(event) {
         }
         tgPhone = full;
         tgAct({action: 'start', method: 'phone', phone: full});
-    } else if (act === 'start-qr') {
-        tgMode = 'qr';
-        tgAct({action: 'start', method: 'qr'});
     } else if (act === 'switch-phone') {
         tgMode = 'phone';
         tgError = '';
