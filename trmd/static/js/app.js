@@ -2908,7 +2908,7 @@ function tgRender(state) {
     }
     var error = tgError || (state.error && state.error !== 'flood_wait' ? tgErrorText(state.error) : '');
     if (error) {
-        box.insertAdjacentHTML('beforeend', '<p class="tg-auth-error" role="alert">⚠ ' + tgEsc(error) + '</p>');
+        box.insertAdjacentHTML('beforeend', '<p class="tg-auth-error" role="alert">' + tgEsc(error) + '</p>');
     }
     tgSyncButtons(state);
 }
