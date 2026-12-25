@@ -3004,7 +3004,7 @@ async function tgPost(payload) {
     var res = await fetch(TG_LOGIN_POST, {
         method: 'POST',
         cache: 'no-store',
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(70000),
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
     });

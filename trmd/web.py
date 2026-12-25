@@ -1794,7 +1794,7 @@ class Web:
     def dispatch(self, payload: dict) -> dict:
         """把HTTP请求投递到主事件循环,避免HTTP线程持有Telegram连接。"""
         future = asyncio.run_coroutine_threadsafe(self.action(payload), self.loop)
-        return future.result(timeout=20)
+        return future.result(timeout=70)
 
     async def action(self, payload: dict) -> dict:
         """校验前端动作并投递到状态机,处理完成后返回最新快照。"""
