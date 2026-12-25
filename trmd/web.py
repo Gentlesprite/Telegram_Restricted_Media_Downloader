@@ -1897,7 +1897,7 @@ class Web:
                             state.phone_code_hash = sent_code.phone_code_hash
                             state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
                             state.length = getattr(sent_code, 'length', None)
-                            state.resend_at = None
+                            state.resend_at = time.time() + (getattr(sent_code, 'timeout', None) or 60)
                             state.phase = WebLoginPhase.CODE
                     except BaseException:
                         # 启动失败(connect/send_code异常或取消)清理attempt并回退phase,
@@ -1945,7 +1945,7 @@ class Web:
                     state.phone_code_hash = sent_code.phone_code_hash
                     state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
                     state.length = getattr(sent_code, 'length', None)
-                    state.resend_at = None
+                    state.resend_at = time.time() + (getattr(sent_code, 'timeout', None) or 60)
                     state.error = None
                 elif action in (WebLoginEvent.QR_RESULT, WebLoginAction.CODE, WebLoginAction.PASSWORD):
                     if action == WebLoginEvent.QR_RESULT:

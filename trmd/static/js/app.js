@@ -2878,12 +2878,10 @@ function tgHtmlSimpleStage(phase, state) {
             + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
             + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
     }
-    var wait = tgWaitSeconds(state);
     var startingPhone = phase === 'starting' && tgMode === 'phone' && state.attempt;
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
         + (startingPhone
-            ? '<button class="tg-auth-switch" type="button" id="tgStartingRetry" data-tg-act="cancel"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>'
-            + tgEsc(wait > 0 ? tgFormat('Resend in {n}s', {n: wait}) : _('Retry')) + '</button>'
+            ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
             : (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : ''));
 }
 
@@ -2957,7 +2955,7 @@ function tgTick() {
         return;
     }
     if (state.phase === 'code' && state.resendAt) {
-        var left = Math.max(0, Math.ceil(state.resendAt - ((state.serverTime || 0) + (Date.now() - tgStartedAt) / 1000)));
+        var left = Math.max(0, Math.ceil(state.resendAt - (state.serverTime || 0)));
         var resend = document.getElementById('tgResend');
         if (resend) {
             resend.textContent = tgFormat(left > 0 ? 'Resend in {n}s' : 'Resend code', {n: left});
@@ -2973,11 +2971,6 @@ function tgTick() {
     var phoneSubmit = document.getElementById('tgPhoneSubmit');
     if (phoneSubmit) {
         phoneSubmit.disabled = tgBusy || wait > 0 || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
-    }
-    var retry = document.getElementById('tgStartingRetry');
-    if (retry) {
-        retry.textContent = wait > 0 ? tgFormat('Resend in {n}s', {n: wait}) : _('Retry');
-        retry.disabled = wait > 0 || tgBusy;
     }
 }
 

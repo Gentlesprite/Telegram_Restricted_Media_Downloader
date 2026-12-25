@@ -137,9 +137,6 @@ msgstr "失败"
 msgid "Skip"
 msgstr "跳过"
 
-msgid "Retry"
-msgstr "重试"
-
 msgid "Sent"
 msgstr "已发送"
 
