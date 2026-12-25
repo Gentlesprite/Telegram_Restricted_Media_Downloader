@@ -2708,6 +2708,7 @@ var tgBusy = false;
 var tgSwitching = false;  // 模式切换协调进行中,避免连续点击并发cancel/start。
 var tgError = '';
 var tgStartedAt = 0;
+var tgWaitAt = 0;  // 每次拿到快照时重置,用于retryAfter/phoneAfter倒计时的局部插值,避免与tgStartedAt复用导致双重扣减。
 var tgAutoPending = false;
 var tgForcePassword = false;  // 退出登录后改走账号密码认证,避免已授权的Telegram会话自动放行。
 
@@ -2747,6 +2748,15 @@ function tgChannelText(channel) {
         phrase: 'phrase'
     };
     return _(map[channel] || 'Telegram app');
+}
+
+function tgWaitSeconds(state) {
+    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    if (wait <= 0) {
+        return 0;
+    }
+    // 后端下发的是快照生成时刻基于monotonic的剩余秒数,tgWaitAt对齐快照到达时刻,局部插值按秒递减。
+    return Math.max(0, Math.ceil(wait - (Date.now() - tgWaitAt) / 1000));
 }
 
 function tgRenderKeyOf(state) {
@@ -2805,7 +2815,7 @@ function tgHtmlQrStage(state) {
 }
 
 function tgHtmlPhoneStage(state) {
-    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    var wait = tgWaitSeconds(state);
     return tgHtmlArt('img/logo.png', false)
         + '<h1>' + tgEsc(_('Log in to Telegram')) + '</h1>'
         + '<p class="tg-auth-summary">' + tgEsc(_('Enter your full phone number with country code, e.g. +8615000000000.')) + '</p>'
@@ -2814,6 +2824,7 @@ function tgHtmlPhoneStage(state) {
         + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+86 15000000000')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
         + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
+        + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>';
 }
 
@@ -2873,8 +2884,13 @@ function tgHtmlSimpleStage(phase, state) {
             + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
             + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
     }
+    var wait = tgWaitSeconds(state);
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
-        + (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : '');
+        + (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : '')
+        + (phase === 'starting' && tgMode === 'phone' && state.attempt
+            ? '<button class="tg-auth-switch" type="button" id="tgStartingRetry" data-tg-act="cancel"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>'
+            + tgEsc(wait > 0 ? tgFormat('Resend in {n}s', {n: wait}) : _('Retry')) + '</button>'
+            : '');
 }
 
 function tgRender(state) {
@@ -2906,10 +2922,6 @@ function tgRender(state) {
     if (error) {
         box.insertAdjacentHTML('beforeend', '<p class="tg-auth-error" role="alert">⚠ ' + tgEsc(error) + '</p>');
     }
-    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
-    if (wait > 0) {
-        box.insertAdjacentHTML('beforeend', '<p class="tg-auth-hint">' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>');
-    }
     tgSyncButtons(state);
 }
 
@@ -2928,7 +2940,7 @@ function tgSyncButtons(state) {
     }
     var phoneSubmit = document.getElementById('tgPhoneSubmit');
     if (phoneSubmit) {
-        phoneSubmit.disabled = tgBusy || (Math.max(state.retryAfter || 0, state.phoneAfter || 0) > 0) || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+        phoneSubmit.disabled = tgBusy || tgWaitSeconds(state) > 0 || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
     }
     var codeSubmit = document.getElementById('tgCodeSubmit');
     if (codeSubmit) {
@@ -2958,6 +2970,21 @@ function tgTick() {
             resend.disabled = left > 0 || tgBusy;
         }
     }
+    var wait = tgWaitSeconds(state);
+    var hint = document.getElementById('tgWaitHint');
+    if (hint) {
+        hint.textContent = tgFormat('Retry in {n}s', {n: wait});
+        hint.hidden = wait <= 0;
+    }
+    var phoneSubmit = document.getElementById('tgPhoneSubmit');
+    if (phoneSubmit) {
+        phoneSubmit.disabled = tgBusy || wait > 0 || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+    }
+    var retry = document.getElementById('tgStartingRetry');
+    if (retry) {
+        retry.textContent = wait > 0 ? tgFormat('Resend in {n}s', {n: wait}) : _('Retry');
+        retry.disabled = wait > 0 || tgBusy;
+    }
 }
 
 async function tgPoll() {
@@ -2974,6 +3001,7 @@ async function tgPoll() {
         if (before !== state.phase || beforeStep !== state.step) {
             tgStartedAt = Date.now();
         }
+        tgWaitAt = Date.now();
         if (state.phase === 'connected') {
             tgStop();
             location.reload();
@@ -3020,6 +3048,7 @@ async function tgAct(payload) {
     try {
         var next = await tgPost(payload);
         tgStartedAt = Date.now();
+        tgWaitAt = Date.now();
         tgState = next;
         if (next.phase === 'connected') {
             tgStop();
@@ -3068,6 +3097,7 @@ function tgStart() {
     }
     tgAutoPending = true;
     tgStartedAt = Date.now();
+    tgWaitAt = Date.now();
     tgPoll();
     tgPollTimer = setInterval(tgPoll, 500);
     tgTickTimer = setInterval(tgTick, 500);
