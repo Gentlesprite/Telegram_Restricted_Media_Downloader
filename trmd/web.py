@@ -692,6 +692,7 @@ class Web:
     REMOVE_LISTEN_TIMEOUT: int = 10  # 等待事件循环移除监听的超时时间,单位为秒。
     STORAGE_TIMEOUT: int = 3  # 等待事件循环返回网页记录的超时时间,单位为秒。
     LOGIN_START_TIMEOUT: int = 30  # 启动登录(connect/send_code)的硬超时,防止网络半开导致starting永久卡住。
+    UNAVAILABLE_RETRY_INTERVAL: int = 5  # 处于unavailable时自动重连校验本地session的间隔,实现来网自愈。
     QR_WAIT_TIMEOUT: int = 120  # 单次等待扫码/换码的硬超时,防止底层网络await无超时卡死状态机。
     QR_STOP_TIMEOUT: int = 3  # 取消扫码时等待qr_task退出的超时。
     CACHE_SIZE_INTERVAL: int = 30  # 缓存目录大小的最短重算间隔,单位为秒:全盘遍历开销大,不能跟着3秒轮询跑。
@@ -1880,20 +1881,42 @@ class Web:
         state.phase = WebLoginPhase.SETUP
         return True
 
+    def __drain_inputs(self) -> None:
+        """唤醒队列里仍在等待响应的请求,避免drive结束(恢复登录)后action()挂起。"""
+        while not self.inputs.empty():
+            try:
+                _, _, future = self.inputs.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+            if future is not None and not future.done():
+                future.set_result(None)
+
     async def drive(self) -> None:
         """在事件循环上驱动网页登录状态机。"""
         state = self.state
         if await self.__check_existing_session():
+            self.__drain_inputs()
             return
 
         qr_task = None
         while True:
-            action, value, future = await self.inputs.get()
+            try:
+                action, value, future = await asyncio.wait_for(
+                    self.inputs.get(), timeout=Web.UNAVAILABLE_RETRY_INTERVAL
+                )
+            except asyncio.TimeoutError:
+                # 空闲且停在unavailable时自动重连校验本地session,实现来网自愈;
+                # 与手动RETRY同处drive串行循环,不会并发判断或堆积事件。
+                if state.phase == WebLoginPhase.UNAVAILABLE and await self.__check_existing_session():
+                    self.__drain_inputs()
+                    return
+                continue
             state.touched = time.monotonic()
             try:
                 if action == WebLoginEvent.RETRY:
                     # 重新连接:先用本地session重连校验,已授权则直接恢复登录,避免有session却被踢去重新登录。
                     if await self.__check_existing_session():
+                        self.__drain_inputs()
                         return
                 elif action == WebLoginAction.START:
                     method, phone = value
