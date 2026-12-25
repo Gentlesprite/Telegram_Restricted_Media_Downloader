@@ -1872,7 +1872,7 @@ class Web:
             state.phase = WebLoginPhase.UNAVAILABLE
             state.error = Web.error_code(e)
             await self.terminate()
-            log.warning(_('Telegram connection check failed due to "{error}"').format(error=e))
+            log.warning(_('Telegram connection check failed due to "{error}"').format(error=Web.error_code(e)))
             return False
         if isinstance(me, pyrogram.types.User):
             await self.finish(me)
