@@ -1783,7 +1783,7 @@ class Web:
             WebLoginKey.EXPIRES: state.expires,
             WebLoginKey.CHANNEL: state.channel,
             WebLoginKey.LENGTH: state.length,
-            WebLoginKey.RESEND_AT: state.resend_at,
+            WebLoginKey.RESEND_AT: None if not state.resend_at else time.time() + max(0, state.resend_at - now),
             WebLoginKey.PASSWORD_HINT: state.password_hint,
             WebLoginKey.RETRY_AFTER: max(0, math.ceil(state.flood_until - now)),
             WebLoginKey.PHONE_AFTER: max(0, math.ceil(state.next_phone - now))
@@ -1901,7 +1901,7 @@ class Web:
                             state.phone_code_hash = sent_code.phone_code_hash
                             state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
                             state.length = getattr(sent_code, 'length', None)
-                            state.resend_at = time.time() + (getattr(sent_code, 'timeout', None) or 60)
+                            state.resend_at = time.monotonic() + (getattr(sent_code, 'timeout', None) or 60)
                             state.phase = WebLoginPhase.CODE
                     except BaseException:
                         # 启动失败(connect/send_code异常或取消)清理attempt并回退phase,
@@ -1943,7 +1943,7 @@ class Web:
                     state.phase = WebLoginPhase.REQUIRED
                     await self.terminate()
                 elif action == WebLoginAction.RESEND:
-                    if state.resend_at and time.time() < state.resend_at:
+                    if state.resend_at and time.monotonic() < state.resend_at:
                         raise LoginError(WebLoginError.RESEND_UNAVAILABLE, 409)
                     # 断开重连走干净会话再发码,与START一致,避免旧连接上重复send_code不投递验证码。
                     await self.terminate()
@@ -1954,7 +1954,7 @@ class Web:
                     state.phone_code_hash = sent_code.phone_code_hash
                     state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
                     state.length = getattr(sent_code, 'length', None)
-                    state.resend_at = time.time() + (getattr(sent_code, 'timeout', None) or 60)
+                    state.resend_at = time.monotonic() + (getattr(sent_code, 'timeout', None) or 60)
                     state.error = None
                 elif action in (WebLoginEvent.QR_RESULT, WebLoginAction.CODE, WebLoginAction.PASSWORD):
                     if action == WebLoginEvent.QR_RESULT:
