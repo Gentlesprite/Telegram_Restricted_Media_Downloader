@@ -2796,7 +2796,6 @@ function tgHtmlQr(state) {
 }
 
 function tgHtmlQrStage(state) {
-    var alive = !!state.attempt;
     return tgHtmlQr(state)
         + '<h1>' + tgEsc(_('Log in with QR code')) + '</h1>'
         + '<ol class="tg-steps">'
@@ -2804,8 +2803,7 @@ function tgHtmlQrStage(state) {
         + '<li><span>' + tgEsc(_('Go to Settings › Devices › Link Device')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Scan the QR code below to log in')) + '</span></li>'
         + '</ol>'
-        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>'
-        + (alive ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel">' + tgEsc(_('Cancel QR login')) + '</button>' : '<button class="tg-auth-switch" type="button" data-tg-act="start-qr"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>');
+        + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
 function tgHtmlPhoneStage(state) {

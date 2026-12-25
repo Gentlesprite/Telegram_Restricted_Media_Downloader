@@ -3047,9 +3047,6 @@ msgstr "扫描下方二维码完成登录"
 msgid "Log in with phone number"
 msgstr "使用手机号登录"
 
-msgid "Cancel QR login"
-msgstr "取消扫码登录"
-
 msgid "Log in to Telegram"
 msgstr "登录Telegram"
 
