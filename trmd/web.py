@@ -1941,6 +1941,9 @@ class Web:
                 elif action == WebLoginAction.RESEND:
                     if state.resend_at and time.time() < state.resend_at:
                         raise LoginError(WebLoginError.RESEND_UNAVAILABLE, 409)
+                    # 断开重连走干净会话再发码,与START一致,避免旧连接上重复send_code不投递验证码。
+                    await self.terminate()
+                    await asyncio.wait_for(self.connect(), timeout=Web.LOGIN_START_TIMEOUT)
                     sent_code = await self.client.send_code(state.phone)
                     state.phone_code_hash = sent_code.phone_code_hash
                     state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
