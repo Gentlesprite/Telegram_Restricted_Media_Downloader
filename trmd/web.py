@@ -2011,8 +2011,8 @@ class Web:
             try:
                 await asyncio.wait_for(qr_login.recreate(), timeout=timeout)
                 return True
-            except (asyncio.TimeoutError, AuthTokenExpired) as e:
-                await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
+            except (asyncio.TimeoutError, AuthTokenExpired) as _e:
+                await self.inputs.put((WebLoginEvent.QR_FAILED, _e, None))
                 return False
 
         if not await recreate():
