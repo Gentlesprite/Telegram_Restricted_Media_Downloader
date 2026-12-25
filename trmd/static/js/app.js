@@ -2885,12 +2885,12 @@ function tgHtmlSimpleStage(phase, state) {
             + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
     }
     var wait = tgWaitSeconds(state);
+    var startingPhone = phase === 'starting' && tgMode === 'phone' && state.attempt;
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
-        + (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : '')
-        + (phase === 'starting' && tgMode === 'phone' && state.attempt
+        + (startingPhone
             ? '<button class="tg-auth-switch" type="button" id="tgStartingRetry" data-tg-act="cancel"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>'
             + tgEsc(wait > 0 ? tgFormat('Resend in {n}s', {n: wait}) : _('Retry')) + '</button>'
-            : '');
+            : (state.attempt && phase !== 'saving' ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>' : ''));
 }
 
 function tgRender(state) {
