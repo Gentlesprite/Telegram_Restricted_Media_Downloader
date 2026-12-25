@@ -2862,11 +2862,7 @@ function tgHtmlSimpleStage(phase, state) {
         setup: 'API not configured',
         unavailable: 'Unable to connect',
         checking: 'Checking login state',
-        starting: 'Connecting to Telegram',
-        saving: 'Saving login session',
-        preparing: 'Connecting to Telegram',
-        cancelling: 'Checking login state',
-        busy: 'Checking login state'
+        starting: 'Connecting to Telegram'
     };
     var title = titles[phase] || 'Connecting to Telegram';
     if (phase === 'setup') {
