@@ -2878,7 +2878,7 @@ function tgHtmlSimpleStage(phase, state) {
             + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
             + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
     }
-    var startingPhone = phase === 'starting' && tgMode === 'phone' && state.attempt;
+    var startingPhone = phase === 'starting' && state.mode === 'phone' && state.attempt;
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
         + (startingPhone
             ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
