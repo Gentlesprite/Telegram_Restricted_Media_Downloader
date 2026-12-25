@@ -3032,17 +3032,17 @@ msgstr "退出后需要重新输入账号密码。"
 msgid "Incorrect account or password. Please try again."
 msgstr "账号或密码不正确,请重新输入。"
 
-msgid "Log in with QR code"
-msgstr "使用二维码登录"
-
 msgid "Open Telegram on your phone"
 msgstr "打开手机上的Telegram"
 
-msgid "Go to Settings › Devices › Link Device"
-msgstr "进入设置 › 设备 › 链接设备"
+msgid "Go to Settings > Devices > Link Device"
+msgstr "进入设置 > 设备 > 添加设备"
 
-msgid "Scan the QR code below to log in"
-msgstr "扫描下方二维码完成登录"
+msgid "Point your phone at this screen to confirm login"
+msgstr "扫描屏幕上的二维码完成登录"
+
+msgid "Log in with QR code"
+msgstr "使用二维码登录"
 
 msgid "Log in with phone number"
 msgstr "使用手机号登录"

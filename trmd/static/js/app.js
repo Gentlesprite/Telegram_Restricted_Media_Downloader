@@ -2800,8 +2800,8 @@ function tgHtmlQrStage(state) {
         + '<h1>' + tgEsc(_('Log in with QR code')) + '</h1>'
         + '<ol class="tg-steps">'
         + '<li><span>' + tgEsc(_('Open Telegram on your phone')) + '</span></li>'
-        + '<li><span>' + tgEsc(_('Go to Settings › Devices › Link Device')) + '</span></li>'
-        + '<li><span>' + tgEsc(_('Scan the QR code below to log in')) + '</span></li>'
+        + '<li><span>' + tgEsc(_('Go to Settings > Devices > Link Device')) + '</span></li>'
+        + '<li><span>' + tgEsc(_('Point your phone at this screen to confirm login')) + '</span></li>'
         + '</ol>'
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
