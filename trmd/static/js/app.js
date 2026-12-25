@@ -2845,7 +2845,7 @@ function tgHtmlPasswordStage(state) {
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPassword">' + tgEsc(_('Password')) + '</label>'
         + '<div class="tg-field-in"><input id="tgPassword" type="' + (tgShowPassword ? 'text' : 'password') + '" autocomplete="off" maxlength="1024" value="' + tgEsc(tgPassword) + '">'
-        + '<button class="tg-login-eye" type="button" data-tg-act="toggle-password" title="' + tgEsc(_(tgShowPassword ? 'Hide password' : 'Show password')) + '">' + (tgShowPassword ? '🙈' : '👁') + '</button></div></div>'
+        + '<button class="tg-login-eye" type="button" data-tg-act="toggle-password" data-eye="' + (tgShowPassword ? 'eye' : 'eye-crossed') + '" title="' + tgEsc(_(tgShowPassword ? 'Hide password' : 'Show password')) + '"></button></div></div>'
         + '<button class="tg-auth-next" type="button" id="tgPasswordSubmit" data-tg-act="password"' + (tgBusy || !tgPassword ? ' disabled' : '') + '>' + tgEsc(_('Sign in')) + '</button>'
         + '</div>'
         + '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Cancel')) + '</button>';

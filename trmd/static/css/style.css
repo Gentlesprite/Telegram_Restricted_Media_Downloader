@@ -2438,8 +2438,23 @@ body.resizing {
     border-radius: 50%;
     background: transparent;
     color: var(--muted);
-    font-size: 14px;
     cursor: pointer;
+}
+
+.tg-login-eye::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: center / 20px 20px no-repeat;
+    mask: center / 20px 20px no-repeat;
+    -webkit-mask-image: url('../img/eye-crossed.svg');
+    mask-image: url('../img/eye-crossed.svg');
+}
+
+.tg-login-eye[data-eye="eye"]::before {
+    -webkit-mask-image: url('../img/eye.svg');
+    mask-image: url('../img/eye.svg');
 }
 
 .tg-login-eye:hover {
