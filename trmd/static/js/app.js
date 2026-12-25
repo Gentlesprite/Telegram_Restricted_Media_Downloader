@@ -2708,7 +2708,6 @@ var tgBusy = false;
 var tgSwitching = false;  // 模式切换协调进行中,避免连续点击并发cancel/start。
 var tgError = '';
 var tgStartedAt = 0;
-var tgWaitAt = 0;  // 每次拿到快照时重置,用于retryAfter/phoneAfter倒计时的局部插值,避免与tgStartedAt复用导致双重扣减。
 var tgAutoPending = false;
 var tgForcePassword = false;  // 退出登录后改走账号密码认证,避免已授权的Telegram会话自动放行。
 
@@ -2751,12 +2750,7 @@ function tgChannelText(channel) {
 }
 
 function tgWaitSeconds(state) {
-    var wait = Math.max(state.retryAfter || 0, state.phoneAfter || 0);
-    if (wait <= 0) {
-        return 0;
-    }
-    // 后端下发的是快照生成时刻基于monotonic的剩余秒数,tgWaitAt对齐快照到达时刻,局部插值按秒递减。
-    return Math.max(0, Math.ceil(wait - (Date.now() - tgWaitAt) / 1000));
+    return Math.max(state.retryAfter || 0, state.phoneAfter || 0);
 }
 
 function tgRenderKeyOf(state) {
@@ -3001,7 +2995,6 @@ async function tgPoll() {
         if (before !== state.phase || beforeStep !== state.step) {
             tgStartedAt = Date.now();
         }
-        tgWaitAt = Date.now();
         if (state.phase === 'connected') {
             tgStop();
             location.reload();
@@ -3048,7 +3041,6 @@ async function tgAct(payload) {
     try {
         var next = await tgPost(payload);
         tgStartedAt = Date.now();
-        tgWaitAt = Date.now();
         tgState = next;
         if (next.phase === 'connected') {
             tgStop();
@@ -3097,7 +3089,6 @@ function tgStart() {
     }
     tgAutoPending = true;
     tgStartedAt = Date.now();
-    tgWaitAt = Date.now();
     tgPoll();
     tgPollTimer = setInterval(tgPoll, 500);
     tgTickTimer = setInterval(tgTick, 500);
