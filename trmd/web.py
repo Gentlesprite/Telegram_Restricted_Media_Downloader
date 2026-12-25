@@ -717,6 +717,10 @@ class Web:
         self.server: Union[ThreadingHTTPServer, None] = None
         self.thread: Union[threading.Thread, None] = None
         self.state: Union[WebLoginState, None] = None
+        self.client: Union[pyrogram.Client, None] = None
+        self.loop: Union[AbstractEventLoop, None] = None
+        self.inputs: asyncio.Queue = asyncio.Queue()
+        self.login_task: Union[asyncio.Task, None] = None
         if downloader:
             self.init_login(downloader)
 
