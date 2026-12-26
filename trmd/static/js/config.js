@@ -126,6 +126,7 @@ function wzInit() {
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
     document.addEventListener('click', wzClosePrefix);
     document.getElementById('configCancel').addEventListener('click', wzCancel);
+    wzBindErrorClear();
 }
 
 function wzToggleLinksOptional() {
@@ -215,25 +216,78 @@ async function wzDetectProxy() {
     wzAdvanceBackground();
 }
 
+/* 后端字段名对应可设置自定义校验气泡的表单控件选择器。 */
+var WZ_FIELD_CONTROL = {
+    api_id: '#apiId',
+    api_hash: '#apiHash',
+    bot_token: '#botToken',
+    links: '#links',
+    save_directory: '#saveDirectory',
+    'max_tasks.download': '#maxTaskDownload',
+    'max_tasks.upload': '#maxTaskUpload',
+    'max_retries.download': '#maxRetryDownload',
+    'max_retries.upload': '#maxRetryUpload',
+    download_type: '#dtypeChecks input[name="dtype"]',
+    'proxy.scheme': '#proxyScheme',
+    'proxy.hostname': '#proxyHostname',
+    'proxy.port': '#proxyPort'
+};
+
+function wzFieldControl(field) {
+    var sel = WZ_FIELD_CONTROL[field];
+    return sel ? document.querySelector(sel) : null;
+}
+
 function wzClearErrors() {
-    var nodes = document.querySelectorAll('[data-err]');
-    for (var i = 0; i < nodes.length; i++) {
-        nodes[i].textContent = '';
+    for (var key in WZ_FIELD_CONTROL) {
+        var ctrl = wzFieldControl(key);
+        if (ctrl) {
+            ctrl.setCustomValidity('');
+        }
     }
     document.getElementById('configGlobal').textContent = '';
 }
 
 function wzShowErrors(errors) {
     var keys = Object.keys(errors);
+    var first = null;
     for (var i = 0; i < keys.length; i++) {
         var field = keys[i];
-        var node = document.querySelector('[data-err="' + field + '"]');
         var text = _(WZ_ERROR_KEYS[errors[field]] || 'Save failed. Please check your input and try again.');
-        if (node) {
-            node.textContent = text;
+        var ctrl = wzFieldControl(field);
+        if (ctrl) {
+            ctrl.setCustomValidity(text);
+            if (!first) {
+                first = ctrl;
+            }
         } else {
             document.getElementById('configGlobal').textContent = text;
         }
+    }
+    if (first) {
+        // 代理字段在折叠面板内,先展开再弹出气泡,否则浏览器无法聚焦。
+        if (first.closest && first.closest('#proxyFields')) {
+            document.getElementById('enableProxy').checked = true;
+            document.getElementById('proxyPanel').hidden = false;
+            document.getElementById('proxyFields').hidden = false;
+        }
+        first.reportValidity();
+    }
+}
+
+function wzBindErrorClear() {
+    for (var key in WZ_FIELD_CONTROL) {
+        (function (ctrl) {
+            if (!ctrl) {
+                return;
+            }
+            ctrl.addEventListener('input', function () {
+                ctrl.setCustomValidity('');
+            });
+            ctrl.addEventListener('change', function () {
+                ctrl.setCustomValidity('');
+            });
+        })(wzFieldControl(key));
     }
 }
 
