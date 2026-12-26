@@ -27,11 +27,11 @@
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_4.png)
 
-5. 这个名字是显示名称（display name），并不是唯一识别码，随便设置一下即可，之后可以通过 `/setname`命令进行修改。
+5. 这个名字是显示名称（display name），并不是唯一识别码，随便设置一下即可，之后可以通过`/setname`命令进行修改。
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_5.png)
 
-6. 接着设置机器人的**唯一名称**。字符串必须 以`bot`结尾，比如 `HelloWorld_bot` 或 `HelloWorldbot` 都是合法的。如果设置的名字已经被占用需要重新设置。如设置成了 `trmd_bot`但是这个名字已经有人使用了，此时会提示`“Sorry, this username is already taken. Please try something different.”`意思是已经被使用了，需要拟定一个**不重复**的，如下图所示：
+6. 接着设置机器人的**唯一名称**。字符串必须以`bot`结尾，比如`HelloWorld_bot`或`HelloWorldbot`都是合法的。如果设置的名字已经被占用需要重新设置。如设置成了`trmd_bot`但是这个名字已经有人使用了，此时会提示`“Sorry, this username is already taken. Please try something different.”`意思是已经被使用了，需要拟定一个**不重复**的，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_6.png)
 

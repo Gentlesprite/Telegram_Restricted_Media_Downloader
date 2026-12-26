@@ -48,7 +48,7 @@
 **🔧 Solution**
 
 - **Time calibration** (`Windows`):  
-    - `Win + R` → type `timedate.cpl`  
+    - `Win + R` → type `timedate.cpl`
     - Open `Internet Time`.
     - Find `time.windows.com` and click Update now.
     - Open the software again and retry.
@@ -177,7 +177,7 @@
   - **When the proxy is on the local machine:**
     - `≥v1.8.5` can automatically detect and fill in the system proxy (if one exists).
     - **View proxy** (`Windows`):  
-    - `Win + R` → type `inetcpl.cpl`  
+    - `Win + R` → type `inetcpl.cpl`
     - Find and click `Connections` in the dialog.
     - Find and click `LAN settings`.
     - Find `Proxy server` in the dialog.
