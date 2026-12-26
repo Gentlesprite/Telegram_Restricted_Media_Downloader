@@ -4,7 +4,11 @@
 # File:callback_data.py
 import pyrogram
 
-from trmd import bot as trmd_bot
+from trmd.bot import KeyboardButton
+from trmd.handlers import (
+    CallbackContext,
+    dispatch_callback_data
+)
 
 
 class CallbackData:
@@ -12,6 +16,6 @@ class CallbackData:
         data = await super().callback_data(client, callback_query)
         if data is None:
             return None
-        kb = trmd_bot.KeyboardButton(callback_query)
-        ctx = trmd_bot.CallbackContext(downloader=self, client=client, query=callback_query, kb=kb, data=data)
-        await trmd_bot.dispatch_callback_data(ctx)
+        kb = KeyboardButton(callback_query)
+        ctx = CallbackContext(downloader=self, client=client, query=callback_query, kb=kb, data=data)
+        await dispatch_callback_data(ctx)

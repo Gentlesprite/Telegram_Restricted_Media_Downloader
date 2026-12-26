@@ -17,7 +17,7 @@ from trmd.remote import rc
 from trmd.uploader import TRMDUploader
 from trmd.client import TRMDClient
 from trmd.types.download_task import DownloadTask
-from trmd.bot import CallbackData
+from trmd.handlers import CallbackData
 from trmd.stdio import ConnectionStatus
 from trmd.storage import build_storage_database
 from trmd.utils import (

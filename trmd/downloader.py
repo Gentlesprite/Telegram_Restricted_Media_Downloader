@@ -9,10 +9,8 @@ from typing import Set, Union
 
 from trmd.web import Web
 from trmd.types.application import Application
-from trmd.bot import (
-    Bot,
-    CallbackData
-)
+from trmd.bot import Bot
+from trmd.handlers import CallbackData
 from trmd.uploader import TRMDUploader
 from trmd.methods.main import Methods
 from trmd.stdio import ProgressBar
