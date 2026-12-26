@@ -2236,7 +2236,7 @@ body.resizing {
     align-items: center;
     min-height: 54px;
     padding: 0 16px;
-    border: 1px solid var(--field);
+    border: 1px solid var(--border);
     border-radius: 15px;
     background: rgba(20, 22, 27, .72);
     transition: border-color .14s ease, box-shadow .14s ease;
