@@ -2711,9 +2711,6 @@ msgstr "配置向导"
 msgid "Directories and links"
 msgstr "目录与链接"
 
-msgid "Concurrency and retries"
-msgstr "并发与重试"
-
 msgid "Shutdown"
 msgstr "关机"
 

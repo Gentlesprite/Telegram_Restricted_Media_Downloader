@@ -67,25 +67,31 @@
                 </div>
 
                 <div class="cfg-block">
-                    <div class="cfg-block-title" data-i18n="Concurrency and retries"></div>
+                    <div class="cfg-block-title" data-i18n="Max tasks"></div>
                     <div class="cfg-grid">
                         <div class="cfg-item">
-                            <label class="login-label" for="maxTaskDownload">max_tasks.download</label>
+                            <label class="login-label" for="maxTaskDownload" data-i18n="Download"></label>
                             <input class="trmd-input" id="maxTaskDownload" type="number" min="1" value="3">
                             <span class="config-error" data-err="max_tasks.download"></span>
                         </div>
                         <div class="cfg-item">
-                            <label class="login-label" for="maxTaskUpload">max_tasks.upload</label>
+                            <label class="login-label" for="maxTaskUpload" data-i18n="Upload"></label>
                             <input class="trmd-input" id="maxTaskUpload" type="number" min="1" value="3">
                             <span class="config-error" data-err="max_tasks.upload"></span>
                         </div>
+                    </div>
+                </div>
+
+                <div class="cfg-block">
+                    <div class="cfg-block-title" data-i18n="Max retries"></div>
+                    <div class="cfg-grid">
                         <div class="cfg-item">
-                            <label class="login-label" for="maxRetryDownload">max_retries.download</label>
+                            <label class="login-label" for="maxRetryDownload" data-i18n="Download"></label>
                             <input class="trmd-input" id="maxRetryDownload" type="number" min="1" value="5">
                             <span class="config-error" data-err="max_retries.download"></span>
                         </div>
                         <div class="cfg-item">
-                            <label class="login-label" for="maxRetryUpload">max_retries.upload</label>
+                            <label class="login-label" for="maxRetryUpload" data-i18n="Upload"></label>
                             <input class="trmd-input" id="maxRetryUpload" type="number" min="1" value="3">
                             <span class="config-error" data-err="max_retries.upload"></span>
                         </div>
