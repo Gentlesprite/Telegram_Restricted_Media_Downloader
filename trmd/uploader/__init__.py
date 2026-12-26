@@ -2,7 +2,7 @@
 # Author:Gentlesprite
 # Software:PyCharm
 # Time:2025-09-06 23:00:00
-# File:uploader.py
+# File:__init__.py
 import os
 import asyncio
 

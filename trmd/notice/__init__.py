@@ -2,7 +2,7 @@
 # Author:Gentlesprite
 # Software:PyCharm
 # Time:2026-10-22 12:00:00
-# File:notice.py
+# File:__init__.py
 import datetime
 import threading
 

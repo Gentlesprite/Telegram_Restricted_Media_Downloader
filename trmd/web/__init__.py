@@ -1,7 +1,7 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:web.py
+# File:__init__.py
 from trmd.methods.web_server import WebMethods
 
 

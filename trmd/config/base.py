@@ -9,9 +9,9 @@ from typing import Union
 from trmd import (
     log,
     yaml,
-    console,
-    CustomDumper
+    console
 )
+from trmd.yaml_dumper import CustomDumper
 from trmd.language import _
 from trmd.utils import get_work_directory
 

@@ -2,7 +2,7 @@
 # Author:Gentlesprite
 # Software:PyCharm
 # Time:2025-02-25 01:26:00
-# File:client.py
+# File:__init__.py
 import pyrogram
 
 from trmd.methods.client import ClientMethods

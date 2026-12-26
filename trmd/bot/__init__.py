@@ -1,7 +1,7 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:bot.py
+# File:__init__.py
 from trmd.methods.bot import BotMethods
 from trmd.methods.keyboard import KeyboardMethods
 

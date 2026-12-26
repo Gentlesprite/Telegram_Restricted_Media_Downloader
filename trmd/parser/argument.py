@@ -1,27 +1,19 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# Time:2026-01-23 17:47:00
-# File:parser.py
+# File:argument.py
 import argparse
 
 from trmd.language import _
 from trmd import (
-    console,
     VERSION_SEMVER,
     SOFTWARE_SHORT_NAME,
     TestLevel
 )
-from trmd.enums import (
-    Banner,
-    WebMeta,
-    GradientColor
-)
-
-argparse._ = _
+from trmd.enums import WebMeta
 
 
-class TRMDArgumentParser(argparse.ArgumentParser):
+class Arguments:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.add_argument(
@@ -81,19 +73,3 @@ class TRMDArgumentParser(argparse.ArgumentParser):
             default=False,
             help=argparse.SUPPRESS
         )
-
-    def print_help(self, file=None):
-        console.print(
-            GradientColor.gen_gradient_text(
-                text=Banner.TRMD,
-                gradient_color=GradientColor.generate_gradient(
-                    start_color='#fa709a',
-                    end_color='#fee140',
-                    steps=10)),
-            style='bold',
-            highlight=False
-        )
-        super().print_help(file)
-
-
-PARSE_ARGS = TRMDArgumentParser(add_help=False).parse_args()

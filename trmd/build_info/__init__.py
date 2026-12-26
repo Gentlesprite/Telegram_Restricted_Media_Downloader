@@ -1,13 +1,13 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:build_info.py
+# File:__init__.py
 import os
 import subprocess
 
 from trmd.language import _
 from trmd.logger import log
-from trmd.constants import __version__, PROJECT_PATH
+from trmd import __version__, PROJECT_PATH
 
 
 def get_commit_hash():

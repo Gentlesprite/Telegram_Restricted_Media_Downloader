@@ -12,9 +12,9 @@ from trmd import (
     log,
     yaml,
     console,
-    PLATFORM,
-    CustomDumper
+    PLATFORM
 )
+from trmd.yaml_dumper import CustomDumper
 from trmd.language import _
 from trmd.parser import PARSE_ARGS
 from trmd.path_tool import (
