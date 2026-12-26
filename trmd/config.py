@@ -668,7 +668,7 @@ class WebConfig:
                 value = source.get(field)
                 if value in (None, ''):
                     config[section][field] = default
-                elif Validator.is_valid_number(value):
+                elif Validator.is_valid_number(value) and (section != 'max_tasks' or int(value) <= 10):
                     config[section][field] = int(value)
                 else:
                     errors[f'{section}.{field}'] = 'invalid_positive'
