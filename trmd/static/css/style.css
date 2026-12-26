@@ -2162,6 +2162,11 @@ body.resizing {
     0 20px 60px rgba(0, 0, 0, .55);
 }
 
+/* 登录容器无内容时不渲染。 */
+.tg-auth:empty {
+    display: none;
+}
+
 .tg-auth.tg-auth-qr {
     width: min(410px, 100% - 32px);
 }
