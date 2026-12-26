@@ -11,7 +11,7 @@ from trmd.language import _
 
 __version__ = '2.2.5'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2026-12-26 20:54:26'
+__update_date__ = '2026-12-26 21:17:46'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author='Gentlesprite')  # @formatter:off
 AUTHOR = 'Gentlesprite'
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)

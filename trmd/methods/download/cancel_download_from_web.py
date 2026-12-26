@@ -1,15 +1,15 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:cancel_task_from_web.py
+# File:cancel_download_from_web.py
 from typing import Union
 
 from trmd.types import DownloadTask
 
 
-class CancelTaskFromWeb:
+class CancelDownloadFromWeb:
     @staticmethod
-    def cancel_task_from_web(
+    def cancel_download_from_web(
             link: Union[str, int, None] = None,
             message_id: Union[int, str, None] = None,
             chat_id: Union[int, str, None] = None

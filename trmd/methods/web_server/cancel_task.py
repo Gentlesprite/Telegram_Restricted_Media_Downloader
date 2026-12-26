@@ -33,5 +33,5 @@ class CancelTask:
         loop: Union[AbstractEventLoop, None] = self.downloader.loop
         if loop is None or not loop.is_running():
             return {'status': False, 'e_code': _('TRMD not running, cannot cancel tasks.')}
-        loop.call_soon_threadsafe(self.downloader.cancel_task_from_web, link, message_id, chat_id)
+        loop.call_soon_threadsafe(self.downloader.cancel_download_from_web, link, message_id, chat_id)
         return {'status': True}

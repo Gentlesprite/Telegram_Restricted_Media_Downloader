@@ -6,7 +6,7 @@ from .check_download_finish import CheckDownloadFinish
 from .get_media_meta import GetMediaMeta
 from .resume_download import ResumeDownload
 from .retry_call import RetryCall
-from .cancel_task_from_web import CancelTaskFromWeb
+from .cancel_download_from_web import CancelDownloadFromWeb
 from .cancel_upload_from_web import CancelUploadFromWeb
 from .download_scheduler import DownloadScheduler
 from .add_download_task import AddDownloadTask
@@ -37,7 +37,7 @@ class DownloadMethods(
     GetMediaMeta,
     ResumeDownload,
     RetryCall,
-    CancelTaskFromWeb,
+    CancelDownloadFromWeb,
     CancelUploadFromWeb,
     DownloadScheduler,
     AddDownloadTask,
