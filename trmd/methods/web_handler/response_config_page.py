@@ -12,7 +12,7 @@ from trmd.enums import (
     SaveDirectoryPrefix
 )
 from trmd.methods.web_handler.base import WebHandlerBase
-from trmd.web import Web
+from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseConfigPage:

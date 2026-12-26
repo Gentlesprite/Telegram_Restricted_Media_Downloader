@@ -4,7 +4,7 @@
 # File:callback_data.py
 import pyrogram
 
-from trmd.bot import KeyboardButton
+from trmd.methods.keyboard import KeyboardMethods
 from trmd.handlers import (
     CallbackContext,
     dispatch_callback_data
@@ -16,6 +16,6 @@ class CallbackData:
         data = await super().callback_data(client, callback_query)
         if data is None:
             return None
-        kb = KeyboardButton(callback_query)
+        kb = KeyboardMethods(callback_query)
         ctx = CallbackContext(downloader=self, client=client, query=callback_query, kb=kb, data=data)
         await dispatch_callback_data(ctx)

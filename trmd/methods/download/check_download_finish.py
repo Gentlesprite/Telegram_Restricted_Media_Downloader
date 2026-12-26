@@ -4,8 +4,6 @@
 # File:check_download_finish.py
 import os
 
-from typing import Union
-
 import pyrogram
 
 from trmd import (

@@ -16,10 +16,7 @@ from pyrogram.errors.exceptions.bad_request_400 import MessageNotModified
 
 from trmd import log
 from trmd.language import _
-from trmd.bot import (
-    Bot,
-    KeyboardButton
-)
+from trmd.methods.keyboard import KeyboardMethods
 from trmd.filter import Filter
 from trmd.notice import NoticeHub
 from trmd.stdio import ConnectionStatus
@@ -88,7 +85,7 @@ class DownloadChat:
         cq = await _progress(
             _text=_setup_text,
             _entities=callback_query.message.entities,
-            _button_blocks=KeyboardButton.single_button(
+            _button_blocks=KeyboardMethods.single_button(
                 text=BotButton.RETRIEVE_MESSAGE,
                 callback_data=BotCallbackText.NULL
             )
@@ -150,7 +147,7 @@ class DownloadChat:
                     count=0
                 ),
                 _entities=callback_query.message.entities,
-                _button_blocks=KeyboardButton.single_button(
+                _button_blocks=KeyboardMethods.single_button(
                     text=BotButton.RETRIEVE_MESSAGE,
                     callback_data=BotCallbackText.NULL)
             )
@@ -318,7 +315,7 @@ class DownloadChat:
                             count=current_count
                         ),
                         _entities=callback_query.message.entities,
-                        _button_blocks=KeyboardButton.single_button(
+                        _button_blocks=KeyboardMethods.single_button(
                             text=BotButton.RETRIEVE_MESSAGE,
                             callback_data=BotCallbackText.NULL)
                     )
@@ -339,7 +336,7 @@ class DownloadChat:
                         count=final_count
                     ),
                     _entities=callback_query.message.entities,
-                    _button_blocks=KeyboardButton.single_button(
+                    _button_blocks=KeyboardMethods.single_button(
                         text=BotButton.RETRIEVE_MESSAGE,
                         callback_data=BotCallbackText.NULL)
                 )
@@ -349,7 +346,7 @@ class DownloadChat:
                         text=extract_message_text(callback_query.message)
                     ),
                     _entities=callback_query.message.entities,
-                    _button_blocks=KeyboardButton.single_button(
+                    _button_blocks=KeyboardMethods.single_button(
                         text=BotButton.TASK_CANCEL,
                         callback_data=BotCallbackText.NULL
                     )
@@ -388,7 +385,7 @@ class DownloadChat:
                         count=0
                     ),
                     _entities=callback_query.message.entities,
-                    _button_blocks=KeyboardButton.single_button(
+                    _button_blocks=KeyboardMethods.single_button(
                         text=BotButton.RETRIEVE_COMMENT,
                         callback_data=BotCallbackText.NULL)
                 )
@@ -443,7 +440,7 @@ class DownloadChat:
                                         count=current_comment_count
                                     ),
                                     _entities=callback_query.message.entities,
-                                    _button_blocks=KeyboardButton.single_button(
+                                    _button_blocks=KeyboardMethods.single_button(
                                         text=BotButton.RETRIEVE_COMMENT,
                                         callback_data=BotCallbackText.NULL)
                                 )
@@ -498,7 +495,7 @@ class DownloadChat:
                                             count=current_comment_count
                                         ),
                                         _entities=callback_query.message.entities,
-                                        _button_blocks=KeyboardButton.single_button(
+                                        _button_blocks=KeyboardMethods.single_button(
                                             text=BotButton.RETRIEVE_COMMENT,
                                             callback_data=BotCallbackText.NULL)
                                     )
@@ -534,7 +531,7 @@ class DownloadChat:
                             count=final_comment_count
                         ),
                         _entities=callback_query.message.entities,
-                        _button_blocks=KeyboardButton.single_button(
+                        _button_blocks=KeyboardMethods.single_button(
                             text=BotButton.RETRIEVE_COMMENT,
                             callback_data=BotCallbackText.NULL)
                     )
@@ -550,12 +547,12 @@ class DownloadChat:
                 if index < message_count:
                     continue
                 if assigned_count == total_count:
-                    button_blocks = KeyboardButton.single_button(
+                    button_blocks = KeyboardMethods.single_button(
                         text=BotButton.TASK_ASSIGN,
                         callback_data=BotCallbackText.NULL
                     )
                 else:
-                    button_blocks = KeyboardButton.single_button(
+                    button_blocks = KeyboardMethods.single_button(
                         text=BotButton.ASSIGNING_TASK,
                         callback_data=BotCallbackText.NULL
                     )

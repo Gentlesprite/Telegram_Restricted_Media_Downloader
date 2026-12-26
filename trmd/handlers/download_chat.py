@@ -9,10 +9,7 @@ from functools import partial
 import pyrogram
 from pyrogram.errors.exceptions.bad_request_400 import MessageNotModified
 
-from trmd import (
-    log,
-    console
-)
+from trmd import log
 from trmd.language import _
 from trmd.utils import (
     rich_text,

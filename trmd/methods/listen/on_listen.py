@@ -17,7 +17,7 @@ from trmd import (
     console
 )
 from trmd.language import _
-from trmd.bot import Bot
+from trmd.methods.bot.base import BotBase
 from trmd.notice import NoticeHub
 from trmd.utils import (
     rich_text,
@@ -80,7 +80,7 @@ class OnListen:
                         await client.send_message(
                             chat_id=message.from_user.id,
                             reply_parameters=ReplyParameters(message_id=message.id),
-                            link_preview_options=Bot.LINK_PREVIEW_OPTIONS,
+                            link_preview_options=BotBase.LINK_PREVIEW_OPTIONS,
                             text=_('Error reading channel "{link}" due to "{error}"').format(
                                 link=_link,
                                 error=e
@@ -93,7 +93,7 @@ class OnListen:
                     await client.send_message(
                         chat_id=message.from_user.id,
                         reply_parameters=ReplyParameters(message_id=message.id),
-                        link_preview_options=Bot.LINK_PREVIEW_OPTIONS,
+                        link_preview_options=BotBase.LINK_PREVIEW_OPTIONS,
                         text=_('⚠️Unable to read\n`{link}`\n(see the terminal for details)').format(link=_link)
                     )
                     log.error(_('Error reading channel "{link}" due to "{error}"').format(
@@ -126,7 +126,7 @@ class OnListen:
                         last_message: Union[pyrogram.types.Message, str, None] = await client.send_message(
                             chat_id=message.from_user.id,
                             reply_parameters=ReplyParameters(message_id=message.id),
-                            link_preview_options=Bot.LINK_PREVIEW_OPTIONS,
+                            link_preview_options=BotBase.LINK_PREVIEW_OPTIONS,
                             text=_('✅Added `listen-and-download` channel:\n'))
                     last_message: Union[pyrogram.types.Message, None] = await self.safe_edit_message(
                         client=client,

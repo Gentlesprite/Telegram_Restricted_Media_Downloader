@@ -17,7 +17,7 @@ from trmd import (
 from trmd.language import _
 from trmd.enums import WebMeta
 from trmd.methods.web_handler.base import WebHandlerBase
-from trmd.web import Web
+from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseStatic:

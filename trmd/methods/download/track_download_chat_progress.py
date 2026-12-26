@@ -15,10 +15,7 @@ from pyrogram.errors.exceptions.bad_request_400 import MessageNotModified
 
 from trmd import log
 from trmd.language import _
-from trmd.bot import (
-    Bot,
-    KeyboardButton
-)
+from trmd.methods.keyboard import KeyboardMethods
 from trmd.types import DownloadTask
 from trmd.stdio import ConnectionStatus
 from trmd.utils import (
@@ -116,7 +113,7 @@ class TrackDownloadChatProgress:
                                         total=total_count,
                                         progress=progress_text
                                     ))),
-                                    *KeyboardButton.single_button(
+                                    *KeyboardMethods.single_button(
                                         text=BotButton.DOWNLOAD_TASK_DONE if finished else BotButton.DOWNLOAD_TASK_DOING,
                                         callback_data=BotCallbackText.NULL
                                     )

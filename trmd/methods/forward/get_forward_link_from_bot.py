@@ -19,10 +19,8 @@ from pyrogram.errors.exceptions.not_acceptable_406 import (
 
 from trmd import log
 from trmd.language import _
-from trmd.bot import (
-    Bot,
-    KeyboardButton
-)
+from trmd.methods.bot.base import BotBase
+from trmd.methods.keyboard import KeyboardMethods
 from trmd.notice import NoticeHub
 from trmd.utils import (
     rich_text,
@@ -101,7 +99,7 @@ class GetForwardLinkFromBot:
             last_message = await client.send_message(
                 chat_id=message.from_user.id,
                 reply_parameters=ReplyParameters(message_id=message.id),
-                link_preview_options=Bot.LINK_PREVIEW_OPTIONS,
+                link_preview_options=BotBase.LINK_PREVIEW_OPTIONS,
                 text=loading
             )
             # 媒体组在源频道中连续返回,按 media_group_id(raw层grouped_id)本地分组,即可零RPC拿到整组消息ID,待组结束再整体转发并合并为一条日志。
@@ -180,7 +178,7 @@ class GetForwardLinkFromBot:
                                         )
                                         )
                                     ),
-                                    *KeyboardButton.restrict_forward_button()
+                                    *KeyboardMethods.restrict_forward_button()
                                 ],
                                 skip_entity_detection=True
                             )
@@ -272,7 +270,7 @@ class GetForwardLinkFromBot:
                                             )
                                             )
                                         ),
-                                        *KeyboardButton.restrict_forward_button()
+                                        *KeyboardMethods.restrict_forward_button()
                                     ],
                                     skip_entity_detection=True
                                 )
@@ -320,7 +318,7 @@ class GetForwardLinkFromBot:
                     if i not in storage_id:
                         invalid_id.append(i)
                 if invalid_id:
-                    if len(invalid_id) > Bot.MAX_BOT_NOTICE_ITEMS:
+                    if len(invalid_id) > BotBase.MAX_BOT_NOTICE_ITEMS:
                         # 缺失过多时逐条列出会反复编辑甚至重发消息,极易触发风控,改为只提示跳过条数。
                         last_message = await self.safe_edit_message(
                             client=client,

@@ -2,8 +2,6 @@
 # Author:Gentlesprite
 # Software:PyCharm
 # File:get_members.py
-from typing import Union
-
 from trmd.language import _
 from trmd.enums import DownloadStatus
 from trmd.types import DownloadTask

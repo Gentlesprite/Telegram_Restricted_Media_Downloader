@@ -12,7 +12,6 @@ from typing import (
     Union
 )
 from enum import Enum
-import pyrogram
 
 from pyrogram import __version__ as pyrogram_version  # noqa.
 

@@ -10,7 +10,7 @@ from trmd.enums import (
     WebLoginKey,
     WebLoginPhase
 )
-from trmd.web import Web
+from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseTelegramState:

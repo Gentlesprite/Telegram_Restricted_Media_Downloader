@@ -13,7 +13,6 @@ import yaml
 from rich.console import Console
 from rich.logging import RichHandler
 
-from trmd.language import _
 from trmd.constants import (
     LOG_TIME_FORMAT,
     LOG_FORMAT,

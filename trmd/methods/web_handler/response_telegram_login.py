@@ -14,7 +14,7 @@ from trmd.enums import (
     WebLoginPhase
 )
 from trmd.methods.web_server.login_error import LoginError
-from trmd.web import Web
+from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseTelegramLogin:

@@ -11,7 +11,6 @@ from typing import (
 
 import pyrogram
 from pyrogram.types.messages_and_media import ReplyParameters
-from pyrogram.errors.exceptions.forbidden_403 import ChatWriteForbidden
 from pyrogram.errors import (
     FloodWait,
     FloodPremiumWait

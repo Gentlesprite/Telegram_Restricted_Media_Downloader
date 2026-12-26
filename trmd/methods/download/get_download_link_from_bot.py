@@ -8,7 +8,7 @@ import pyrogram
 
 from trmd import log
 from trmd.language import _
-from trmd.bot import Bot
+from trmd.methods.bot.base import BotBase
 from trmd.notice import NoticeHub
 from trmd.types import DownloadTask
 from trmd.enums import DownloadStatus
@@ -34,7 +34,7 @@ class GetDownloadLinkFromBot:
         invalid_link: set = link_meta.get('invalid_link')
         last_bot_message: Union[pyrogram.types.Message, None] = link_meta.get('last_bot_message')
         link_count: int = len(right_link) + len(invalid_link)
-        if last_bot_message and link_count <= Bot.MAX_BOT_NOTICE_ITEMS:  # 消息条数超过设定值时通知文案过长,编辑频繁易触发风控,此时不再通知。
+        if last_bot_message and link_count <= BotBase.MAX_BOT_NOTICE_ITEMS:  # 消息条数超过设定值时通知文案过长,编辑频繁易触发风控,此时不再通知。
             await self.safe_edit_message(
                 client=client,
                 message=message,
@@ -44,7 +44,7 @@ class GetDownloadLinkFromBot:
                     invalid_link=invalid_link
                 )
             )
-        elif not with_upload and link_count > Bot.MAX_BOT_NOTICE_ITEMS:  # 仅当非下载后上传且链接确实过多时才告警;下载后上传静默由上传结果统一反馈,不算异常。
+        elif not with_upload and link_count > BotBase.MAX_BOT_NOTICE_ITEMS:  # 仅当非下载后上传且链接确实过多时才告警;下载后上传静默由上传结果统一反馈,不算异常。
             log.info(_('Message too long, task notification cannot be shown via bot.'))
         links: Union[set, None] = self._process_links(link=list(right_link))
 
@@ -73,7 +73,7 @@ class GetDownloadLinkFromBot:
                 with_upload['owner'] = requester
             invalid_link.add(link) if task.get('status') == DownloadStatus.FAILURE else self.bot_task_link.add(link)
         right_link -= invalid_link
-        if last_bot_message and link_count <= Bot.MAX_BOT_NOTICE_ITEMS:
+        if last_bot_message and link_count <= BotBase.MAX_BOT_NOTICE_ITEMS:
             await self.safe_edit_message(
                 client=client,
                 message=message,

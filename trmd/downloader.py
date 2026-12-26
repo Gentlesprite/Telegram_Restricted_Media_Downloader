@@ -12,13 +12,16 @@ from trmd.types.application import Application
 from trmd.bot import Bot
 from trmd.handlers import CallbackData
 from trmd.uploader import TRMDUploader
-from trmd.methods.main import Methods
+from trmd.methods.download import DownloadMethods
+from trmd.methods.upload import UploadMethods
+from trmd.methods.forward import ForwardMethods
+from trmd.methods.listen import ListenMethods
 from trmd.stdio import ProgressBar
 from trmd.utils import LimitCall
 from trmd.storage import StorageDatabase
 
 
-class TRMDDownloader(Methods, Bot, Application):
+class TRMDDownloader(DownloadMethods, UploadMethods, ForwardMethods, ListenMethods, Bot, Application):
 
     def __init__(self):
         super().__init__()

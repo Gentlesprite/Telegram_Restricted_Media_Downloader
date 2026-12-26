@@ -5,7 +5,7 @@
 from typing import Union
 
 from trmd.enums import WebMeta
-from trmd.web import Web
+from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseSessionCookie:
