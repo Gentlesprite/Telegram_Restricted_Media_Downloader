@@ -76,7 +76,6 @@ function wzInit() {
     document.getElementById('configVersion').textContent = data.version || '';
     document.getElementById('configTitle').textContent = _('Web Configuration');
     document.getElementById('configSubmit').textContent = _('Save and continue');
-    document.getElementById('configCancel').textContent = _('Cancel');
     document.getElementById('configDone').textContent = _('Configuration saved, starting…');
     document.getElementById('detectProxy').textContent = _('Detect system proxy');
     var tags = document.querySelectorAll('[data-i18n]');
@@ -125,7 +124,6 @@ function wzInit() {
     document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
     document.addEventListener('click', wzClosePrefix);
-    document.getElementById('configCancel').addEventListener('click', wzCancel);
     wzBindErrorClear();
 }
 
@@ -362,24 +360,11 @@ async function wzSubmit(event) {
             return;
         }
         document.getElementById('configDone').hidden = false;
-        document.getElementById('configCancel').hidden = true;
         setTimeout(wzWaitPanel, 600);
     } catch (e) {
         document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
         button.disabled = false;
     }
-}
-
-async function wzCancel() {
-    var button = document.getElementById('configCancel');
-    button.disabled = true;
-    try {
-        await fetch('/api/config/cancel', {method: 'POST', cache: 'no-store'});
-    } catch (e) {
-        // 忽略网络异常,直接展示取消提示。
-    }
-    document.getElementById('configGlobal').textContent = _('Configuration cancelled. You may close this page and restart the program.');
-    document.getElementById('configSubmit').disabled = true;
 }
 
 function wzLoginInit() {

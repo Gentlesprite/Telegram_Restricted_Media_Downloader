@@ -233,13 +233,6 @@ class WebHandler(BaseHTTPRequestHandler):
                 content_type='application/json; charset=utf-8'
             )
             return
-        if path == '/api/config/cancel':
-            web.config_guide.finish(None)
-            self.__response_body(
-                body=json.dumps({'status': True}, ensure_ascii=False).encode('UTF-8'),
-                content_type='application/json; charset=utf-8'
-            )
-            return
         self.send_error(404)
 
     def __response_config_page(self, web: 'Web') -> None:

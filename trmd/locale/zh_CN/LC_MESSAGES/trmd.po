@@ -2753,9 +2753,6 @@ msgstr "保存并继续"
 msgid "Configuration saved, starting…"
 msgstr "配置已保存,正在启动…"
 
-msgid "Configuration cancelled. You may close this page and restart the program."
-msgstr "已取消配置,可关闭此页面后重新启动程序。"
-
 msgid "Save failed. Please check your input and try again."
 msgstr "保存失败,请检查输入后重试。"
 
