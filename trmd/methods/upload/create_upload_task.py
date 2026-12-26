@@ -16,7 +16,7 @@ from pyrogram.errors.exceptions.not_acceptable_406 import ChannelPrivate as Chan
 
 from trmd import console
 from trmd.language import _
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.utils import (
     ChatInfo,
     parse_link,

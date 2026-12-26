@@ -19,7 +19,7 @@ from pyrogram.errors.exceptions.not_acceptable_406 import (
 
 from trmd import log
 from trmd.language import _
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 from trmd.utils import (
     ChatInfo,
     get_message_by_link

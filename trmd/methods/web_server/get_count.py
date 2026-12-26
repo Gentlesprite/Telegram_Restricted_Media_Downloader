@@ -2,7 +2,7 @@
 # Author:Gentlesprite
 # Software:PyCharm
 # File:get_count.py
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 
 
 class GetCount:

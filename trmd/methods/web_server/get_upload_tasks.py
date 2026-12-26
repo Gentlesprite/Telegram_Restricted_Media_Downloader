@@ -7,7 +7,7 @@ from typing import Union
 from trmd import log
 from trmd.language import _
 from trmd.stdio import MetaData
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.enums import UploadStatus
 
 

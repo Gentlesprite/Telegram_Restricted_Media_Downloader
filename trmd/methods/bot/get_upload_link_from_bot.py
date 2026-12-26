@@ -14,7 +14,7 @@ from trmd.language import _
 from trmd.notice import NoticeHub
 from trmd.path_tool import safe_scan_directory_file
 from trmd.stdio import MetaData
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.utils import (
     get_valid_chat_id,
     is_allow_upload

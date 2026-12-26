@@ -19,7 +19,7 @@ from trmd.bot import (
     Bot,
     KeyboardButton
 )
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 from trmd.stdio import ConnectionStatus
 from trmd.utils import (
     safe_length,

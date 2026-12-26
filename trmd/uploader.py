@@ -8,7 +8,7 @@ import asyncio
 
 import pyrogram
 
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.stdio import ProgressBar
 from trmd.methods.upload import UploadMethods
 

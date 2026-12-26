@@ -4,7 +4,7 @@
 # File:cancel_task_from_web.py
 from typing import Union
 
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 
 
 class CancelTaskFromWeb:

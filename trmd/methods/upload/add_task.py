@@ -8,7 +8,7 @@ from functools import partial
 
 from trmd import console
 from trmd.language import _
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.stdio import MetaData
 from trmd.path_tool import split_path
 from trmd.utils import truncate_display_filename

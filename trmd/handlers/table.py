@@ -8,7 +8,7 @@ from trmd import (
 )
 from trmd.language import _
 from trmd.utils import is_docker
-from trmd.task import (
+from trmd.types import (
     DownloadTask,
     UploadTask
 )

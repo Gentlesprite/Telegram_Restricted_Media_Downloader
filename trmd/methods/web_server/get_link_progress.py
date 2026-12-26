@@ -4,7 +4,7 @@
 # File:get_link_progress.py
 from trmd import log
 from trmd.language import _
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 from trmd.utils import parse_chat_id
 
 

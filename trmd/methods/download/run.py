@@ -18,7 +18,7 @@ from trmd import (
     REQUIRE_KURIGRAM_VERSION
 )
 from trmd.language import _
-from trmd.task import (
+from trmd.types import (
     DownloadTask,
     UploadTask
 )

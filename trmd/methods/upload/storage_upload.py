@@ -4,7 +4,7 @@
 # File:storage_upload.py
 import os
 
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.path_tool import split_path
 from trmd.utils import ChatInfo
 from trmd.storage import (

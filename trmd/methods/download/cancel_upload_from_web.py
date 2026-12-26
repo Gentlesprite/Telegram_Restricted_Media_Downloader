@@ -4,7 +4,7 @@
 # File:cancel_upload_from_web.py
 from typing import Union
 
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 
 
 class CancelUploadFromWeb:

@@ -6,7 +6,7 @@ from typing import Union
 
 from trmd.language import _
 from trmd.enums import DownloadStatus
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 
 
 class GetMembers:

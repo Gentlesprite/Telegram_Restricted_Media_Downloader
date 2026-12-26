@@ -8,7 +8,7 @@ import asyncio
 from typing import Set, Union
 
 from trmd.web import Web
-from trmd.app import Application
+from trmd.types.application import Application
 from trmd.bot import (
     Bot,
     CallbackData

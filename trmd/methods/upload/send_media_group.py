@@ -11,7 +11,7 @@ from trmd import (
     console
 )
 from trmd.language import _
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.enums import UploadStatus
 
 

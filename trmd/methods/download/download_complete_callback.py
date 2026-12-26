@@ -10,7 +10,7 @@ from typing import Union
 
 from trmd import console
 from trmd.language import _
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 from trmd.stdio import MetaData
 from trmd.utils import (
     save_message_entities,

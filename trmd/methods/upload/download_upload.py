@@ -5,7 +5,7 @@
 import os
 import asyncio
 
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.enums import UploadStatus
 
 

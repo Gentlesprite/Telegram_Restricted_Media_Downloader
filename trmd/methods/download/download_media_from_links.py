@@ -12,11 +12,11 @@ from trmd import (
     FORWARD_LIMIT
 )
 from trmd.language import _
-from trmd.app import Application
+from trmd.types.application import Application
 from trmd.remote import rc
 from trmd.uploader import TRMDUploader
 from trmd.client import TRMDClient
-from trmd.task import DownloadTask
+from trmd.types.download_task import DownloadTask
 from trmd.bot import CallbackData
 from trmd.stdio import ConnectionStatus
 from trmd.storage import build_storage_database

@@ -10,7 +10,7 @@ import pyrogram
 
 from trmd import log
 from trmd.language import _
-from trmd.task import DownloadTask
+from trmd.types import DownloadTask
 from trmd.enums import DownloadStatus
 
 

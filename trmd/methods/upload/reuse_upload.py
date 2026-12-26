@@ -4,7 +4,7 @@
 # File:reuse_upload.py
 from trmd import log
 from trmd.language import _
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.enums import UploadStatus
 
 

@@ -7,7 +7,7 @@ import asyncio
 
 from trmd import log
 from trmd.language import _
-from trmd.task import UploadTask
+from trmd.types import UploadTask
 from trmd.stdio import MetaData
 from trmd.path_tool import safe_delete
 from trmd.enums import UploadStatus
