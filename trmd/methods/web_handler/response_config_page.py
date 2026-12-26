@@ -16,11 +16,11 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseConfigPage:
-    def _response_config_page(self, web: 'Web') -> None:
+    def response_config_page(self, web: 'Web') -> None:
         """返回注入了配置预填数据的向导首页,未认证时标记前端展示登录卡片。"""
         with open(file=os.path.join(web.template_directory, WebMeta.CONFIG_FILE), mode='rb') as f:
             body: bytes = f.read()
-        authed: bool = web.check_session(self._get_cookie())
+        authed: bool = web.check_session(self.get_cookie())
         if not authed:
             body = WebHandlerBase.replace_body_tag(body, WebHandlerBase.CONFIG_LOGIN_BODY)
         data: dict = {} if not authed else {
@@ -39,4 +39,4 @@ class ResponseConfigPage:
         }
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
-        self._response_body(body=body, content_type='text/html; charset=utf-8')
+        self.response_body(body=body, content_type='text/html; charset=utf-8')

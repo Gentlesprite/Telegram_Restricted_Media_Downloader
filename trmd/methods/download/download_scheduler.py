@@ -15,7 +15,7 @@ from trmd.enums import DownloadStatus
 
 
 class DownloadScheduler:
-    async def _download_scheduler(self) -> None:
+    async def download_scheduler(self) -> None:
         """下载调度器,按最大并发数依次把排队中的消息派发为下载任务。"""
         while True:
             item: Union[dict, None] = None
@@ -36,7 +36,7 @@ class DownloadScheduler:
                     if dl_key is not None:
                         DownloadTask.DOWNLOADING_KEYS.add(dl_key)
                     task.set_item_status(message_id=message.id, status=DownloadStatus.DOWNLOADING)
-                    await self._add_task(
+                    await self.add_task(
                         chat_id=item.get('chat_id'),
                         link_type=item.get('link_type'),
                         link=item.get('link'),

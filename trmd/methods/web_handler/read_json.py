@@ -9,7 +9,7 @@ from trmd.language import _
 
 
 class ReadJson:
-    def _read_json(self) -> dict:
+    def read_json(self) -> dict:
         """读取请求体中的JSON数据,解析失败时返回空字典。"""
         try:
             length: int = int(self.headers.get('Content-Length') or 0)

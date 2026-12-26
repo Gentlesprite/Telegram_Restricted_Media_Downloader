@@ -74,7 +74,7 @@ class CreateUploadTask:
         max_retry = self.max_upload_retries
         while retry < max_retry:
             try:
-                await self._add_task(
+                await self.add_task(
                     upload_task=upload_task
                 )
                 return None

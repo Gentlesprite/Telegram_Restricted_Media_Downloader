@@ -10,14 +10,14 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseLogin:
-    def _response_login(self) -> None:
+    def response_login(self) -> None:
         """校验登录卡片提交的账号密码。
         勾选"30天内免登录"才下发长期Cookie;未勾选时不下发Cookie,
         改为把令牌返回给前端存放在sessionStorage,关闭标签页即需重新登录。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
-        payload: dict = self._read_json()
+        payload: dict = self.read_json()
         if web is not None and web.state is not None and not web.state.authorized:
-            self._response_body(
+            self.response_body(
                 body=json.dumps({'status': False, 'error': 'telegram_unauthorized'}, ensure_ascii=False).encode(
                     'UTF-8'),
                 content_type='application/json; charset=utf-8',
@@ -36,7 +36,7 @@ class ResponseLogin:
             # 未勾选时不置 remember_session,即不下发任何Cookie;配置向导与面板首次登录逻辑一致。
             self.remember_session = bool(payload.get('remember')) or bool(web and web.config_guide is not None)
             self.first_login = bool(web and web.username)
-        self._response_body(
+        self.response_body(
             body=json.dumps(
                 {
                     'status': ok,

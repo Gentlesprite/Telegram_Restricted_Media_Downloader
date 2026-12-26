@@ -44,7 +44,7 @@ class Run:
             MetaData.print_meta()
             self.statistical_table.print_env_table(self.user_config)
             self.statistical_table.print_config_table(self.user_config)
-            self.loop.run_until_complete(self._download_media_from_links())
+            self.loop.run_until_complete(self.download_media_from_links())
         except KeyError as e:
             run_error: bool = True
             if str(e) == '0':

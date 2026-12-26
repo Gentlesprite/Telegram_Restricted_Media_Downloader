@@ -27,7 +27,7 @@ from trmd.enums import DownloadStatus
 
 
 class AddTask:
-    async def _add_task(
+    async def add_task(
             self,
             chat_id: Union[str, int],
             link_type: str,
@@ -43,10 +43,10 @@ class AddTask:
             for _message in message:
                 if retry_count != 0:
                     if _message.id == retry_id:
-                        await self._add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                        await self.add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
                         break
                 else:
-                    await self._add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                    await self.add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
         else:
             _task = None
             task: DownloadTask = DownloadTask.get_or_create(link)

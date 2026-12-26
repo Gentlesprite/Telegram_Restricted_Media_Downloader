@@ -6,7 +6,7 @@ import asyncio
 
 
 class DrainInputs:
-    def _drain_inputs(self) -> None:
+    def drain_inputs(self) -> None:
         """唤醒队列里仍在等待响应的请求,避免drive结束(恢复登录)后action()挂起。"""
         while not self.inputs.empty():
             try:

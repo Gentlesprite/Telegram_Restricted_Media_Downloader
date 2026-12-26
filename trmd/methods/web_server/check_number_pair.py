@@ -9,7 +9,7 @@ from trmd.language import _
 
 class CheckNumberPair:
     @staticmethod
-    def _check_number_pair(
+    def check_number_pair(
             values: Union[dict, None],
             lower: int,
             upper: Union[int, None],

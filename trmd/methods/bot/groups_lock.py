@@ -3,7 +3,7 @@
 # Software:PyCharm
 # File:groups_lock.py
 class GroupsLock:
-    def _groups_lock(self):
+    def groups_lock(self):
         """返回注册handler用的锁。
 
         2.2.27起复用dispatcher自带的_groups_lock,与库内add/remove_handler共用

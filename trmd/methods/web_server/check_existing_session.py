@@ -14,7 +14,7 @@ from trmd.enums import WebLoginPhase
 
 
 class CheckExistingSession:
-    async def _check_existing_session(self) -> bool:
+    async def check_existing_session(self) -> bool:
         """连接并用本地session校验登录态;返回True表示已恢复登录或遇致命错误,drive应结束。"""
         state = self.state
         try:

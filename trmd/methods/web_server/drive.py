@@ -26,8 +26,8 @@ class Drive:
     async def drive(self) -> None:
         """在事件循环上驱动网页登录状态机。"""
         state = self.state
-        if await self._check_existing_session():
-            self._drain_inputs()
+        if await self.check_existing_session():
+            self.drain_inputs()
             return
 
         qr_task = None
@@ -39,16 +39,16 @@ class Drive:
             except asyncio.TimeoutError:
                 # 空闲且停在unavailable时自动重连校验本地session,实现来网自愈;
                 # 与手动RETRY同处drive串行循环,不会并发判断或堆积事件。
-                if state.phase == WebLoginPhase.UNAVAILABLE and await self._check_existing_session():
-                    self._drain_inputs()
+                if state.phase == WebLoginPhase.UNAVAILABLE and await self.check_existing_session():
+                    self.drain_inputs()
                     return
                 continue
             state.touched = time.monotonic()
             try:
                 if action == WebLoginEvent.RETRY:
                     # 重新连接:先用本地session重连校验,已授权则直接恢复登录,避免有session却被踢去重新登录。
-                    if await self._check_existing_session():
-                        self._drain_inputs()
+                    if await self.check_existing_session():
+                        self.drain_inputs()
                         return
                 elif action == WebLoginAction.START:
                     method, phone = value

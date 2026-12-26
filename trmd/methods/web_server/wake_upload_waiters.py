@@ -7,7 +7,7 @@ from trmd.language import _
 
 
 class WakeUploadWaiters:
-    def _wake_upload_waiters(self) -> None:
+    def wake_upload_waiters(self) -> None:
         """唤醒排队等待上传名额的任务,让它们按新的并发上限重新检查。
 
         上传任务用uploader.event.wait()阻塞等待名额,该事件只在一次上传结束(成功或失败)时被set;

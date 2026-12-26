@@ -13,7 +13,7 @@ class RemoveHandler:
         同样在_groups_lock保护的临界区内以copy-on-write整体替换groups。
         """
         dispatcher = self.bot.dispatcher
-        with self._groups_lock():
+        with self.groups_lock():
             groups = {g: list(handlers) for g, handlers in dispatcher.groups.items()}
             if handler not in groups.get(group, []):
                 return

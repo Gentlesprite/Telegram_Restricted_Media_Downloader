@@ -43,5 +43,5 @@ class GetStorage:
         except Exception as e:
             log.debug(_('Failed to get web records due to "{error}"').format(error=e))
             return []
-        self._fill_storage_chat_names(storages)  # 先把缓存里已有的标题补进记录,展示即为"标题(ID)"。
+        self.fill_storage_chat_names(storages)  # 先把缓存里已有的标题补进记录,展示即为"标题(ID)"。
         return [self.format_storage(storage) for storage in storages]

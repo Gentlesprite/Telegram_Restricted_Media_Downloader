@@ -13,7 +13,7 @@ from trmd.utils import ChatInfo
 
 
 class FillStorageChatNames:
-    def _fill_storage_chat_names(self, storages: list) -> None:
+    def fill_storage_chat_names(self, storages: list) -> None:
         """把ChatInfo缓存中已有的标题补到记录上,并异步回写数据库。
 
         写入记录时若缓存未命中,chat_name为空,之后该频道被任何下载或上传流程

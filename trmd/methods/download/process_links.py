@@ -15,7 +15,7 @@ from trmd.language import _
 
 
 class ProcessLinks:
-    def _process_links(self, link: Union[str, list]) -> Union[set, None]:
+    def process_links(self, link: Union[str, list]) -> Union[set, None]:
         """将链接(文本格式或链接)处理成集合。"""
         start_content: str = 'https://t.me/'
         links: set = set()
@@ -37,7 +37,7 @@ class ProcessLinks:
                 links.add(link)
         elif isinstance(link, list):
             for i in link:
-                _link: Union[set, None] = self._process_links(link=i)
+                _link: Union[set, None] = self.process_links(link=i)
                 if _link is not None:
                     links.update(_link)
         if links:

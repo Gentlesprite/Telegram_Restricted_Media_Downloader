@@ -24,7 +24,7 @@ from trmd.path_tool import (
 
 class CheckDownloadFinish:
 
-    def _check_download_finish(
+    def check_download_finish(
             self,
             message: pyrogram.types.Message,
             sever_file_size: int,

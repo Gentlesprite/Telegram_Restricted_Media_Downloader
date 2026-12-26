@@ -9,7 +9,7 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseSessionCookie:
-    def _response_session_cookie(self) -> None:
+    def response_session_cookie(self) -> None:
         """下发或清除Cookie。
         登录勾选"30天内免登录"时下发长期Cookie;退出登录时下发一个立即过期的Cookie以清除它。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)

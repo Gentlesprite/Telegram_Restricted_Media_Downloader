@@ -28,7 +28,7 @@ class AddHandler:
         丢handler。临界区只有字典拷贝与赋值,无await/IO,不会长时间阻塞事件循环。
         """
         dispatcher = self.bot.dispatcher
-        with self._groups_lock():
+        with self.groups_lock():
             groups = {g: list(handlers) for g, handlers in dispatcher.groups.items()}
             groups.setdefault(group, []).append(handler)
             dispatcher.groups = groups

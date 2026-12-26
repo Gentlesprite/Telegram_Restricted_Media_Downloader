@@ -21,7 +21,7 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseStatic:
-    def _response_static(self) -> None:
+    def response_static(self) -> None:
         """返回网页模板与静态目录下的文件。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is None:
@@ -56,7 +56,7 @@ class ResponseStatic:
             # 先取出基准内容到 page,后续替换均基于 page,避免在分支内回头读取 try 赋值的 body。
             page: bytes = body  # type: ignore[reportPossiblyUnboundVariable]
             tg_authorized = bool(web and web.state and web.state.authorized)
-            session_ok = bool(not web or not web.username or web.check_session(self._get_cookie()))
+            session_ok = bool(not web or not web.username or web.check_session(self.get_cookie()))
             if self.first_login and tg_authorized:
                 page = WebHandlerBase.replace_body_tag(page, WebHandlerBase.FIRST_LOGIN_BODY)
             elif web and (not tg_authorized or not session_ok):
@@ -87,4 +87,4 @@ class ResponseStatic:
         content_type: str = mimetypes.guess_type(file_path)[0] or 'application/octet-stream'
         if content_type.startswith('text/'):
             content_type: str = f'{content_type}; charset=utf-8'
-        self._response_body(body=body, content_type=content_type)
+        self.response_body(body=body, content_type=content_type)

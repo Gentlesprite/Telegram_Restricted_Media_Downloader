@@ -13,7 +13,7 @@ from trmd.language import (
 
 
 class ResponseMo:
-    def _response_mo(self) -> None:
+    def response_mo(self) -> None:
         """返回当前语言的翻译二进制,前端解析后用于界面文案。文件缺失时返回空内容由前端回退。"""
         body: bytes = b''
         if lang.language != Language.DEFAULT:
@@ -25,4 +25,4 @@ class ResponseMo:
                 log.warning(_('Failed to read web file "{file_path}" due to "{error}"').format(
                     file_path=mo_path, error=e
                 ))
-        self._response_body(body=body, content_type='application/octet-stream')
+        self.response_body(body=body, content_type='application/octet-stream')

@@ -10,7 +10,7 @@ from trmd.enums import SaveDirectoryPrefix
 
 class CheckSaveDirectory:
     @staticmethod
-    def _check_save_directory(path: str, allow_create: bool = True) -> dict:
+    def check_save_directory(path: str, allow_create: bool = True) -> dict:
         """非交互地校验保存目录。
 
         剥离通配符占位符后判断目录,不存在时按allow_create决定是否直接创建。

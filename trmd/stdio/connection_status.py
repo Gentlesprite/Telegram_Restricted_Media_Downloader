@@ -65,10 +65,10 @@ class ConnectionStatus:
                 cls._live.start()
             cls._state = ConnectionState.CONNECTED
             cls._displayed_message = ''
-            cls._set_connected()
+            cls.set_connected()
 
     @classmethod
-    def _health_prefix(cls) -> Text:
+    def health_prefix(cls) -> Text:
         """根据当前连接健康状态生成常驻前缀(纯符号+颜色),配色对齐程序 console.log。"""
         if cls._log_failure:
             glyph, style, text = cls.FAILURE
@@ -104,51 +104,51 @@ class ConnectionStatus:
         return f'{glyph} {text}'
 
     @classmethod
-    def _set_connected(cls) -> None:
+    def set_connected(cls) -> None:
         """切换为已连接状态,显示常驻健康前缀(静态,不旋转)。"""
         if cls._live is None:
             return
         try:
-            cls._live.update(cls._health_prefix(), refresh=True)
+            cls._live.update(cls.health_prefix(), refresh=True)
         except Exception:  # noqa.
             pass  # 状态提示为辅助显示,刷新失败不应波及业务调用流。
 
     @classmethod
-    def _show_connecting(cls, message: str) -> None:
+    def show_connecting(cls, message: str) -> None:
         """切换为连接中/在途状态,显示健康前缀+分隔符+活动文案(静态,旋转由进度条spinner承担)。"""
         if cls._live is None:
             return
         try:
             cls._live.update(
-                Text.assemble(cls._health_prefix(), Text(' • ', 'dim'), Text(message)),
+                Text.assemble(cls.health_prefix(), Text(' • ', 'dim'), Text(message)),
                 refresh=True
             )
         except Exception:  # noqa.
             pass  # 状态提示为辅助显示,刷新失败不应波及业务调用流。
 
     @classmethod
-    def _do_refresh(cls) -> None:
-        """在已持锁时根据各状态标记决定目标显示(不直接绘制,交由_render去抖/宽限处理)。"""
+    def do_refresh(cls) -> None:
+        """在已持锁时根据各状态标记决定目标显示(不直接绘制,交由render去抖/宽限处理)。"""
         if cls._live is None:
             return
         if cls._connecting > 0 or cls._log_failure:
-            cls._render(ConnectionState.CONNECTING, cls._current_message or _('Retrying reconnect.'))
+            cls.render(ConnectionState.CONNECTING, cls._current_message or _('Retrying reconnect.'))
         elif cls._flood_waiting > 0:
-            cls._render(ConnectionState.CONNECTING, cls._flood_message or _('Too many requests, waiting.'))
+            cls.render(ConnectionState.CONNECTING, cls._flood_message or _('Too many requests, waiting.'))
         elif cls._active > 0:
-            cls._render(ConnectionState.CONNECTING, cls._busy_message or _('Sending data.'))
+            cls.render(ConnectionState.CONNECTING, cls._busy_message or _('Sending data.'))
         else:
             # 期望回到已连接:若当前正显示连接中,延迟一小段宽限,避免分块请求间隙反复闪烁。
             if cls._state != ConnectionState.CONNECTED:
                 cls._render_token += 1
                 token = cls._render_token
-                timer = threading.Timer(cls.CONNECTED_GRACE, cls._maybe_show_connected, args=(token,))
+                timer = threading.Timer(cls.CONNECTED_GRACE, cls.maybe_show_connected, args=(token,))
                 timer.daemon = True
                 timer.start()
             # 已是已连接则无需任何操作(去抖)。
 
     @classmethod
-    def _render(cls, category: str, message: str) -> None:
+    def render(cls, category: str, message: str) -> None:
         """实际绘制,带去抖:状态与文本均未变化时跳过重绘,避免刷新过快。"""
         if category == ConnectionState.CONNECTING:
             if cls._state == ConnectionState.CONNECTING and cls._displayed_message == message:
@@ -161,25 +161,25 @@ class ConnectionStatus:
         cls._state = category
         cls._displayed_message = message
         if category == ConnectionState.CONNECTING:
-            cls._show_connecting(message)
+            cls.show_connecting(message)
         else:
-            cls._set_connected()
+            cls.set_connected()
 
     @classmethod
-    def _maybe_show_connected(cls, token: int) -> None:
+    def maybe_show_connected(cls, token: int) -> None:
         """已连接宽限到期回调:仍确为已连接才绘制,否则放弃(说明期间又有请求)。"""
         with cls._lock:
             if token != cls._render_token or cls._live is None:
                 return
             if cls._connecting > 0 or cls._log_failure or cls._active > 0 or cls._flood_waiting > 0:
                 return
-            cls._render(ConnectionState.CONNECTED, '')
+            cls.render(ConnectionState.CONNECTED, '')
 
     @classmethod
-    def _refresh_state(cls) -> None:
+    def refresh_state(cls) -> None:
         """加锁后刷新显示(供外部/定时器调用)。"""
         with cls._lock:
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def enter_busy(cls, message: str, delay: float = BUSY_DELAY) -> None:
@@ -193,17 +193,17 @@ class ConnectionStatus:
                 return
             token = cls._busy_token + 1
             cls._busy_token = token
-        timer = threading.Timer(delay, cls._maybe_show_busy, args=(token,))
+        timer = threading.Timer(delay, cls.maybe_show_busy, args=(token,))
         timer.daemon = True
         timer.start()
 
     @classmethod
-    def _maybe_show_busy(cls, token: int) -> None:
+    def maybe_show_busy(cls, token: int) -> None:
         """定时器回调:仅当token仍有效且仍有在途请求时才切换到旋转图标。"""
         with cls._lock:
             if token != cls._busy_token or cls._active <= 0 or cls._live is None:
                 return
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def leave_busy(cls) -> None:
@@ -214,7 +214,7 @@ class ConnectionStatus:
             # 仅当已无在途请求时才作废去抖定时器;否则会把仍在进行中的其它请求的定时器一并取消。
             if cls._active == 0:
                 cls._busy_token += 1
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def enter(cls, message: str) -> None:
@@ -222,14 +222,14 @@ class ConnectionStatus:
         with cls._lock:
             cls._connecting += 1
             cls._current_message = message
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def update(cls, message: str) -> None:
         """刷新重连提示文本(不改动引用计数)。"""
         with cls._lock:
             cls._current_message = message
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def leave(cls) -> None:
@@ -238,7 +238,7 @@ class ConnectionStatus:
             cls._connecting -= 1
             if cls._connecting < 0:
                 cls._connecting = 0
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def enter_flood(cls, message: str) -> None:
@@ -246,14 +246,14 @@ class ConnectionStatus:
         with cls._lock:
             cls._flood_waiting += 1
             cls._flood_message = message
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def update_flood(cls, message: str) -> None:
         """刷新限流提示文本(不改动引用计数)。"""
         with cls._lock:
             cls._flood_message = message
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def leave_flood(cls) -> None:
@@ -264,7 +264,7 @@ class ConnectionStatus:
                 cls._flood_waiting = 0
             if cls._flood_waiting == 0:
                 cls._flood_message = ''
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def mark_failure(cls, message: str) -> None:
@@ -272,7 +272,7 @@ class ConnectionStatus:
         with cls._lock:
             cls._log_failure = True
             cls._current_message = message
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def clear_failure(cls) -> None:
@@ -280,7 +280,7 @@ class ConnectionStatus:
             if not cls._log_failure:
                 return
             cls._log_failure = False
-            cls._do_refresh()
+            cls.do_refresh()
 
     @classmethod
     def stop(cls) -> None:

@@ -99,7 +99,7 @@ class DownloadCompleteCallback:
         else:
             self.decrease_task_num()
             self.event.set()  # v1.3.4 修复重试下载被阻塞的问题。
-            if self._check_download_finish(
+            if self.check_download_finish(
                     message=message,
                     sever_file_size=sever_file_size,
                     temp_file_path=temp_file_path,
@@ -163,7 +163,7 @@ class DownloadCompleteCallback:
                     self.pending_retry_tasks.add(task)  # 登记待执行的重试任务,防止主循环提前退出。
                     task.add_done_callback(
                         partial(
-                            self._retry_call,
+                            self.retry_call,
                             _('[Re-download]:"{file}",[Retry times]:{retry}/{max_retry}.').format(
                                 file=file_name,
                                 retry=retry_count,

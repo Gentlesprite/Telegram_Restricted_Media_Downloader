@@ -12,7 +12,7 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseLoginLink:
-    def _response_login_link(self) -> None:
+    def response_login_link(self) -> None:
         """处理一键登录链接:令牌有效则下发长期Cookie并重定向首页,同时记住登录态。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         query: dict = parse_qs(urlparse(self.path).query)
@@ -26,5 +26,5 @@ class ResponseLoginLink:
         self.send_response(302)
         self.send_header('Location', '/')
         self.send_header('Content-Length', '0')
-        self._response_session_cookie()
+        self.response_session_cookie()
         self.end_headers()

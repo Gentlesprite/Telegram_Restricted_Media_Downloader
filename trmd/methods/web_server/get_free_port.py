@@ -12,11 +12,11 @@ class GetFreePort:
     def get_free_port(port: int) -> int:
         """获取可用端口,指定端口被占用时自动分配。"""
         try:
-            return BindPort._bind_port(port)
+            return BindPort.bind_port(port)
         except OSError as e:
             log.warning(
                 _('Unable to use port {port}, a new port was automatically assigned due to "{error}"').format(
                     port=port,
                     error=e
                 ))
-            return BindPort._bind_port(0)
+            return BindPort.bind_port(0)

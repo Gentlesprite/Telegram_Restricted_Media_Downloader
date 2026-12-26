@@ -26,7 +26,7 @@ class SetConfig:
             return {'status': False, 'e_code': _('Config not loaded, cannot modify.')}
         error_parts: list = []
         need_confirm: bool = False  # 目录不存在;待其它错误都排除后再请求前端二次确认。
-        tasks = self._check_number_pair(
+        tasks = self.check_number_pair(
             max_tasks,
             1,
             10,
@@ -34,7 +34,7 @@ class SetConfig:
             _('{name} must be an integer between 1 and 10.'),
             error_parts
         )
-        retries = self._check_number_pair(
+        retries = self.check_number_pair(
             max_retries,
             1,
             None,
@@ -43,7 +43,7 @@ class SetConfig:
             error_parts
         )
         if directory is not None:
-            checked: dict = self._check_save_directory(directory, allow_create=confirm_directory)
+            checked: dict = self.check_save_directory(directory, allow_create=confirm_directory)
             if checked.get('need_confirm'):
                 need_confirm = True  # 目录不存在不是错误,先不与其它错误一起返回。
             elif not checked.get('status'):
@@ -72,8 +72,8 @@ class SetConfig:
         if tasks is not None:
             self.downloader.user_config.max_download_task = tasks['download']
             self.downloader.user_config.max_upload_task = tasks['upload']
-            self._adjust_client_semaphores(tasks['download'], tasks['upload'])
-            self._wake_upload_waiters()  # 提高上传并发后,排队中的任务才会重新检查额度并开始上传。
+            self.adjust_client_semaphores(tasks['download'], tasks['upload'])
+            self.wake_upload_waiters()  # 提高上传并发后,排队中的任务才会重新检查额度并开始上传。
         if retries is not None:
             self.downloader.user_config.max_download_retries = retries['download']
             self.downloader.user_config.max_upload_retries = retries['upload']

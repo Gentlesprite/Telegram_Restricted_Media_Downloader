@@ -14,7 +14,7 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseStorages:
-    def _response_storages(self) -> None:
+    def response_storages(self) -> None:
         """返回网页下载/上传存储的JSON,读取时实时校验文件是否存在,不存在的条目直接丢弃。
 
         返回该类型的全部记录;分页与按频道分组由前端完成。
@@ -23,7 +23,7 @@ class ResponseStorages:
         query: dict = parse_qs(urlparse(self.path).query)
         storage_type: str = (query.get('type') or [''])[0]
         storages: list = web.get_storage(storage_type=storage_type) if web else []
-        self._response_body(
+        self.response_body(
             body=json.dumps({'storage': storages}, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
         )

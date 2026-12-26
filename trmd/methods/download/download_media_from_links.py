@@ -29,7 +29,7 @@ from trmd.utils import (
 
 
 class DownloadMediaFromLinks:
-    async def _download_media_from_links(self) -> None:
+    async def download_media_from_links(self) -> None:
         if self.web.downloader is None:
             self.web.downloader = self
             self.web.has_bot = bool(self.user_config.bot_token)
@@ -77,8 +77,8 @@ class DownloadMediaFromLinks:
                     )
         self.is_running = True
         self.running_log.add(self.is_running)
-        self.scheduler = self.loop.create_task(self._download_scheduler())  # 启动下载调度器,由调度器统一派发排队中的任务。
-        links: Union[set, None] = self._process_links(link=self.user_config.links)
+        self.scheduler = self.loop.create_task(self.download_scheduler())  # 启动下载调度器,由调度器统一派发排队中的任务。
+        links: Union[set, None] = self.process_links(link=self.user_config.links)
         # 将初始任务添加到队列中。
         [await self.loop.create_task(self.create_download_task(message_ids=link, retry=None)) for link in
          sorted(links)] if links else None

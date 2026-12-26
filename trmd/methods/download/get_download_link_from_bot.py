@@ -46,7 +46,7 @@ class GetDownloadLinkFromBot:
             )
         elif not with_upload and link_count > BotBase.MAX_BOT_NOTICE_ITEMS:  # 仅当非下载后上传且链接确实过多时才告警;下载后上传静默由上传结果统一反馈,不算异常。
             log.info(_('Message too long, task notification cannot be shown via bot.'))
-        links: Union[set, None] = self._process_links(link=list(right_link))
+        links: Union[set, None] = self.process_links(link=list(right_link))
 
         if links is None:
             return None

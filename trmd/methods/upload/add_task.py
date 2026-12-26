@@ -16,7 +16,7 @@ from trmd.enums import UploadStatus
 
 
 class AddTask:
-    async def _add_task(
+    async def add_task(
             self,
             upload_task: UploadTask
     ):

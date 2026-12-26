@@ -14,7 +14,7 @@ from trmd.methods.web_server import WebMethods as Web
 
 
 class ResponseTelegramState:
-    def _response_telegram_state(self) -> None:
+    def response_telegram_state(self) -> None:
         """返回Telegram登录状态快照,登录卡片在获得面板会话前轮询此接口。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         login: Union[Web, None] = web if web and web.state is not None else None
@@ -28,7 +28,7 @@ class ResponseTelegramState:
                     WebLoginKey.PHASE: WebLoginPhase.CHECKING,
                     WebLoginKey.PASSWORD_REQUIRED: True
                 }
-        self._response_body(
+        self.response_body(
             body=json.dumps(state, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
         )
