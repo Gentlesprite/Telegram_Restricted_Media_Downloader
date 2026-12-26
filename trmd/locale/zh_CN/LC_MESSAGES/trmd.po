@@ -3050,14 +3050,14 @@ msgstr "使用手机号登录"
 msgid "Log in to Telegram"
 msgstr "登录Telegram"
 
-msgid "Enter your full phone number with country code, e.g. +8615000000000."
-msgstr "请输入带国家区号的完整手机号,例如+8615000000000。"
+msgid "Enter your full phone number with country code."
+msgstr "请输入含国家区号的手机号。"
 
 msgid "Phone number"
 msgstr "手机号"
 
-msgid "+86 15000000000"
-msgstr "+86 15000000000"
+msgid "+12223334455"
+msgstr "+8615000000000"
 
 msgid "Send code"
 msgstr "发送验证码"

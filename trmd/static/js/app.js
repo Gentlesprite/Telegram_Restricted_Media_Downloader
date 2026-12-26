@@ -2810,10 +2810,10 @@ function tgHtmlPhoneStage(state) {
     var wait = tgWaitSeconds(state);
     return tgHtmlArt('img/logo.png', false)
         + '<h1>' + tgEsc(_('Log in to Telegram')) + '</h1>'
-        + '<p class="tg-auth-summary">' + tgEsc(_('Enter your full phone number with country code, e.g. +8615000000000.')) + '</p>'
+        + '<p class="tg-auth-summary">' + tgEsc(_('Enter your full phone number with country code.')) + '</p>'
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPhone">' + tgEsc(_('Phone number')) + '</label>'
-        + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+86 15000000000')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
+        + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+12223334455')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
         + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
