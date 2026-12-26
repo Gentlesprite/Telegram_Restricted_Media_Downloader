@@ -3,7 +3,7 @@
     可直接使用[YouTube视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)或[B站视频](https://www.bilibili.com/video/BV1hyHJ68EcQ)简介下提供的`api`，随后`申请电报API`可省略。**
 
 
-1. 前往网站:**https://my.telegram.org/auth**
+1. 前往网站：**https://my.telegram.org/auth**
 
     
 

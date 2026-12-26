@@ -9,7 +9,7 @@
 
 1. 前往网站：https://t.me/BotFather 
 
-2. 打开后会**提示**"要打开 Telegram Desktop 吗？"此时**点击**"打开Telegram Desktop"如下图所示：
+2. 打开后会**提示**“要打开 Telegram Desktop 吗？”此时**点击**“打开Telegram Desktop”如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_1.png)
 
@@ -23,7 +23,7 @@
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_3.png)
 
-    它会回复你`"Alright, a new bot. How are we going to call it? Please choose a name for your bot."`意思是给机器人取一个名字，如下图所示：
+    它会回复你`“Alright, a new bot. How are we going to call it? Please choose a name for your bot.”`意思是给机器人取一个名字，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_4.png)
 
@@ -31,13 +31,13 @@
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_5.png)
 
-6. 接着设置机器人的**唯一名称**。字符串必须 以`bot`结尾，比如 `HelloWorld_bot` 或 `HelloWorldbot` 都是合法的。如果设置的名字已经被占用需要重新设置。如设置成了 `trmd_bot`但是这个名字已经有人使用了，此时会提示`"Sorry, this username is already taken. Please try something different."`意思是已经被使用了，需要拟定一个**不重复**的，如下图所示：
+6. 接着设置机器人的**唯一名称**。字符串必须 以`bot`结尾，比如 `HelloWorld_bot` 或 `HelloWorldbot` 都是合法的。如果设置的名字已经被占用需要重新设置。如设置成了 `trmd_bot`但是这个名字已经有人使用了，此时会提示`“Sorry, this username is already taken. Please try something different.”`意思是已经被使用了，需要拟定一个**不重复**的，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_6.png)
 
     如果结果如**上图**所示，则就代表名字**重复**了，需要**重新拟定**一个。
 
-7. 直到提示你`"Done! Congratulations on your new bot. . ."`如下图所示：
+7. 直到提示你`“Done! Congratulations on your new bot. . .”`如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_7.png)
 
@@ -45,17 +45,17 @@
 
 ### 使用教程
 
-1. 申请完成后，在软件配置时询问"是否启用「机器人」（需要提供bot_token）？ - 「y|n」（默认n）"选择`y`代表**需要**使用，如下图所示：
+1. 申请完成后，在软件配置时询问“是否启用「机器人」（需要提供bot_token）？ - 「y|n」（默认n）”选择`y`代表**需要**使用，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_8.png)
 
-    然后在**上图**箭头所指处填入"申请教程"第7步申请的`bot_token`后回车，即可配置完成。
+    然后在**上图**箭头所指处填入“申请教程”第7步申请的`bot_token`后回车，即可配置完成。
 
-2. 在一切配置完成，软件启动成功后等待提示"「机器人」启动成功。"，就代表机器人可以使用了，如下图所示：
+2. 在一切配置完成，软件启动成功后等待提示“「机器人」启动成功。”，就代表机器人可以使用了，如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_9.png)
 
-3. 在`Telegram`客户端中找到与`BotFather`的对话框，找到"申请教程"第7步对话的位置（或者用你自己的方式找到你的机器人的对话框），如下图所示：
+3. 在`Telegram`客户端中找到与`BotFather`的对话框，找到“申请教程”第7步对话的位置（或者用你自己的方式找到你的机器人的对话框），如下图所示：
 
     ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_2_10.png)
 
