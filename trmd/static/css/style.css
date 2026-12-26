@@ -2339,7 +2339,8 @@ body.resizing {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: min(280px, 85%);
+    width: 240px;
+    max-width: 100%;
     aspect-ratio: 1;
     margin: 0 auto;
     padding: 8px;
@@ -2473,10 +2474,6 @@ body.resizing {
         margin-bottom: 16px;
     }
 
-    .tg-qr-code {
-        width: min(240px, 82%);
-    }
-
     .tg-auth-fields {
         margin-top: 24px;
         gap: 18px;
@@ -2492,10 +2489,6 @@ body.resizing {
         width: 96px;
         height: 96px;
         margin-bottom: 14px;
-    }
-
-    .tg-qr-code {
-        width: min(210px, 78%);
     }
 
     .tg-auth-fields {
