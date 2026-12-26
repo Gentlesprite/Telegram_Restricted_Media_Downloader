@@ -1989,12 +1989,14 @@ body.resizing {
 
 @media (max-width: 760px) {
     .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);  /* 允许列收缩到容器宽,避免英文长文案撑破整页。 */
     }
 
     .sidebar {
         flex-direction: row;
         position: static;
+        overflow-x: auto;  /* 侧栏项放不下时在其内部横向滚动,不撑破页面。 */
+        max-width: 100%;
     }
 
     .side-item {
