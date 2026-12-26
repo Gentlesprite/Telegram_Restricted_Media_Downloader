@@ -36,7 +36,7 @@ class DownloadScheduler:
                     if dl_key is not None:
                         DownloadTask.DOWNLOADING_KEYS.add(dl_key)
                     task.set_item_status(message_id=message.id, status=DownloadStatus.DOWNLOADING)
-                    await self.add_task(
+                    await self.add_download_task(
                         chat_id=item.get('chat_id'),
                         link_type=item.get('link_type'),
                         link=item.get('link'),

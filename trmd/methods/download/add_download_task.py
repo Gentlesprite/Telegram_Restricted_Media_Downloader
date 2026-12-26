@@ -1,7 +1,7 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:add_task.py
+# File:add_download_task.py
 from functools import partial
 
 from typing import Union, Optional
@@ -26,8 +26,8 @@ from trmd.path_tool import is_file_duplicate
 from trmd.enums import DownloadStatus
 
 
-class AddTask:
-    async def add_task(
+class AddDownloadTask:
+    async def add_download_task(
             self,
             chat_id: Union[str, int],
             link_type: str,
@@ -43,10 +43,12 @@ class AddTask:
             for _message in message:
                 if retry_count != 0:
                     if _message.id == retry_id:
-                        await self.add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                        await self.add_download_task(chat_id, link_type, link, _message, retry, with_upload,
+                                                     diy_download_type)
                         break
                 else:
-                    await self.add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                    await self.add_download_task(chat_id, link_type, link, _message, retry, with_upload,
+                                                 diy_download_type)
         else:
             _task = None
             task: DownloadTask = DownloadTask.get_or_create(link)

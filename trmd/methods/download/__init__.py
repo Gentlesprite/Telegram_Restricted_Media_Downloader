@@ -9,7 +9,7 @@ from .retry_call import RetryCall
 from .cancel_task_from_web import CancelTaskFromWeb
 from .cancel_upload_from_web import CancelUploadFromWeb
 from .download_scheduler import DownloadScheduler
-from .add_task import AddTask
+from .add_download_task import AddDownloadTask
 from .download_complete_callback import DownloadCompleteCallback
 from .download_chat import DownloadChat
 from .track_download_chat_progress import TrackDownloadChatProgress
@@ -40,7 +40,7 @@ class DownloadMethods(
     CancelTaskFromWeb,
     CancelUploadFromWeb,
     DownloadScheduler,
-    AddTask,
+    AddDownloadTask,
     DownloadCompleteCallback,
     DownloadChat,
     TrackDownloadChatProgress,

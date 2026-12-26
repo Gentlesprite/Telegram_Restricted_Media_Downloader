@@ -1,7 +1,7 @@
 # coding=UTF-8
 # Author:Gentlesprite
 # Software:PyCharm
-# File:add_task.py
+# File:add_upload_task.py
 import asyncio
 
 from functools import partial
@@ -15,8 +15,8 @@ from trmd.utils import truncate_display_filename
 from trmd.enums import UploadStatus
 
 
-class AddTask:
-    async def add_task(
+class AddUploadTask:
+    async def add_upload_task(
             self,
             upload_task: UploadTask
     ):

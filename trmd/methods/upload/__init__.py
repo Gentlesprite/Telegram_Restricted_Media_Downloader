@@ -10,7 +10,7 @@ from .send_media import SendMedia
 from .get_video_info import GetVideoInfo
 from .get_input_media_document import GetInputMediaDocument
 from .create_upload_task import CreateUploadTask
-from .add_task import AddTask
+from .add_upload_task import AddUploadTask
 from .reuse_upload import ReuseUpload
 from .storage_upload import StorageUpload
 from .upload_complete_callback import UploadCompleteCallback
@@ -28,7 +28,7 @@ class UploadMethods(
     GetVideoInfo,
     GetInputMediaDocument,
     CreateUploadTask,
-    AddTask,
+    AddUploadTask,
     ReuseUpload,
     StorageUpload,
     UploadCompleteCallback,
