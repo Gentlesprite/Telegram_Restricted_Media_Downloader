@@ -74,7 +74,7 @@ function wzInit() {
     var last = data.last_record || {};
     var defaults = data.defaults || {};
     document.getElementById('configVersion').textContent = data.version || '';
-    document.getElementById('configTitle').textContent = _('Web Configuration');
+    document.getElementById('configTitle').textContent = _('Setup Guide');
     document.getElementById('configSubmit').textContent = _('Save and continue');
     document.getElementById('configDone').textContent = _('Configuration saved, starting…');
     document.getElementById('detectProxy').textContent = _('Detect system proxy');

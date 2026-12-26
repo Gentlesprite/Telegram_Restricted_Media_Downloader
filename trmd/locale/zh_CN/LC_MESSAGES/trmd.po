@@ -2705,7 +2705,7 @@ msgstr "30天内免登录"
 msgid "Log in"
 msgstr "登录"
 
-msgid "Web Configuration"
+msgid "Setup Guide"
 msgstr "配置向导"
 
 msgid "Directories and links"
