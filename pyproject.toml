@@ -15,7 +15,6 @@ dependencies = [
     "kuricrypt==0.1.2",
     "pygments>=2.19.2",
     "pymediainfo==7.0.1",
-    "pyreadline3>=3.5.4",
     "pyyaml>=6.0.3",
     "qrcode>=8.2",
     "rich==15.0.0",

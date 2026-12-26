@@ -5,7 +5,6 @@
 # File:__init__.py
 import os
 import sys
-import atexit
 import logging
 import platform
 
@@ -16,21 +15,6 @@ import yaml
 from trmd.language import _
 from rich.console import Console
 from rich.logging import RichHandler
-
-
-def read_input_history(history_path: str, max_record_len: int, **kwargs) -> None:
-    if kwargs.get('platform') == 'Windows':
-        # 尝试读取历史记录文件。
-        import readline
-        readline.backend = 'readline'
-        try:
-            readline.read_history_file(history_path)
-        except FileNotFoundError:
-            pass
-        # 设置历史记录的最大长度。
-        readline.set_history_length(max_record_len)
-        # 注册退出时保存历史记录。
-        atexit.register(readline.write_history_file, history_path)
 
 
 def via_log_level(log_level: str, param_name: str, default_level: int = logging.INFO) -> bool:
@@ -140,7 +124,7 @@ FORWARD_LIMIT = 33  # 每分钟允许的最大转发次数。
 AUTHOR = 'Gentlesprite'
 __version__ = '2.2.5'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2026-12-26 12:18:52'
+__update_date__ = '2026-12-26 12:27:30'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author=AUTHOR)  # @formatter:off
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)
 SOFTWARE_FULL_NAME = 'Telegram Restricted Media Downloader'
@@ -152,9 +136,6 @@ GLOBAL_CONFIG_NAME = '.CONFIG.yaml'
 GLOBAL_CONFIG_PATH = os.path.join(APPDATA_PATH, GLOBAL_CONFIG_NAME)
 PLATFORM = platform.system()
 os.makedirs(APPDATA_PATH, exist_ok=True)  # v1.2.6修复初次运行打开报错问题。
-INPUT_HISTORY_PATH = os.path.join(APPDATA_PATH, f'.{SOFTWARE_SHORT_NAME}_HISTORY')
-MAX_RECORD_LENGTH = 1000
-read_input_history(history_path=INPUT_HISTORY_PATH, max_record_len=MAX_RECORD_LENGTH, platform=PLATFORM)
 LOG_PATH = os.path.join(APPDATA_PATH, f'{SOFTWARE_SHORT_NAME}_LOG.log')
 MAX_LOG_SIZE = 200 * 1024 * 1024  # 200MB
 BACKUP_COUNT = 0  # 不保留日志文件。

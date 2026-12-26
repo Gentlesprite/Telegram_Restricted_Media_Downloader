@@ -3,6 +3,5 @@ kuricrypt==0.1.2
 rich==15.0.0
 PyYAML
 qrcode
-pyreadline3
 pygments
 pymediainfo==7.0.1
