@@ -113,6 +113,8 @@ class WebHandler(BaseHTTPRequestHandler):
     FIRST_LOGIN_BODY: bytes = b'<body data-auth="1" data-first-login="1" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'  # 首次登录时写入首页的标记,供页面自动展示卡片。
     # 已设置账号密码时注入:首屏先隐藏页面内容,避免F5刷新时闪现一瞬间的已登录界面。
     LOGIN_BODY: bytes = b'<body data-auth="1" class="logged-out" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'
+    # Telegram已授权但面板会话已退出:首屏直接展示账号密码卡片,不进入Telegram登录覆盖层。
+    PASSWORD_LOGIN_BODY: bytes = b'<body data-auth="1" class="logged-out" data-password-only="1" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'
     VERSION_PLACEHOLDER: bytes = b'__VERSION__'  # 首页模板中的TRMD版本占位符,返回页面时替换为实际版本号。
     # 首页模板中的Pyrogram版本占位符,返回页面时替换为实际版本号。
     PYROGRAM_PLACEHOLDER: bytes = b'__PYROGRAM_VERSION__'
@@ -364,7 +366,11 @@ class WebHandler(BaseHTTPRequestHandler):
             if login.state.granted:
                 self.remember_session = True
             else:
-                state = {WebLoginKey.PHASE: WebLoginPhase.CHECKING}  # 退出登录后不再下发会话Cookie。
+                # Telegram已授权但面板会话已退出:不下发Cookie,并告知前端改走账号密码登录,避免卡在checking。
+                state = {
+                    WebLoginKey.PHASE: WebLoginPhase.CHECKING,
+                    WebLoginKey.PASSWORD_REQUIRED: True
+                }
         self.__response_body(
             body=json.dumps(state, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
@@ -644,10 +650,13 @@ class WebHandler(BaseHTTPRequestHandler):
             if self.first_login and tg_authorized:
                 page = WebHandler.replace_body_tag(page, WebHandler.FIRST_LOGIN_BODY)
             elif web and (not tg_authorized or not session_ok):
-                page = WebHandler.replace_body_tag(
-                    page,
-                    WebHandler.LOGIN_BODY
-                )  # Telegram未授权或未认证时首屏隐藏面板,已授权且持有有效Cookie时直接展示面板。
+                # Telegram已授权但面板已退出时只走账号密码卡片;未授权时走Telegram登录覆盖层。
+                body_tag = (
+                    WebHandler.PASSWORD_LOGIN_BODY
+                    if tg_authorized and web.state is not None and not web.state.granted
+                    else WebHandler.LOGIN_BODY
+                )
+                page = WebHandler.replace_body_tag(page, body_tag)
             page = page.replace(
                 WebHandler.VERSION_PLACEHOLDER,
                 f'{VERSION_WITH_COMMIT}'.encode('UTF-8')

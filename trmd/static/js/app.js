@@ -2571,25 +2571,16 @@ function initLogout() {
 
 var loginShown = false;
 
-function openLogin() {
-    if (loginShown) {
-        return;  // 每秒轮询都会触发,已展示时不再重复打开。
-    }
+function showPasswordLogin() {
+    tgStop();  // 停止Telegram登录状态轮询,避免与账号密码弹窗并行。
+    tgForcePassword = true;
     loginShown = true;
-    document.getElementById('loginPass').value = '';
-    document.body.classList.add('logged-out');  // 未登录时隐藏页面卡片,只留渐变背景。
-    var passwordOnly = false;
-    try {
-        passwordOnly = sessionStorage.getItem('tg.password.only') === '1';
-    } catch (e) {
-        // 隐私模式下存储不可用,仅影响本次会话。
-    }
+    document.body.classList.add('logged-out');
     var tgPanel = document.getElementById('tgLogin');
-    if (tgPanel && !tgForcePassword && !passwordOnly) {
-        tgPanel.hidden = false;
-        tgStart();
-        return;  // 优先展示Telegram网页登录,原账号密码弹窗保留为兼容入口。
+    if (tgPanel) {
+        tgPanel.hidden = true;
     }
+    document.getElementById('loginPass').value = '';
     document.getElementById('loginModal').hidden = false;
     var user = document.getElementById('loginUser');
     if (user.value) {
@@ -2597,6 +2588,27 @@ function openLogin() {
     } else {
         user.focus();
     }
+}
+
+function openLogin() {
+    if (loginShown) {
+        return;  // 每秒轮询都会触发,已展示时不再重复打开。
+    }
+    loginShown = true;
+    var passwordOnly = document.body.getAttribute('data-password-only') === '1';
+    try {
+        passwordOnly = passwordOnly || sessionStorage.getItem('tg.password.only') === '1';
+    } catch (e) {
+        // 隐私模式下存储不可用,仅影响本次会话。
+    }
+    var tgPanel = document.getElementById('tgLogin');
+    if (tgPanel && !tgForcePassword && !passwordOnly) {
+        document.body.classList.add('logged-out');  // 未登录时隐藏页面卡片,只留渐变背景。
+        tgPanel.hidden = false;
+        tgStart();
+        return;  // 优先展示Telegram网页登录,原账号密码弹窗保留为兼容入口。
+    }
+    showPasswordLogin();
 }
 
 function closeLogin() {
@@ -2981,6 +2993,11 @@ async function tgPoll() {
         // 后端每次recreate都会递增step并下发新的serverTime,此处对齐锚点,与终端recreate后立即重绘一致。
         if (before !== state.phase || beforeStep !== state.step) {
             tgStartedAt = Date.now();
+        }
+        if (state.passwordRequired) {
+            // Telegram已授权但面板会话已退出:改走账号密码登录,避免卡在checking。
+            showPasswordLogin();
+            return;
         }
         if (state.phase === 'connected') {
             tgStop();

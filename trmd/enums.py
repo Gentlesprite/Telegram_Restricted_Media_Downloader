@@ -228,6 +228,7 @@ class WebLoginKey:
     PASSWORD_HINT: str = 'passwordHint'
     RETRY_AFTER: str = 'retryAfter'
     PHONE_AFTER: str = 'phoneAfter'
+    PASSWORD_REQUIRED: str = 'passwordRequired'
 
 
 @dataclass
