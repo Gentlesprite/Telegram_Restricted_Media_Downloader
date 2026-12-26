@@ -3215,7 +3215,6 @@ class TRMDDownloader(Bot):
         run_error: bool = False
         try:
             check_environment()
-            MetaData.print_helper()
             MetaData.print_meta()
             self.app.statistical_table.print_env_table(self.app.user_config)
             self.app.statistical_table.print_config_table(self.app.user_config)

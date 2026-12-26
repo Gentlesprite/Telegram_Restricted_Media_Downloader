@@ -124,7 +124,7 @@ FORWARD_LIMIT = 33  # 每分钟允许的最大转发次数。
 AUTHOR = 'Gentlesprite'
 __version__ = '2.2.5'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2026-12-26 12:27:30'
+__update_date__ = '2026-12-26 13:03:31'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author=AUTHOR)  # @formatter:off
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)
 SOFTWARE_FULL_NAME = 'Telegram Restricted Media Downloader'
@@ -279,40 +279,3 @@ BUILD_META: str = '.'.join(part for part in (COMMIT, BUILD_TIME) if part)
 VERSION_SEMVER = f'{__version__}+{BUILD_META}' if BUILD_META else __version__
 VERSION_WITH_COMMIT = f'{__version__}+{COMMIT}' if COMMIT else __version__
 CustomDumper.add_representer(type(None), CustomDumper.represent_none)  # noqa.
-README = _(r'''
-```yaml
-api_hash: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx # Requested api_hash.
-api_id: 'xxxxxxxx' # Requested api_id.
-# bot_token (optional). If left empty, the bot feature is unavailable. Get one at https://t.me/BotFather.
-bot_token: 123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11
-download_type: # Types to download. Supported: video,photo,document,audio,voice,animation.
-- video # Video.
-- photo # Photo.
-- document # Document.
-- audio # Audio.
-- voice # Voice.
-- animation # GIF.
-- video_note # Video note.
-- live_photo # Live photo (if not specified and photo is enabled, live_photo is treated as photo).
-is_shutdown: true # Auto shutdown after download completes. Supported: true,false.
-links: D:\path\where\your\link\files\save\content.txt # Link file format:
-# Create a txt file with one link per line, fill in its path below without quotes, prepare it before running.
-# D:\path\where\your\link\txt\save\content.txt One link per line.
-max_retries:
-  download: 5 # Max retry count for download tasks.
-  upload: 3 # Max retry count for upload tasks.
-max_tasks:
-  download: 5 # Max concurrent download tasks.
-  upload: 3 # Max concurrent upload tasks.
-proxy: # Proxy settings. Set all to null if unused. Note: a space after each colon is required.
-  enable_proxy: true # Enable proxy. Supported: true,false.
-  hostname: 127.0.0.1 # Proxy IP address.
-  scheme: socks5 # Proxy scheme. Supported: http,socks4,socks5.
-  port: 10808 # Proxy port. Supported: 0~65535.
-  username: null # Proxy username, null if none.
-  password: null # Proxy password, null if none.
-save_directory: F:\directory\media\where\you\save # Directory to save downloaded media (wildcards supported).
-session_directory: F:\directory\session\where\you\save # Directory to save sessions (wildcards supported).
-temp_directory: F:\directory\temp\where\you\save # Directory for temporary files (wildcards supported).
-```
-''')  # noqa.

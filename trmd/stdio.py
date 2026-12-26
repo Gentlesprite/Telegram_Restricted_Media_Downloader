@@ -24,7 +24,6 @@ from rich.live import Live
 from rich.text import Text
 from rich.table import Table
 from rich.style import Style
-from rich.markdown import Markdown
 from rich.progress import (
     Progress,
     BarColumn,
@@ -40,7 +39,6 @@ from pyrogram import __version__ as pyrogram_version  # noqa.
 from trmd import (
     log,
     console,
-    README,
     __version__,
     __license__,
     __copyright__,
@@ -796,11 +794,6 @@ class MetaData:
                 'number': '{:.2f}'.format(values[-1]),
                 'unit': units[len(values) - 1]
             }
-
-    @staticmethod
-    def print_helper():
-        console.print(Markdown(_('# Config file description')))
-        console.print(Markdown(README))
 
     @staticmethod
     def qr_terminal_str(str_obj: str, version: int = 1, render: Callable = QrcodeRender.render_2by1) -> str:
