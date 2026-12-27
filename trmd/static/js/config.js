@@ -165,8 +165,7 @@ function wzToggleProxy() {
     wzApplyProxySource();
 }
 
-function wzApplyProxySource() {
-    wzClearErrors();
+function wzSyncProxySource() {
     var segButtons = document.querySelectorAll('.config-seg-btn');
     for (var i = 0; i < segButtons.length; i++) {
         segButtons[i].classList.toggle('active', segButtons[i].getAttribute('data-source') === WZ_PROXY_SOURCE);
@@ -174,11 +173,16 @@ function wzApplyProxySource() {
     var isSystem = WZ_PROXY_SOURCE === 'system';
     document.getElementById('proxyFields').hidden = isSystem;
     var preview = document.getElementById('proxyPreview');
-    preview.hidden = !isSystem;
-    if (isSystem) {
-        preview.textContent = WZ_SYS_PROXY
-            ? WZ_SYS_PROXY.scheme + '://' + WZ_SYS_PROXY.hostname + ':' + WZ_SYS_PROXY.port
-            : _('No system proxy detected.');
+    preview.hidden = !(isSystem && WZ_SYS_PROXY);
+    if (isSystem && WZ_SYS_PROXY) {
+        preview.textContent = WZ_SYS_PROXY.scheme + '://' + WZ_SYS_PROXY.hostname + ':' + WZ_SYS_PROXY.port;
+    }
+}
+
+function wzApplyProxySource() {
+    wzClearErrors();
+    wzSyncProxySource();
+    if (WZ_PROXY_SOURCE === 'system') {
         wzFill('proxyScheme', WZ_SYS_PROXY ? WZ_SYS_PROXY.scheme : 'http');
         wzFill('proxyHostname', WZ_SYS_PROXY ? WZ_SYS_PROXY.hostname : '');
         wzFill('proxyPort', WZ_SYS_PROXY ? WZ_SYS_PROXY.port : '');
@@ -280,9 +284,10 @@ function wzShowErrors(errors) {
     if (first) {
         // 代理字段在折叠面板内,先展开再弹出气泡,否则浏览器无法聚焦。
         if (first.closest && first.closest('#proxyFields')) {
+            WZ_PROXY_SOURCE = 'manual';
+            wzSyncProxySource();
             document.getElementById('enableProxy').checked = true;
             document.getElementById('proxyPanel').hidden = false;
-            document.getElementById('proxyFields').hidden = false;
         }
         first.reportValidity();
     }
