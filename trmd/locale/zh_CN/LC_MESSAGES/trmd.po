@@ -1388,9 +1388,6 @@ msgstr "检测到无效或损坏的全局配置文件。已生成新的模板文
 msgid "Failed to save the global config file due to \"{error}\""
 msgstr "保存全局配置文件失败,原因:\"{error}\""
 
-msgid "Error reading the history file due to \"{error}\""
-msgstr "读取历史文件时发生错误,原因:\"{error}\""
-
 msgid "Encoding error reading the config file due to \"{error}\" (possibly Chinese or special characters in the save_directory). A new template has been generated."
 msgstr "读取配置文件遇到编码错误,可能保存路径中包含中文或特殊字符的文件夹。已生成新的模板文件,原因:\"{error}\""
 

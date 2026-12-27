@@ -250,7 +250,6 @@ class WebHandler(BaseHTTPRequestHandler):
             body = WebHandler.replace_body_tag(body, WebHandler.CONFIG_LOGIN_BODY)
         data: dict = {} if not authed else {
             'config': web.config_guide.initial,
-            'last_record': web.config_guide.last_record,
             'download_types': list(DownloadType()),
             'prefixes': list(SaveDirectoryPrefix()),
             'defaults': {

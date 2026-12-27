@@ -31,12 +31,9 @@ function wzFill(id, value) {
     }
 }
 
-function wzPick(current, last, fallback) {
+function wzPick(current, fallback) {
     if (current !== null && current !== undefined && current !== '') {
         return current;
-    }
-    if (last !== null && last !== undefined && last !== '') {
-        return last;
     }
     return fallback;
 }
@@ -73,7 +70,6 @@ function wzBuildPrefixTable() {
 function wzInit() {
     var data = CONFIG_DATA || {};
     var config = data.config || {};
-    var last = data.last_record || {};
     var defaults = data.defaults || {};
     document.getElementById('configVersion').textContent = data.version || '';
     document.getElementById('configTitle').textContent = _('Setup Guide');
@@ -86,14 +82,14 @@ function wzInit() {
     }
     wzBuildPrefixTable();
 
-    wzFill('apiId', wzPick(config.api_id, last.api_id, ''));
-    wzFill('apiHash', wzPick(config.api_hash, last.api_hash, ''));
-    wzFill('botToken', wzPick(config.bot_token, last.bot_token, ''));
-    wzFill('links', wzPick(config.links, last.links, ''));
+    wzFill('apiId', wzPick(config.api_id, ''));
+    wzFill('apiHash', wzPick(config.api_hash, ''));
+    wzFill('botToken', wzPick(config.bot_token, ''));
+    wzFill('links', wzPick(config.links, ''));
     wzToggleLinksOptional();
-    wzFill('saveDirectory', wzPick(config.save_directory, last.save_directory, defaults.save_directory));
-    wzFill('sessionDirectory', wzPick(config.session_directory, last.session_directory, defaults.session_directory));
-    wzFill('tempDirectory', wzPick(config.temp_directory, last.temp_directory, defaults.temp_directory));
+    wzFill('saveDirectory', wzPick(config.save_directory, defaults.save_directory));
+    wzFill('sessionDirectory', wzPick(config.session_directory, defaults.session_directory));
+    wzFill('tempDirectory', wzPick(config.temp_directory, defaults.temp_directory));
 
     var tasks = config.max_tasks || {};
     var retries = config.max_retries || {};
@@ -101,7 +97,7 @@ function wzInit() {
     wzFill('maxTaskUpload', tasks.upload || 3);
     wzFill('maxRetryDownload', retries.download || 5);
     wzFill('maxRetryUpload', retries.upload || 3);
-    wzBuildDtypeChecks(wzPick(config.download_type, last.download_type, data.download_types));
+    wzBuildDtypeChecks(wzPick(config.download_type, data.download_types));
     document.getElementById('isShutdown').checked = Boolean(config.is_shutdown);
 
     var proxy = config.proxy || {};

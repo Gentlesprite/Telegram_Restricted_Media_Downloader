@@ -5,7 +5,6 @@
 # File:config.py
 import os
 import logging
-import datetime
 import platform
 import threading
 
@@ -28,10 +27,7 @@ from trmd.language import (
 )
 from trmd.parser import PARSE_ARGS
 from trmd.stdio import MetaData
-from trmd.path_tool import (
-    gen_backup_config,
-    safe_scan_directory_file
-)
+from trmd.path_tool import gen_backup_config
 from trmd.utils import get_work_directory
 from trmd.web import Web
 from trmd.enums import (
@@ -192,16 +188,7 @@ class UserConfig(BaseConfig):
         super().__init__()
         self.config_path: str = PARSE_ARGS.config if PARSE_ARGS.config.endswith('.yaml') else UserConfig.PATH
         self.platform: str = PLATFORM
-        self.history_timestamp: dict = {}
-        self.input_link: list = []
-        self.last_record: dict = {}
-        self.difference_timestamp: dict = {}
         self.download_type: list = []
-        self.record_dtype: set = set()
-        self.record_flag: bool = False
-        self.modified: bool = False
-        self.get_last_history_record()
-        self.is_change_account: bool = True
         self.re_config: bool = False
         self.config_guide()
         self.config: dict = self.load_config()  # v1.3.0 修复重复询问重新配置文件。
@@ -222,88 +209,21 @@ class UserConfig(BaseConfig):
                 self.config.get('session_directory') or UserConfig.WORK_DIRECTORY)
         self.temp_directory: str = PARSE_ARGS.temp or (self.config.get('temp_directory') or UserConfig.TEMP_DIRECTORY)
 
-    def get_last_history_record(self) -> None:
-        """获取最近一次保存的历史配置文件。"""
-        # 首先判断是否存在目录文件。
-        try:
-            res: list = safe_scan_directory_file(UserConfig.ABSOLUTE_BACKUP_DIRECTORY)
-        except FileNotFoundError:
-            return
-        except Exception as e:
-            log.error(_('Error reading the history file due to "{error}"').format(error=e))
-            return
-        file_start: str = 'history_'
-        file_end: str = '_config.yaml'
-
-        now_timestamp: float = datetime.datetime.now().timestamp()  # 获取当前的时间戳。
-        if res:
-            for i in res:  # 找出离当前时间最近的配置文件。
-                try:
-                    if i.startswith(file_start) and i.endswith(file_end):
-                        format_date_str = i.replace(file_start, '').replace(file_end, '').replace('_', ' ')
-                        to_datetime_obj = datetime.datetime.strptime(format_date_str, '%Y-%m-%d %H-%M-%S')
-                        timestamp = to_datetime_obj.timestamp()
-                        self.history_timestamp[timestamp] = i
-                except ValueError:
-                    pass
-                except Exception:  # noqa.
-                    pass
-            for i in self.history_timestamp.keys():
-                self.difference_timestamp[now_timestamp - i] = i
-            if self.history_timestamp:  # 如果有符合条件的历史配置文件。
-                self.last_record: dict = self.__find_history_config()
-
-        else:
-            return
-
-    def __find_history_config(self) -> dict:
-        """找到历史配置文件。"""
-        if not self.history_timestamp:
-            return {}
-        if not self.difference_timestamp:
-            return {}
-        try:
-            min_key: int = min(self.difference_timestamp.keys())
-            min_diff_timestamp: str = self.difference_timestamp.get(min_key)
-            min_config_file: str = self.history_timestamp.get(min_diff_timestamp)
-            if not min_config_file:
-                return {}
-            last_config_file: str = os.path.join(UserConfig.ABSOLUTE_BACKUP_DIRECTORY, min_config_file)  # 拼接文件路径。
-            with open(file=last_config_file, mode='r', encoding='UTF-8') as f:
-                config: dict = yaml.safe_load(f)
-            last_record: dict = self.__check_params(config, history=True)  # v1.1.6修复读取历史如果缺失字段使得flag置True。
-
-            if last_record == UserConfig.TEMPLATE:
-                # 从字典中删除当前文件。
-                self.history_timestamp.pop(min_diff_timestamp, None)
-                self.difference_timestamp.pop(min_key, None)
-                # 递归调用。
-                return self.__find_history_config()
-            else:
-                return last_record
-        except Exception:  # noqa.
-            return {}
-
-    def add_missing_keys(self, target, template, log_message, history=False) -> None:
+    def add_missing_keys(self, target, template, log_message) -> None:
         """添加缺失的配置文件参数。"""
         for key, value in template.items():
             if key not in target:
                 target[key] = value
-                if not history:
-                    log.info(log_message.format(key=key))
-                    self.modified = True
-                    self.record_flag = True
+                log.info(log_message.format(key=key))
 
-    def remove_extra_keys(self, target, template, log_message, history=False) -> None:
+    def remove_extra_keys(self, target, template, log_message) -> None:
         """删除多余的配置文件参数。"""
         keys_to_remove: list = [key for key in target.keys() if key not in template]
         for key in keys_to_remove:
             target.pop(key)
-            if not history:
-                log.info(log_message.format(key=key))
-                self.record_flag = True
+            log.info(log_message.format(key=key))
 
-    def __check_params(self, config: dict, history=False) -> dict:
+    def __check_params(self, config: dict) -> dict:
         """检查配置文件的参数是否完整。"""
         # 如果 config 为 None，初始化为一个空字典。
         if config is None:
@@ -313,8 +233,7 @@ class UserConfig(BaseConfig):
         self.add_missing_keys(
             target=config,
             template=UserConfig.TEMPLATE,
-            log_message=_('"{key}" not found in the config file, added.'),
-            history=history
+            log_message=_('"{key}" not found in the config file, added.')
         )
 
         self.process_nesting(param_name='proxy', config=config)
@@ -325,8 +244,7 @@ class UserConfig(BaseConfig):
         self.remove_extra_keys(
             target=config,
             template=UserConfig.TEMPLATE,
-            log_message=_('"{key}" not in the template, removed.'),
-            history=history
+            log_message=_('"{key}" not in the template, removed.')
         )
 
         return config
@@ -398,7 +316,7 @@ class UserConfig(BaseConfig):
         """默认以网页方式引导用户配置并保存配置文件。"""
         pre_load_config: dict = self.load_config()
         if self.re_config:
-            web_config = WebConfig(user_config=self, initial=pre_load_config, last_record=self.last_record)
+            web_config = WebConfig(user_config=self, initial=pre_load_config)
             submitted: Union[dict, None] = web_config.run()
             if submitted is None:
                 raise SystemExit(0)
@@ -581,10 +499,9 @@ class GlobalConfig(BaseConfig):
 class WebConfig:
     """承载网页配置向导的表单校验,HTTP服务复用Web。"""
 
-    def __init__(self, user_config, initial: dict, last_record: dict):
+    def __init__(self, user_config, initial: dict):
         self.user_config = user_config
         self.initial: dict = initial
-        self.last_record: dict = last_record
         self.done: threading.Event = threading.Event()
         self.result: Union[dict, None] = None
 
