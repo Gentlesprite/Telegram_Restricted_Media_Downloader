@@ -56,7 +56,7 @@ class BaseConfig:
         for key, value in template.items():
             if key not in target:
                 target[key] = value
-                console.log(log_message.format(key=key))
+                log.info(log_message.format(key=key))
 
     @staticmethod
     def remove_extra_keys(target, template, log_message) -> None:
@@ -64,7 +64,7 @@ class BaseConfig:
         keys_to_remove: list = [key for key in target.keys() if key not in template]
         for key in keys_to_remove:
             target.pop(key)
-            console.log(log_message.format(key=key))
+            log.info(log_message.format(key=key))
 
     def process_nesting(self, param_name: Union[str, dict], config):
         param_template = self.TEMPLATE.get(param_name)
@@ -290,7 +290,7 @@ class UserConfig(BaseConfig):
             if key not in target:
                 target[key] = value
                 if not history:
-                    console.log(log_message.format(key=key))
+                    log.info(log_message.format(key=key))
                     self.modified = True
                     self.record_flag = True
 
@@ -300,7 +300,7 @@ class UserConfig(BaseConfig):
         for key in keys_to_remove:
             target.pop(key)
             if not history:
-                console.log(log_message.format(key=key))
+                log.info(log_message.format(key=key))
                 self.record_flag = True
 
     def __check_params(self, config: dict, history=False) -> dict:
@@ -338,7 +338,7 @@ class UserConfig(BaseConfig):
             if not os.path.exists(self.config_path):
                 with open(file=self.config_path, mode='w', encoding='UTF-8') as f:
                     yaml.dump(UserConfig.TEMPLATE, f, Dumper=CustomDumper)
-                console.log(_('Config file not found, a new template has been generated.'))
+                log.info(_('Config file not found, a new template has been generated.'))
                 self.re_config = True  # v1.3.4 修复配置文件不存在时,无法重新生成配置文件的问题。
             with open(self.config_path, 'r', encoding='UTF-8') as f:
                 config: dict = yaml.safe_load(f)  # v1.1.4 加入对每个字段的完整性检测。
@@ -393,7 +393,7 @@ class UserConfig(BaseConfig):
                 backup_path=backup_path
             ), style='#B1DB74')
         else:
-            console.log(_('The config is identical to the template, no backup needed.'))
+            log.info(_('The config is identical to the template, no backup needed.'))
 
     def config_guide(self) -> None:
         """默认以网页方式引导用户配置并保存配置文件。"""
