@@ -1575,9 +1575,6 @@ function bindStoragePager() {
             event.stopPropagation();
             pop.hidden = !pop.hidden;
             wrap.classList.toggle('open', !pop.hidden);
-            if (bgCtx) {
-                bgAdvancePosition();
-            }
         };
         var opts = pop.querySelectorAll('.pager-select-opt');
         for (var i = 0; i < opts.length; i++) {
@@ -2226,9 +2223,6 @@ function bindStorageFilterPop(pop) {
         event.stopPropagation();
         opPop.hidden = !opPop.hidden;
         opWrap.classList.toggle('open', !opPop.hidden);
-        if (bgCtx) {
-            bgAdvancePosition();
-        }
     });
     var opOpts = opPop.querySelectorAll('.pager-select-opt');
     for (var i = 0; i < opOpts.length; i++) {

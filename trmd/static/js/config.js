@@ -202,7 +202,6 @@ function wzBindSchemeSelect() {
         event.stopPropagation();
         pop.hidden = !pop.hidden;
         wrap.classList.toggle('open', !pop.hidden);
-        wzAdvanceBackground();
     };
     var opts = pop.querySelectorAll('.pager-select-opt');
     for (var i = 0; i < opts.length; i++) {
