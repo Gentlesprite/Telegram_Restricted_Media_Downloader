@@ -689,11 +689,12 @@ body.paused .logo:hover {
     background: rgba(0, 0, 0, .25);  /* 鼠标悬停时背景加深。 */
 }
 
-.trmd-input:focus {
+.trmd-input:focus,
+.pager-select-btn:focus {
     outline: none;
     border-color: var(--accent);
     background: rgba(0, 0, 0, .32);  /* 聚焦时背景加深。 */
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, .25);  /* accent 蓝环,所有输入框统一。 */
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, .25); /* accent 蓝环,输入框与自定义下拉统一。 */
 }
 
 /* 修改配置弹窗:按"保存目录 / 并发与重试"分为两个区块,每个区块带左侧竖条小标题,
@@ -1136,12 +1137,14 @@ body.paused .dot.active {
     font-size: 12px;
     line-height: 1.5;
     cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }
 
 .pager-select-btn:hover,
 .pager-select.open .pager-select-btn {
     border-color: var(--accent);
     color: var(--accent);
+    background: rgba(0, 0, 0, .25); /* 与 .trmd-input:hover 一致的悬停背景加深。 */
 }
 
 .pager-select-caret {
