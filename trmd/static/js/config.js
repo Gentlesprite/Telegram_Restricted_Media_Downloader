@@ -166,6 +166,7 @@ function wzToggleProxy() {
 }
 
 function wzApplyProxySource() {
+    wzClearErrors();
     var segButtons = document.querySelectorAll('.config-seg-btn');
     for (var i = 0; i < segButtons.length; i++) {
         segButtons[i].classList.toggle('active', segButtons[i].getAttribute('data-source') === WZ_PROXY_SOURCE);
