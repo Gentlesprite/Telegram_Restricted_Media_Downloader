@@ -171,7 +171,7 @@ function wzSetProxyTip(text) {
         WZ_PROXY_TIP_TIMER = setTimeout(function () {
             tip.textContent = '';
             WZ_PROXY_TIP_TIMER = null;
-        }, 3000);
+        }, 1500);
     }
 }
 
