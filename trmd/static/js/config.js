@@ -90,11 +90,8 @@ function wzBuildPrefixTable() {
     table.innerHTML = html + '</tbody>';
 }
 
-function wzInit() {
-    var data = CONFIG_DATA || {};
-    var config = data.config || {};
-    var defaults = data.defaults || {};
-    document.getElementById('configVersion').textContent = data.version || '';
+// 只填充静态译文,不绑定事件,供 ETag 后台刷新后重绘。
+function wzApplyI18n() {
     document.getElementById('configTitle').textContent = _('Setup Guide');
     document.getElementById('configSubmit').textContent = _('Save and continue');
     document.getElementById('configDone').textContent = _('Configuration saved, starting…');
@@ -104,6 +101,25 @@ function wzInit() {
         tags[i].textContent = _(tags[i].getAttribute('data-i18n'));
     }
     wzBuildPrefixTable();
+    wzApplyLoginI18n();
+}
+
+function wzApplyLoginI18n() {
+    document.getElementById('loginTitle').textContent = _('Login required');
+    document.querySelector('label[for="loginUser"]').textContent = _('Username');
+    document.querySelector('label[for="loginPass"]').textContent = _('Password');
+    document.getElementById('loginUser').placeholder = _('Enter account');
+    document.getElementById('loginPass').placeholder = _('Enter password');
+    document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
+    document.getElementById('loginSubmit').textContent = _('Log in');
+}
+
+function wzInit() {
+    var data = CONFIG_DATA || {};
+    var config = data.config || {};
+    var defaults = data.defaults || {};
+    document.getElementById('configVersion').textContent = data.version || '';
+    wzApplyI18n();
 
     wzFill('apiId', wzPick(config.api_id, ''));
     wzFill('apiHash', wzPick(config.api_hash, ''));
@@ -478,13 +494,7 @@ async function wzSubmit(event) {
 }
 
 function wzLoginInit() {
-    document.getElementById('loginTitle').textContent = _('Login required');
-    document.querySelector('label[for="loginUser"]').textContent = _('Username');
-    document.querySelector('label[for="loginPass"]').textContent = _('Password');
-    document.getElementById('loginUser').placeholder = _('Enter account');
-    document.getElementById('loginPass').placeholder = _('Enter password');
-    document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
-    document.getElementById('loginSubmit').textContent = _('Log in');
+    wzApplyLoginI18n();
     document.getElementById('loginModal').hidden = false;
     document.getElementById('loginUser').focus();
     document.getElementById('loginSubmit').addEventListener('click', wzLoginSubmit);
@@ -530,4 +540,4 @@ loadI18n(function () {
     } else {
         wzInit();
     }
-});
+}, wzApplyI18n);

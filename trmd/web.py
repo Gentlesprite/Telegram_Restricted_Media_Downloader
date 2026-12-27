@@ -15,6 +15,7 @@ import base64
 import shutil
 import socket
 import secrets
+import hashlib
 import asyncio
 import datetime
 import mimetypes
@@ -448,16 +449,21 @@ class WebHandler(BaseHTTPRequestHandler):
             content_type='application/json; charset=utf-8'
         )
 
-    def __response_body(self, body: bytes, content_type: str, status: int = 200) -> None:
-        """返回指定内容的响应,status 用于登录失败时返回401。"""
+    def __response_body(self, body: bytes, content_type: str, status: int = 200,
+                        cache_control: str = 'no-store', etag: str = '') -> None:
+        """返回指定内容的响应,status 用于登录失败时返回401或ETag命中时返回304。"""
         self.send_response(status)
-        self.send_header('Content-Type', content_type)
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')  # 禁用缓存,避免浏览器沿用旧页面。
+        if status != 304:
+            self.send_header('Content-Type', content_type)
+            self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', cache_control)
+        if etag:
+            self.send_header('ETag', etag)
         self.__response_session_cookie()
         try:
             self.end_headers()
-            self.wfile.write(body)
+            if status != 304:
+                self.wfile.write(body)
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError) as e:
             log.info(_('Response write aborted by client due to "{error}"').format(error=e))
 
@@ -659,6 +665,17 @@ class WebHandler(BaseHTTPRequestHandler):
         content_type: str = mimetypes.guess_type(file_path)[0] or 'application/octet-stream'
         if content_type.startswith('text/'):
             content_type: str = f'{content_type}; charset=utf-8'
+        # 前端 i18next 语言包走 HTTP 条件缓存:no-cache 要求每次验证,ETag 取内容摘要,
+        # 命中 If-None-Match 返回 304,译文更新后浏览器立即拿到新内容,无需等 localStorage 过期。
+        if name.startswith('locales/') and name.endswith('.json'):
+            etag: str = '"{}"'.format(hashlib.sha1(body).hexdigest())
+            if self.headers.get('If-None-Match') == etag:
+                self.__response_body(body=b'', content_type=content_type, status=304,
+                                     cache_control='no-cache', etag=etag)
+                return
+            self.__response_body(body=body, content_type=content_type,
+                                 cache_control='no-cache', etag=etag)
+            return
         self.__response_body(body=body, content_type=content_type)
 
 

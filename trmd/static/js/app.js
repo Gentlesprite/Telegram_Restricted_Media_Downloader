@@ -118,9 +118,9 @@ function applyI18n() {
     document.getElementById('saveDirApply').textContent = _('Apply');
 }
 
-// 译文就绪(缓存命中或网络加载完成)后填充静态文案并重绘动态文案。
+// 译文就绪(缓存命中或网络加载完成)或 ETag 后台刷新后,填充静态文案并重绘动态文案。
 // 回调在微任务中执行,此时后续状态变量已全部初始化。
-loadI18n(function () {
+function applyI18nAndRender() {
     applyI18n();
     lastRenderKey = '';
     lastDownloadStructKey = null;
@@ -136,7 +136,9 @@ loadI18n(function () {
     }
     applyPageSizeLabel(storagePage.size);
     renderStoragePage();
-});
+}
+
+loadI18n(applyI18nAndRender, applyI18nAndRender);
 
 const EMPTY_SUMMARY = {percent: 0, info: '0.00B / 0.00B', speed: '', remaining: ''};
 var connectionStatus = '';  // 后端下发的连接状态文本,拼接在总进度 extra 之后。
