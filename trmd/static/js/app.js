@@ -1575,6 +1575,9 @@ function bindStoragePager() {
             event.stopPropagation();
             pop.hidden = !pop.hidden;
             wrap.classList.toggle('open', !pop.hidden);
+            if (bgCtx) {
+                bgAdvancePosition();
+            }
         };
         var opts = pop.querySelectorAll('.pager-select-opt');
         for (var i = 0; i < opts.length; i++) {
@@ -1583,6 +1586,9 @@ function bindStoragePager() {
                 setStoragePageSize(parseInt(this.getAttribute('data-size'), 10));
                 pop.hidden = true;
                 wrap.classList.remove('open');
+                if (bgCtx) {
+                    bgAdvancePosition();
+                }
             };
         }
         document.addEventListener('click', function (event) {
@@ -2220,6 +2226,9 @@ function bindStorageFilterPop(pop) {
         event.stopPropagation();
         opPop.hidden = !opPop.hidden;
         opWrap.classList.toggle('open', !opPop.hidden);
+        if (bgCtx) {
+            bgAdvancePosition();
+        }
     });
     var opOpts = opPop.querySelectorAll('.pager-select-opt');
     for (var i = 0; i < opOpts.length; i++) {
@@ -2231,6 +2240,9 @@ function bindStorageFilterPop(pop) {
             syncConfirmState();
             opPop.hidden = true;
             opWrap.classList.remove('open');
+            if (bgCtx) {
+                bgAdvancePosition();
+            }
         });
     }
     argInput.addEventListener('input', function () {
