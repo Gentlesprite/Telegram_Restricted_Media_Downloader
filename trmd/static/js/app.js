@@ -868,6 +868,10 @@ function renderStat(id, cells) {
 }
 
 function renderStatus() {
+    // 字典未就绪时跳过,避免无缓存首次加载先写出英文原文(由 onReady 重绘补齐)。
+    if (!i18next.isInitialized) {
+        return;
+    }
     // 下载、上传、监听三个板块的活跃情况统一显示在顶栏左侧,不再跟随当前板块切换。
     var parts = [];
     if (lastPaused) {
@@ -3741,6 +3745,11 @@ function updateDownloadRows(data) {
 }
 
 function render(data, force) {
+    // 字典未就绪时跳过整页渲染,避免无缓存首次加载先把统计卡等文案写成英文原文;
+    // onReady(applyI18nAndRender) 会用 lastSnapshot 强制重绘补齐。
+    if (!i18next.isInitialized) {
+        return;
+    }
     /* 数据未变化时直接跳过整页重绘。
        原本每秒都会重建整个列表 DOM,导致所有毛玻璃图层失效并重新采样背景,
        这是 GPU 占用的主要来源。空闲(无任务变化)时可完全省掉这部分开销。 */
