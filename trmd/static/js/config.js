@@ -21,6 +21,7 @@ var WZ_ERROR_KEYS = {
 
 var WZ_PROXY_SOURCE = 'manual';
 var WZ_SYS_PROXY = null;
+var WZ_PROXY_TIP_TIMER = null;
 var WZ_INITIAL_SNAPSHOT = null;
 
 function wzFill(id, value) {
@@ -159,10 +160,31 @@ function wzClosePrefix(event) {
     pop.hidden = true;
 }
 
+function wzSetProxyTip(text) {
+    var tip = document.getElementById('proxyTip');
+    if (WZ_PROXY_TIP_TIMER !== null) {
+        clearTimeout(WZ_PROXY_TIP_TIMER);
+        WZ_PROXY_TIP_TIMER = null;
+    }
+    tip.textContent = text || '';
+    if (text) {
+        WZ_PROXY_TIP_TIMER = setTimeout(function () {
+            tip.textContent = '';
+            WZ_PROXY_TIP_TIMER = null;
+        }, 3000);
+    }
+}
+
 function wzToggleProxy() {
     var enabled = document.getElementById('enableProxy').checked;
     document.getElementById('proxyPanel').hidden = !enabled;
+    if (!enabled) {
+        wzSetProxyTip('');
+    }
     wzApplyProxySource();
+    if (enabled && WZ_PROXY_SOURCE === 'system') {
+        wzDetectProxy();
+    }
 }
 
 function wzSyncProxySource() {
@@ -198,18 +220,17 @@ function wzSelectProxySource(event) {
 }
 
 async function wzDetectProxy() {
-    var tip = document.getElementById('proxyTip');
-    tip.textContent = '';
+    wzSetProxyTip('');
     try {
         var res = await fetch('/api/config/proxy', {cache: 'no-store'});
         var data = await res.json();
         if (!res.ok) {
-            tip.textContent = _('Detection failed. Please fill in manually.');
+            wzSetProxyTip(_('Detection failed. Please fill in manually.'));
             return;
         }
         if (!data.enable_proxy) {
             WZ_SYS_PROXY = null;
-            tip.textContent = _('No system proxy detected.');
+            wzSetProxyTip(_('No system proxy detected.'));
             wzApplyProxySource();
             return;
         }
@@ -226,9 +247,9 @@ async function wzDetectProxy() {
         wzFill('proxyUsername', data.username || '');
         wzFill('proxyPassword', data.password || '');
         wzApplyProxySource();
-        tip.textContent = _('System proxy filled in.');
+        wzSetProxyTip(_('System proxy filled in.'));
     } catch (e) {
-        tip.textContent = _('Detection failed. Please fill in manually.');
+        wzSetProxyTip(_('Detection failed. Please fill in manually.'));
     }
     wzAdvanceBackground();
 }
