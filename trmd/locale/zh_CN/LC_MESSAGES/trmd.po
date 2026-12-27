@@ -2756,6 +2756,12 @@ msgstr "手动"
 msgid "Detect system proxy"
 msgstr "检测系统代理"
 
+msgid "Scheme"
+msgstr "代理协议"
+
+msgid "Hostname"
+msgstr "代理服务器"
+
 msgid "No system proxy detected."
 msgstr "未检测到系统代理。"
 
