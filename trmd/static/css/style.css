@@ -689,14 +689,6 @@ body.paused .logo:hover {
     background: rgba(0, 0, 0, .25);  /* 鼠标悬停时背景加深。 */
 }
 
-.trmd-input:focus,
-.pager-select-btn:focus {
-    outline: none;
-    border-color: var(--accent);
-    background: rgba(0, 0, 0, .32);  /* 聚焦时背景加深。 */
-    box-shadow: 0 0 0 3px rgba(10, 132, 255, .25); /* accent 蓝环,输入框与自定义下拉统一。 */
-}
-
 /* 修改配置弹窗:按"保存目录 / 并发与重试"分为两个区块,每个区块带左侧竖条小标题,
    与页面 h2 分组标题风格一致,结构更清晰、不再平铺。 */
 #settingsModal .cfg-block {
@@ -1145,6 +1137,17 @@ body.paused .dot.active {
     border-color: var(--accent);
     color: var(--accent);
     background: rgba(0, 0, 0, .25); /* 与 .trmd-input:hover 一致的悬停背景加深。 */
+}
+
+/* 聚焦配方:放在 hover/open 之后,与 .trmd-input 的"hover在前、focus在后"顺序对称,
+   保证聚焦态(含聚焦+悬停、展开态)统一为 .32 背景 + 主色边框 + 蓝环,与输入框完全一致。 */
+.trmd-input:focus,
+.pager-select-btn:focus,
+.pager-select.open .pager-select-btn:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(0, 0, 0, .32);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, .25);
 }
 
 .pager-select-caret {
