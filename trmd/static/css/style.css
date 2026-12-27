@@ -1302,7 +1302,7 @@ body.paused .dot.active {
 
 .grip:hover::before,
 body.resizing .grip::before {
-    background: var(--accent);  /* 悬停或拖拽时保持原高度,只高亮提示可拖拽。 */
+    background: var(--accent-soft); /* 悬停或拖拽时保持原高度,只高亮提示可拖拽(淡蓝)。 */
 }
 
 body.resizing {
