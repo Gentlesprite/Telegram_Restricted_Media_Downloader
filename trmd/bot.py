@@ -249,7 +249,7 @@ class Bot:
             groups = {g: list(handlers) for g, handlers in dispatcher.groups.items()}
             groups.setdefault(group, []).append(handler)
             dispatcher.groups = groups
-        log.info(_('Added handler to group={group}, current handler count: {count}').format(
+        log.info(_('Added handler to group={group}, current handler count: {count}.').format(
             group=group,
             count=len(groups[group])
         ))
@@ -266,7 +266,7 @@ class Bot:
                 return
             groups[group].remove(handler)
             dispatcher.groups = groups
-        log.info(_('Removed handler from group={group}, remaining handler count: {count}').format(
+        log.info(_('Removed handler from group={group}, remaining handler count: {count}.').format(
             group=group,
             count=len(groups[group])
         ))
@@ -1426,7 +1426,7 @@ class Bot:
                     )
                 return None
             if not os.path.isfile(file_path):
-                log.error(_('Upload failed due to missing file: "{file_path}".').format(
+                log.error(_('Upload failed because the file "{file_path}" does not exist.').format(
                     file_path=file_path
                 ))
                 await client.send_message(

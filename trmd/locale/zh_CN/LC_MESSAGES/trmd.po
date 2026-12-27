@@ -1388,8 +1388,8 @@ msgstr "检测到无效或损坏的全局配置文件。已生成新的模板文
 msgid "Failed to save the global config file due to \"{error}\""
 msgstr "保存全局配置文件失败,原因:\"{error}\""
 
-msgid "Encoding error reading the config file due to \"{error}\" (possibly Chinese or special characters in the save_directory). A new template has been generated."
-msgstr "读取配置文件遇到编码错误,可能保存路径中包含中文或特殊字符的文件夹。已生成新的模板文件,原因:\"{error}\""
+msgid "An encoding error occurred while reading the config file due to \"{error}\", possibly because the save_directory contains special characters, a new template has been generated."
+msgstr "由于\"{error}\"导致读取配置文件遇到编码错误,可能保存路径中包含特殊字符的文件夹,已生成新的模板文件。"
 
 msgid "The configuration file path \"{config_path}\" is a directory, but a file was expected. Remove the directory or specify another file path with -c/--config, then restart the application."
 msgstr "配置文件路径\"{config_path}\"预期应为文件,但实际上为目录。请删除该目录,或使用-c/--config选项指定其他文件路径,然后重启程序。"
@@ -1616,8 +1616,8 @@ msgstr "无法生成下载链接统计表,原因:\"没有任何下载\""
 msgid "Error printing the download link table due to \"{error}\""
 msgstr "打印下载链接统计表时出错,原因:\"{error}\""
 
-msgid "Upload task statistics table exported: {path}"
-msgstr "上传任务统计表已导出:{path}"
+msgid "Upload task statistics table exported: {path}."
+msgstr "上传任务统计表已导出:{path}。"
 
 msgid "Error printing the upload task table due to \"{error}\""
 msgstr "打印上传任务统计表时出错,原因:\"{error}\""
@@ -1655,14 +1655,14 @@ msgstr "{timestamp}_下载链接统计表.csv"
 msgid "All parts uploaded, sending the message..."
 msgstr "所有分片已上传完成,正在发送消息..."
 
-msgid "Parts to upload: {missing}/{total}"
-msgstr "需要上传的分片:{missing}/{total}"
+msgid "Parts to upload: {missing}/{total}."
+msgstr "需要上传的分片:{missing}/{total}。"
 
 msgid "Parts upload incomplete: {uploaded}/{total}"
 msgstr "分片上传不完整:{uploaded}/{total}"
 
-msgid "[Upload Worker] Single message sent, [Channel]: \"{chat_id}\""
-msgstr "[Upload Worker]单条消息发送完成,[频道]:\"{chat_id}\""
+msgid "[Upload Worker] Single message sent, [Channel]: \"{chat_id}\"."
+msgstr "[Upload Worker]单条消息发送完成,[频道]:\"{chat_id}\"。"
 
 msgid "[Reuse upload] \"{file_path}\" failed to send."
 msgstr "[复用上传]\"{file_path}\"发送失败。"
@@ -1673,8 +1673,8 @@ msgstr "[图片]:\"{file_path}\"因来自Telegram的{obj}限制,回退为文档�
 msgid "[Video]:\"{file_path}\" failed to get video metadata, falling back to document upload."
 msgstr "[视频]:\"{file_path}\"获取视频元数据失败,回退为文档格式进行上传。"
 
-msgid "[Upload Worker] Got upload task, chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}"
-msgstr "[Upload Worker]获取到上传任务,chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}"
+msgid "[Upload Worker] Got upload task, chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}."
+msgstr "[Upload Worker]获取到上传任务,chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}。"
 
 msgid "[Upload Worker] Sending media group \"{group_id}\" created {created} tasks, pending: {pending}, collected media: {collected}."
 msgstr "[Upload Worker]发送媒体组\"{group_id}\"创建的任务数:{created},当前是否有任务:{pending},媒体组收集的媒体数:{collected}。"
@@ -2150,11 +2150,11 @@ msgstr "已移除授权用户:\"{uid}\"。"
 msgid "Set \"{param}\" type {status} for the /download_chat command."
 msgstr "已{status}\"{param}\"类型用于/download_chat命令的下载。"
 
-msgid "Added handler to group={group}, current handler count: {count}"
-msgstr "添加handler到group={group},当前handler数量:{count}"
+msgid "Added handler to group={group}, current handler count: {count}."
+msgstr "添加handler到group={group},当前handler数量:{count}。"
 
-msgid "Removed handler from group={group}, remaining handler count: {count}"
-msgstr "从group={group}移除handler,剩余handler数量:{count}"
+msgid "Removed handler from group={group}, remaining handler count: {count}."
+msgstr "从group={group}移除handler,剩余handler数量:{count}。"
 
 msgid "\"{chat_id}\" added to: \"{filter}\"."
 msgstr "\"{chat_id}\"已添加至:\"{filter}\"。"
@@ -2204,8 +2204,8 @@ msgstr "\"{chat_id}\"已从\"{filter}\"中移除。"
 msgid "Callback answer timed out, query_id expired, skipped this answer due to \"{error}\""
 msgstr "回调应答超时,query_id已失效,跳过本次应答,原因:\"{error}\""
 
-msgid "Upload failed due to missing file: \"{file_path}\"."
-msgstr "上传出错,原因:\"{file_path}\"不存在。"
+msgid "Upload failed because the file \"{file_path}\" does not exist."
+msgstr "上传失败,文件\"{file_path}\"不存在。"
 
 msgid "Bot failed to start, wrong bot_token due to \"{error}\""
 msgstr "机器人启动失败,bot_token错误,原因:\"{error}\""
@@ -2300,10 +2300,10 @@ msgstr "[{client_name}]请求频繁,\"{query_name}\"要求等待{seconds}秒后�
 msgid "[{client_name}] Waiting for {seconds} seconds before continuing (required by \"{query_name}\")."
 msgstr "[{client_name}]\"{query_name}\"要求等待{seconds}秒后继续运行。"
 
-msgid "[{client_name}] Retrying \"{query_name}\" due to: \"{error}\"."
+msgid "[{client_name}] Retrying \"{query_name}\" due to \"{error}\"."
 msgstr "[{client_name}]由于\"{error}\"导致无法调用\"{query_name}\",正在重试。"
 
-msgid "[{client_name}] Resending \"{query_name}\" due to: \"{error}\"."
+msgid "[{client_name}] Resending \"{query_name}\" due to \"{error}\"."
 msgstr "[{client_name}]由于\"{error}\"重新发送\"{query_name}\"。"
 
 msgid "Message {message_id}"
@@ -2360,8 +2360,8 @@ msgstr "「📥下载任务」[文件]:\"{file}\",[大小]:{size},[类型]:{type
 msgid "「📥Download task」[File]:\"{file}\",[Size]:{size},[Type]:{type},[Status]:Failure{error}"
 msgstr "「📥下载任务」[文件]:\"{file}\",[大小]:{size},[类型]:{type},[状态]:失败{error}"
 
-msgid "[Channel]:\"{origin_chat_id}\",[Message ID]:\"{message_id}\" ➡️ [Channel]:\"{target_chat_id}\",[Status]:Forward failure,[Reason]:\"{error}\""
-msgstr "[频道]:\"{origin_chat_id}\",[消息ID]:\"{message_id}\" ➡️ [频道]:\"{target_chat_id}\",[状态]:转发失败,[原因]:\"{error}\""
+msgid "[Channel]:\"{origin_chat_id}\",[Message ID]:\"{message_id}\" ➡️ [Channel]:\"{target_chat_id}\",[Status]:Forward failure,[Reason]:\"{error}\"."
+msgstr "[频道]:\"{origin_chat_id}\",[消息ID]:\"{message_id}\" ➡️ [频道]:\"{target_chat_id}\",[状态]:转发失败,[原因]:\"{error}\"。"
 
 msgid "「📥Download task」[Channel]:\"{chat_id}\",[Link]:\"{link}\",[Link type]:{error}"
 msgstr "「📥下载任务」[频道]:\"{chat_id}\",[链接]:\"{link}\",[链接类型]:{error}"
@@ -2387,8 +2387,8 @@ msgstr "「📤上传任务」[频道]:\"{chat_id}\",[文件]:\"{file_path}\",[�
 msgid "「📤Upload task」[Channel]:\"{chat_id}\",[File]:\"{file_path}\",[Size]:{size},[Reason]:\"{error}\",[Status]:{status}."
 msgstr "「📤上传任务」[频道]:\"{chat_id}\",[文件]:\"{file_path}\",[大小]:{size},[原因]:\"{error}\",[状态]:{status}。"
 
-msgid "[Upload missing part]:{part},[Status]:Failure,[Reason]:\"{error}\""
-msgstr "[上传缺失分片]:{part},[状态]:失败,[原因]:\"{error}\""
+msgid "[Upload missing part]:{part},[Status]:Failure,[Reason]:\"{error}\"."
+msgstr "[上传缺失分片]:{part},[状态]:失败,[原因]:\"{error}\"。"
 
 msgid "[Upload missing part]:{part},[Status]:Uploading."
 msgstr "[上传缺失分片]:{part},[状态]:上传中。"
@@ -2408,8 +2408,8 @@ msgstr "「📥📤下载后上传任务」[频道]:\"{chat_id}\",[链接]:\"{li
 msgid "「📤Upload task」[Resume]:\"{file}\"."
 msgstr "「📤上传任务」[断点续传]:\"{file}\"。"
 
-msgid "Error in listen forward due to \"{error}\" The channel nature may have changed, including but not limited to (channel dissolved, channel name changed, channel type changed, the account has no upload permission in the target channel, the account was removed from the current channel)."
-msgstr "监听转发出现错误,原因:\"{error}\"频道性质可能发生改变,包括但不限于(频道解散、频道名改变、频道类型改变、该账户没有在目标频道上传的权限、该账号被当前频道移除)。"
+msgid "Error in listen forward due to \"{error}\". The channel nature may have changed, including but not limited to (channel dissolved, channel name changed, channel type changed, the account has no upload permission in the target channel, the account was removed from the current channel)."
+msgstr "由于\"{error}\"导致监听转发出现异常,可能是频道性质发生改变,包括但不限于(频道解散、频道名改变、频道类型改变、该账户没有在目标频道上传的权限、该账号被当前频道移除)。"
 
 msgid "Unexpected field value: \"{name}={value}\", using default: \"{default}\"."
 msgstr "字段值异常:\"{name}={value}\",使用默认值:\"{default}\"。"

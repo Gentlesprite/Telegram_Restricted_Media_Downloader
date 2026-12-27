@@ -685,7 +685,7 @@ class TRMDSession(Session):
                     if e.code not in BadMsgNotification.RESENDABLE_CODES:
                         raise
                     log.info(
-                        _('[{client_name}] Resending "{query_name}" due to: "{error}".').format(
+                        _('[{client_name}] Resending "{query_name}" due to "{error}".').format(
                             client_name=self.client.name,
                             query_name=query_name,
                             error=e
@@ -697,7 +697,7 @@ class TRMDSession(Session):
                     )
                     waiting_kind = await _handle_reconnect(waiting_kind, message, retry_delay)
                 except (OSError, InternalServerError, ServiceUnavailable) as e:
-                    log.info(_('[{client_name}] Retrying "{query_name}" due to: "{error}".').format(
+                    log.info(_('[{client_name}] Retrying "{query_name}" due to "{error}".').format(
                         client_name=self.client.name,
                         query_name=query_name,
                         error=str(e) or repr(e)

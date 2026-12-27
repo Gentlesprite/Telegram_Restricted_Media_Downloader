@@ -837,7 +837,7 @@ class TRMDDownloader(Bot):
                     break
                 except Exception as e:
                     log.warning(
-                        _('[Channel]:"{origin_chat_id}",[Message ID]:"{message_id}" ➡️ [Channel]:"{target_chat_id}",[Status]:Forward failure,[Reason]:"{error}"').format(
+                        _('[Channel]:"{origin_chat_id}",[Message ID]:"{message_id}" ➡️ [Channel]:"{target_chat_id}",[Status]:Forward failure,[Reason]:"{error}".').format(
                             origin_chat_id=origin_chat_id,
                             message_id=i.id,
                             target_chat_id=target_chat_id,
@@ -1392,7 +1392,7 @@ class TRMDDownloader(Bot):
                     )
         except (ValueError, KeyError, UsernameInvalid, ChatWriteForbidden) as e:
             log.error(
-                _('Error in listen forward due to "{error}" The channel nature may have changed, including but not limited to (channel dissolved, channel name changed, channel type changed, the account has no upload permission in the target channel, the account was removed from the current channel).').format(
+                _('Error in listen forward due to "{error}". The channel nature may have changed, including but not limited to (channel dissolved, channel name changed, channel type changed, the account has no upload permission in the target channel, the account was removed from the current channel).').format(
                     error=e))
         except Exception as e:
             log.exception(_('Error in listen forward due to "{error}"').format(error=e))

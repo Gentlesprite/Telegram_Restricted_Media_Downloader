@@ -373,7 +373,7 @@ class StatisticalTable:
                             total_size)]
                     )
 
-                log.info(_('Upload task statistics table exported: {path}').format(
+                log.info(_('Upload task statistics table exported: {path}.').format(
                     path=os.path.join(export_directory, filename)
                 ))
 

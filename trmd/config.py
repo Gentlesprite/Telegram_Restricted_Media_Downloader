@@ -308,7 +308,7 @@ class UserConfig(BaseConfig):
             # 中文路径无法被打包好的二进制文件识别,故在配置文件时无论是链接路径还是媒体保存路径都请使用英文命名。
             self.re_config = True
             log.error(
-                _('Encoding error reading the config file due to "{error}" (possibly Chinese or special characters in the save_directory). A new template has been generated.').format(
+                _('An encoding error occurred while reading the config file due to "{error}", possibly because the save_directory contains special characters, a new template has been generated.').format(
                     error=e
                 ))
             self.backup_config(config, error_config=self.re_config)

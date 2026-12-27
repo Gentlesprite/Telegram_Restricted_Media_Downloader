@@ -112,7 +112,8 @@ class TRMDUploader:
             # 所有分片都已上传,准备发送消息。
             log.info(_('All parts uploaded, sending the message...'))
         else:
-            log.info(_('Parts to upload: {missing}/{total}').format(missing=len(missing_parts), total=file_total_parts))
+            log.info(
+                _('Parts to upload: {missing}/{total}.').format(missing=len(missing_parts), total=file_total_parts))
         # 上传缺失的分片。
         for part_index in missing_parts:
             try:
@@ -145,7 +146,7 @@ class TRMDUploader:
 
             except Exception as e:
                 log.error(
-                    _('[Upload missing part]:{part},[Status]:Failure,[Reason]:"{error}"').format(
+                    _('[Upload missing part]:{part},[Status]:Failure,[Reason]:"{error}".').format(
                         part=part_index,
                         error=e
                     )
@@ -281,7 +282,7 @@ class TRMDUploader:
                     continue
 
                 log.info(
-                    _('[Upload Worker] Got upload task, chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}').format(
+                    _('[Upload Worker] Got upload task, chat_id={chat_id}, is_media_group={is_group}, message_id={message_id}.').format(
                         chat_id=upload_task.chat_id,
                         is_group=upload_task.is_media_group,
                         message_id=upload_task.message_id
@@ -519,7 +520,7 @@ class TRMDUploader:
             )
             upload_task.status = UploadStatus.SENT
             self.valid_link_cache = {k: v for k, v in self.valid_link_cache.items() if v != chat_id}
-            log.info(_('[Upload Worker] Single message sent, [Channel]: "{chat_id}"').format(
+            log.info(_('[Upload Worker] Single message sent, [Channel]: "{chat_id}".').format(
                 chat_id=chat_id
             ))
         except Exception as e:
