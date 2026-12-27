@@ -1,7 +1,7 @@
 /* i18next 标准初始化(i18next + ChainedBackend + LocalStorageBackend + HttpBackend):
    缓存优先 + ETag 条件刷新 + 失败兜底(i18next 官方 cache-and-fallback + HTTP 条件缓存方案)。
    - cacheHitMode: 'refreshAndUpdateStore':localStorage 命中先渲染,同时后台走 HttpBackend
-     按 ETag 条件请求验证;译文未变返回304,译文更新则回填缓存并更新 store(触发 added 事件)。
+     按 ETag 条件请求验证;译文未变返回304,译文更新则回填缓存并更新 store(触发 loaded 事件)。
    - 后端 /locales/<lng>/<ns>.json 返回 Cache-Control: no-cache + ETag,保证每次重新验证。
    - 缓存 key 按 <lng>-<ns> 自动隔离,换语言不串缓存。
    - msgid 为英文整句,含点号/冒号,必须关闭 keySeparator/nsSeparator 以免被当嵌套路径。 */
@@ -44,7 +44,14 @@ function loadI18n(onReady, onUpdated) {
         }
     });
     if (onUpdated) {
-        // cacheHitMode 后台按 ETag 刷新并更新 store 时触发 loaded,重绘静态文案。
-        i18next.on('loaded', onUpdated);
+        // 同步注册以捕获所有 loaded;第一次是首屏加载(由 onReady 渲染),跳过,
+        // 只响应 cacheHitMode 后台按 ETag 刷新触发的后续 loaded,避免首屏重复渲染。
+        var loadedCount = 0;
+        i18next.on('loaded', function () {
+            loadedCount++;
+            if (loadedCount > 1) {
+                onUpdated();
+            }
+        });
     }
 }

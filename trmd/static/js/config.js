@@ -90,7 +90,7 @@ function wzBuildPrefixTable() {
     table.innerHTML = html + '</tbody>';
 }
 
-// 只填充静态译文,不绑定事件,供 ETag 后台刷新后重绘。
+// 只填充配置页静态译文,不绑定事件。
 function wzApplyI18n() {
     document.getElementById('configTitle').textContent = _('Setup Guide');
     document.getElementById('configSubmit').textContent = _('Save and continue');
@@ -101,9 +101,9 @@ function wzApplyI18n() {
         tags[i].textContent = _(tags[i].getAttribute('data-i18n'));
     }
     wzBuildPrefixTable();
-    wzApplyLoginI18n();
 }
 
+// 只填充登录弹窗静态译文,不绑定事件。
 function wzApplyLoginI18n() {
     document.getElementById('loginTitle').textContent = _('Login required');
     document.querySelector('label[for="loginUser"]').textContent = _('Username');
@@ -112,6 +112,15 @@ function wzApplyLoginI18n() {
     document.getElementById('loginPass').placeholder = _('Enter password');
     document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
     document.getElementById('loginSubmit').textContent = _('Log in');
+}
+
+// ETag 后台刷新后按当前状态重绘对应文案,不重复填充另一套。
+function wzRefreshI18n() {
+    if (document.body.classList.contains('logged-out')) {
+        wzApplyLoginI18n();
+    } else {
+        wzApplyI18n();
+    }
 }
 
 function wzInit() {
@@ -540,4 +549,4 @@ loadI18n(function () {
     } else {
         wzInit();
     }
-}, wzApplyI18n);
+}, wzRefreshI18n);
