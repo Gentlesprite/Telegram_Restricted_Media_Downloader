@@ -241,7 +241,7 @@ class Application:
                     remaining=remaining
                 ), end='\r', style='#ff4805')
                 time.sleep(1)
-            console.print(_('\nShutting down now!'), style='#f6ad00')
+            console.print(_('\nShutting down now.'), style='#f6ad00')
         except KeyboardInterrupt:  # 按下CTRL+C取消关机。
             cancel_flag: bool = False
             if self.user_config.platform == 'Windows':
@@ -257,7 +257,7 @@ class Application:
                         _('Failed to cancel shutdown task, possibly not supported on this system due to "{error}"').format(
                             error=e
                         ))
-            console.print(_('\nShutdown cancelled by the user!'), style='#4bd898') if cancel_flag else 0
+            console.print(_('\nShutdown cancelled by the user.'), style='#4bd898') if cancel_flag else 0
         except Exception as e:
             log.error(
                 _('Failed to run shutdown task, possibly automatic shutdown not supported on this system due to "{error}"').format(

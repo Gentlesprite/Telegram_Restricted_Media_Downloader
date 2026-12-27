@@ -569,18 +569,18 @@ class Validator:
                 if api_id.isdigit():
                     return True
                 else:
-                    log.warning(_('Unexpected parameter "{api_id}", not 「a pure number」, please re-enter!').format(
+                    log.info(_('Unexpected parameter "{api_id}", not a pure number.').format(
                         api_id=api_id
                     ))
                     return False
             else:
-                log.warning(
-                    _('Unexpected parameter "{api_id}" may be 「api_hash」, please enter the correct 「api_id」!').format(
+                log.info(
+                    _('Unexpected parameter "{api_id}" may be api_hash.').format(
                         api_id=api_id
                     ))
                 return False
         except (AttributeError, TypeError):
-            log.error(_('When manually editing config.yaml, api_id must be quoted!'))
+            log.error(_('When manually editing config.yaml, api_id must be quoted.'))
             return False
 
     @staticmethod

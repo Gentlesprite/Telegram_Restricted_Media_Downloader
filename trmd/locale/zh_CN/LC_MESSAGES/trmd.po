@@ -122,8 +122,8 @@ msgstr "关"
 msgid "If download fails, try not using a Chinese path."
 msgstr "如果无法正常下载,请尝试不使用中文路径后重试。"
 
-msgid "When manually editing config.yaml, api_id must be quoted!"
-msgstr "手动编辑config.yaml时,api_id需要有引号!"
+msgid "When manually editing config.yaml, api_id must be quoted."
+msgstr "手动编辑config.yaml时,api_id需要有引号。"
 
 msgid "Unknown"
 msgstr "未知"
@@ -524,11 +524,11 @@ msgstr "未找到任何支持的下载类型,已设置为[#f08a5d]「默认」[/
 msgid "Shutting down in {remaining} seconds, press 「CTRL+C」 to cancel."
 msgstr "即将在{remaining}秒后关机,按「CTRL+C」可取消。"
 
-msgid "\nShutting down now!"
-msgstr "\n关机即将执行!"
+msgid "\nShutting down now."
+msgstr "\n关机即将执行。"
 
-msgid "\nShutdown cancelled by the user!"
-msgstr "\n关机已被用户取消!"
+msgid "\nShutdown cancelled by the user."
+msgstr "\n关机已被用户取消。"
 
 msgid "Split archive \"{filename}\" detected; the original filename was kept to preserve volume references. Handle name conflicts manually."
 msgstr "检测到分卷压缩包\"{filename}\",为保留分卷关联已保留原始文件名,如遇命名冲突请手动处理。"
@@ -560,8 +560,8 @@ msgstr "由于网络/代理连接失败,正在尝试重连。"
 msgid "Config file not found, a new template has been generated. . ."
 msgstr "未找到配置文件,已生成新的模板文件. . ."
 
-msgid "「Note」Link paths and save_directory cannot contain quotes!"
-msgstr "「注意」链接路径和保存路径不能有引号!"
+msgid "「Note」Link paths and save_directory cannot contain quotes."
+msgstr "「注意」链接路径和保存路径不能有引号。"
 
 msgid "The config is identical to the template, no backup needed."
 msgstr "配置文件与模板文件完全一致,无需备份。"
@@ -569,8 +569,8 @@ msgstr "配置文件与模板文件完全一致,无需备份。"
 msgid "「Note」Pressing Enter directly uses the last record."
 msgstr "「注意」直接回车代表使用上次的记录。"
 
-msgid "Config saved!"
-msgstr "配置已保存!"
+msgid "Config saved."
+msgstr "配置已保存。"
 
 msgid "Current parameters not saved."
 msgstr "不保存当前填写参数。"
@@ -1877,11 +1877,11 @@ msgstr "获取上传任务时出错,原因:\"{error}\""
 msgid "Error generating progress data due to \"{error}\""
 msgstr "生成进度数据时出错,原因:\"{error}\""
 
-msgid "Unexpected parameter \"{api_id}\", not 「a pure number」, please re-enter!"
-msgstr "意外的参数:\"{api_id}\",不是「纯数字」请重新输入!"
+msgid "Unexpected parameter \"{api_id}\", not a pure number."
+msgstr "意外的参数:\"{api_id}\",不是纯数字。"
 
-msgid "Unexpected parameter \"{api_id}\" may be 「api_hash」, please enter the correct 「api_id」!"
-msgstr "意外的参数,填写的\"{api_id}\"可能是「api_hash」,请填入正确的「api_id」!"
+msgid "Unexpected parameter \"{api_id}\" may be api_hash."
+msgstr "意外的参数,填写的\"{api_id}\"可能是api_hash。"
 
 msgid "⬇️Source channel does not exist\n{origin_link}"
 msgstr "⬇️源频道不存在\n{origin_link}"
