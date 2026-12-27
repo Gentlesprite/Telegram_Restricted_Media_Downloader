@@ -146,11 +146,24 @@
                         <div class="cfg-grid">
                             <div class="cfg-item">
                                 <label class="login-label" for="proxyScheme">scheme</label>
-                                <select class="trmd-input" id="proxyScheme">
+                                <select class="trmd-input" id="proxyScheme" hidden aria-hidden="true">
                                     <option value="http">http</option>
                                     <option value="socks4">socks4</option>
                                     <option value="socks5">socks5</option>
                                 </select>
+                                <div class="pager-select config-select" id="proxySchemeSelect">
+                                    <button type="button" class="pager-select-btn" id="proxySchemeBtn">
+                                        <span class="pager-select-val" id="proxySchemeVal">http</span>
+                                        <span class="pager-select-caret"></span>
+                                    </button>
+                                    <div class="pager-select-pop" id="proxySchemePop" hidden>
+                                        <button type="button" class="pager-select-opt" data-scheme="http">http</button>
+                                        <button type="button" class="pager-select-opt" data-scheme="socks4">socks4
+                                        </button>
+                                        <button type="button" class="pager-select-opt" data-scheme="socks5">socks5
+                                        </button>
+                                    </div>
+                                </div>
                                 <span class="config-error" data-err="proxy.scheme"></span>
                             </div>
                             <div class="cfg-item">

@@ -24,10 +24,28 @@ var WZ_SYS_PROXY = null;
 var WZ_PROXY_TIP_TIMER = null;
 var WZ_INITIAL_SNAPSHOT = null;
 
+function wzSyncSchemeDisplay() {
+    var sel = document.getElementById('proxyScheme');
+    var val = document.getElementById('proxySchemeVal');
+    var pop = document.getElementById('proxySchemePop');
+    var wrap = document.getElementById('proxySchemeSelect');
+    if (!sel || !val || !pop || !wrap) {
+        return;
+    }
+    val.textContent = sel.value;
+    var opts = pop.querySelectorAll('.pager-select-opt');
+    for (var i = 0; i < opts.length; i++) {
+        opts[i].classList.toggle('active', opts[i].getAttribute('data-scheme') === sel.value);
+    }
+}
+
 function wzFill(id, value) {
     var node = document.getElementById(id);
     if (node && value !== null && value !== undefined) {
         node.value = value;
+        if (id === 'proxyScheme') {
+            wzSyncSchemeDisplay();
+        }
     }
 }
 
@@ -134,6 +152,7 @@ function wzInit() {
     document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
     document.addEventListener('click', wzClosePrefix);
+    wzBindSchemeSelect();
     wzBindErrorClear();
     WZ_INITIAL_SNAPSHOT = wzSnapshot();
     window.addEventListener('beforeunload', wzBeforeUnload);
@@ -166,6 +185,43 @@ function wzClosePrefix(event) {
         return;
     }
     pop.hidden = true;
+}
+
+/* 代理 scheme 自定义下拉:交互与主站 .pager-select 一致,值仍存于隐藏 select,
+   wzFill / wzCollect / WZ_ERROR_KEYS 均无需改动。 */
+function wzBindSchemeSelect() {
+    var wrap = document.getElementById('proxySchemeSelect');
+    var btn = document.getElementById('proxySchemeBtn');
+    var pop = document.getElementById('proxySchemePop');
+    var sel = document.getElementById('proxyScheme');
+    if (!wrap || !btn || !pop || !sel) {
+        return;
+    }
+    wzSyncSchemeDisplay();
+    btn.onclick = function (event) {
+        event.stopPropagation();
+        pop.hidden = !pop.hidden;
+        wrap.classList.toggle('open', !pop.hidden);
+        wzAdvanceBackground();
+    };
+    var opts = pop.querySelectorAll('.pager-select-opt');
+    for (var i = 0; i < opts.length; i++) {
+        opts[i].onclick = function (event) {
+            event.stopPropagation();
+            sel.value = this.getAttribute('data-scheme');
+            wzSyncSchemeDisplay();
+            pop.hidden = true;
+            wrap.classList.remove('open');
+            wzAdvanceBackground();
+        };
+    }
+    document.addEventListener('click', function (event) {
+        if (wrap.contains(event.target)) {
+            return;
+        }
+        pop.hidden = true;
+        wrap.classList.remove('open');
+    });
 }
 
 function wzSetProxyTip(text) {
