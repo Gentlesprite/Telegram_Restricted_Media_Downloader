@@ -38,6 +38,17 @@ function wzPick(current, fallback) {
     return fallback;
 }
 
+var WZ_DTYPE_MSGID = {
+    video: 'Video',
+    photo: 'Photo',
+    document: 'Document',
+    audio: 'Audio',
+    voice: 'Voice',
+    animation: 'Animation',
+    video_note: 'Video note',
+    live_photo: 'Live photo'
+};
+
 function wzBuildDtypeChecks(selected) {
     var box = document.getElementById('dtypeChecks');
     var types = CONFIG_DATA.download_types || [];
@@ -46,7 +57,8 @@ function wzBuildDtypeChecks(selected) {
     for (var i = 0; i < types.length; i++) {
         var dtype = types[i];
         var checked = chosen.indexOf(dtype) >= 0 ? ' checked' : '';
-        html += '<label class="config-check"><input type="checkbox" name="dtype" value="' + dtype + '"' + checked + '>' + dtype + '</label>';
+        var label = _(WZ_DTYPE_MSGID[dtype] || dtype);
+        html += '<label class="config-check"><input type="checkbox" name="dtype" value="' + dtype + '"' + checked + '>' + label + '</label>';
     }
     box.innerHTML = html;
 }
