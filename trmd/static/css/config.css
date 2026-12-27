@@ -209,17 +209,7 @@ body.logged-out .config-mask {
     cursor: pointer;
 }
 
-/* 向导内复选框统一尺寸,强调色跟随淡蓝 var(--accent-soft),与开关同源。 */
-.config-check input,
-.config-toggle input {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    margin: 0;
-    accent-color: var(--accent-soft);
-    cursor: pointer;
-}
-
+/* 向导内复选框复用 style.css 的共享配方(见 .hfilter-item input[type="checkbox"] 组)。 */
 .config-toggle {
     display: inline-flex;
     align-items: center;

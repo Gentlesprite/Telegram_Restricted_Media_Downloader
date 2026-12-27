@@ -769,11 +769,6 @@ body.paused .logo:hover {
     user-select: none;
 }
 
-.login-remember input {
-    accent-color: var(--accent-soft);
-    cursor: pointer;
-}
-
 .login-submit {
     margin-top: -5px;
     display: block;
@@ -1468,7 +1463,15 @@ body.resizing {
     background: rgba(var(--accent-soft-rgb), .12);
 }
 
-.hfilter-item input[type="checkbox"] {
+/* 全站可见复选框统一配方:主站筛选面板、登录记住我与配置向导共用,位于 style.css 供两页加载。
+   用 [type="checkbox"] 限定,避免误伤容器内其它类型 input;不含 .config-switch input
+   (隐藏开关靠 opacity:0 + 100% 尺寸工作,不能套 14px);新增复选框容器时须并入此选择器组,
+   否则该容器复选框会退回浏览器默认尺寸与强调色,与全站不一致。
+   config.css 在 style.css 之后加载,勿在其中对同选择器另写同特异性规则以免覆盖本配方。 */
+.hfilter-item input[type="checkbox"],
+.config-check input[type="checkbox"],
+.config-toggle input[type="checkbox"],
+.login-remember input[type="checkbox"] {
     flex: none;
     width: 14px;
     height: 14px;
