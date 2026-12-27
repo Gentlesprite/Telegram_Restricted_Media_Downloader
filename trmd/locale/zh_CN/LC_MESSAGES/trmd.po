@@ -2687,6 +2687,9 @@ msgstr "登录"
 msgid "Setup Guide"
 msgstr "配置向导"
 
+msgid "Telegram API"
+msgstr "电报API"
+
 msgid "Links"
 msgstr "链接"
 
