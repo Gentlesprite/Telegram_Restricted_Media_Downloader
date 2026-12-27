@@ -6,6 +6,7 @@
    - 缓存 key 按 <lng>-<ns> 自动隔离,换语言不串缓存。
    - msgid 为英文整句,含点号/冒号,必须关闭 keySeparator/nsSeparator 以免被当嵌套路径。 */
 var i18nReady = i18next.use(i18nextChainedBackend).init({
+    initAsync: false,  // 同步初始化:缓存命中时首屏即有译文,消除快刷时闪英文原文(msgid)。
     lng: document.documentElement.getAttribute('data-i18n-lang') || 'en_US',
     fallbackLng: 'en_US',
     load: 'currentOnly',  // 只加载当前语言包,不派生 zh / 不请求 fallback 语言文件。
