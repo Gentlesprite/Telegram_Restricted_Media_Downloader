@@ -150,6 +150,13 @@ class WebMeta:
     REMEMBER_COOKIE_MAX_AGE: int = 30 * 24 * 3600
 
 
+class WebConfigSaveResult:
+    """配置向导保存结果。"""
+    SAVED: str = 'saved'
+    CLOSED: str = 'closed'
+    FAILED: str = 'failed'
+
+
 class WebLoginPhase:
     """网页登录的阶段。"""
     CHECKING: str = 'checking'

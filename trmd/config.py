@@ -33,7 +33,8 @@ from trmd.web import Web
 from trmd.enums import (
     Validator,
     DownloadType,
-    ProcessConfig
+    ProcessConfig,
+    WebConfigSaveResult
 )
 
 
@@ -544,6 +545,7 @@ class WebConfig:
         self.initial: dict = initial
         self.done: threading.Event = threading.Event()
         self.result: Union[dict, None] = None
+        self.lock: threading.Lock = threading.Lock()
 
     def run(self) -> Union[dict, None]:
         """以配置向导模式启动Web并阻塞等待用户提交,提交后保留同一实例供主面板复用。"""
@@ -565,11 +567,19 @@ class WebConfig:
         self.result = config
         self.done.set()
 
-    def save(self, config: dict) -> None:
-        """保存配置并放行主流程。"""
-        self.user_config.save_config(config)
-        log.info(_('Config file saved.'))
-        self.finish(config)
+    def save(self, config: dict) -> str:
+        """保存配置并放行主流程,只允许首次提交生效。
+
+        返回 saved 表示保存成功并放行主流程,closed 表示向导已由其他端提交或被关闭,
+        failed 表示配置文件落盘失败(此时不退出向导,允许用户重试)。
+        """
+        with self.lock:
+            if self.done.is_set():
+                return WebConfigSaveResult.CLOSED
+            if not self.user_config.save_config(config):
+                return WebConfigSaveResult.FAILED
+            self.finish(config)
+            return WebConfigSaveResult.SAVED
 
     @staticmethod
     def get_system_proxy() -> Union[dict, None]:

@@ -95,11 +95,12 @@ from trmd.enums import (
     WebLoginError,
     WebLoginEvent,
     WebLoginPhase,
+    WebLoginState,
     WebLoginAction,
     WebLoginMethod,
-    WebLoginState,
     DownloadStatus,
-    SaveDirectoryPrefix
+    SaveDirectoryPrefix,
+    WebConfigSaveResult
 )
 
 
@@ -164,7 +165,9 @@ class WebHandler(BaseHTTPRequestHandler):
             return
         if self.__check_auth() is False:  # noqa.
             return
-        if self.path.startswith('/api/listener/remove'):
+        if urlparse(self.path).path == '/api/config/submit':
+            self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
+        elif self.path.startswith('/api/listener/remove'):
             self.__response_remove_listener()
         elif (self.path.startswith('/api/config/save_directory')
               or self.path.startswith('/api/config/max_tasks')
@@ -223,20 +226,41 @@ class WebHandler(BaseHTTPRequestHandler):
             return
         payload: dict = self.__read_json()
         if path == '/api/config/submit':
-            config, errors = web.config_guide.validate(payload)
-            if errors:
-                self.__response_body(
-                    body=json.dumps({'status': False, 'errors': errors}, ensure_ascii=False).encode('UTF-8'),
-                    content_type='application/json; charset=utf-8'
-                )
+            guide = web.config_guide
+            if guide is None:
+                self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
                 return
-            web.config_guide.save(config)
-            self.__response_body(
-                body=json.dumps({'status': True}, ensure_ascii=False).encode('UTF-8'),
-                content_type='application/json; charset=utf-8'
-            )
+            config, errors = guide.validate(payload)
+            if errors:
+                self.__response_config_submit(status=False, errors=errors)
+                return
+            result: str = guide.save(config)
+            if result == WebConfigSaveResult.CLOSED:
+                self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
+                return
+            if result == WebConfigSaveResult.FAILED:
+                self.__response_config_submit(status=False, e_code=_('Config file save failed, please retry later.'))
+                return
+            self.__response_config_submit(status=True)
             return
         self.send_error(404)
+
+    def __response_config_submit(
+            self, status: bool,
+            errors: Union[dict, None] = None,
+            e_code: str = '',
+            http_status: int = 200
+    ) -> None:
+        """统一/api/config/submit的返回结构,所有分支都包含status、errors、e_code。"""
+        self.__response_body(
+            body=json.dumps({
+                'status': status,
+                'errors': errors or {},
+                'e_code': e_code
+            }, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8',
+            status=http_status
+        )
 
     def __response_config_page(self, web: 'Web') -> None:
         """返回注入了配置预填数据的向导首页,未认证时标记前端展示登录卡片。"""

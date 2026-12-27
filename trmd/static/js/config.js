@@ -484,11 +484,18 @@ async function wzSubmit(event) {
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(wzCollect())
         });
+        if (res.status === 409) {
+            // 配置向导已结束(已由其他端提交),配置已保存,直接进入网页面板。
+            WZ_INITIAL_SNAPSHOT = wzSnapshot();
+            document.getElementById('configDone').hidden = false;
+            setTimeout(wzWaitPanel, 600);
+            return;
+        }
         var data = await res.json();
         if (!res.ok || !data.status) {
             wzShowErrors(data.errors || {});
             if (!(data.errors && Object.keys(data.errors).length)) {
-                document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
+                document.getElementById('configGlobal').textContent = data.e_code || _('Save failed. Please check your input and try again.');
             }
             button.disabled = false;
             return;
