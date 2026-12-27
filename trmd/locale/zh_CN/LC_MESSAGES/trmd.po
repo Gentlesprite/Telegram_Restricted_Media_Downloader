@@ -557,8 +557,8 @@ msgstr "正在等待客户端连接建立。"
 msgid "Network/proxy connection failed, retrying reconnect."
 msgstr "由于网络/代理连接失败,正在尝试重连。"
 
-msgid "Config file not found, a new template has been generated. . ."
-msgstr "未找到配置文件,已生成新的模板文件. . ."
+msgid "Config file not found, a new template has been generated."
+msgstr "未找到配置文件,已生成新的模板文件。"
 
 msgid "「Note」Link paths and save_directory cannot contain quotes."
 msgstr "「注意」链接路径和保存路径不能有引号。"
@@ -1158,7 +1158,7 @@ msgid "Config file saved."
 msgstr "配置文件已保存。"
 
 msgid "Empty config file detected. A new template has been generated."
-msgstr "检测到空的配置文件。已生成新的模板文件. . ."
+msgstr "检测到空的配置文件。已生成新的模板文件。"
 
 msgid "Global config file saved."
 msgstr "全局配置文件已保存。"
@@ -1386,7 +1386,7 @@ msgid "Original config file backed up to \"{backup_path}\""
 msgstr "原来的配置文件已备份至\"{backup_path}\""
 
 msgid "Invalid or corrupted global config file detected. A new template has been generated due to \"{error}\""
-msgstr "检测到无效或损坏的全局配置文件。已生成新的模板文件. . .原因:\"{error}\""
+msgstr "检测到无效或损坏的全局配置文件。已生成新的模板文件,原因:\"{error}\""
 
 msgid "Failed to save the global config file due to \"{error}\""
 msgstr "保存全局配置文件失败,原因:\"{error}\""
@@ -1395,13 +1395,13 @@ msgid "Error reading the history file due to \"{error}\""
 msgstr "读取历史文件时发生错误,原因:\"{error}\""
 
 msgid "Encoding error reading the config file due to \"{error}\" (possibly Chinese or special characters in the save_directory). A new template has been generated."
-msgstr "读取配置文件遇到编码错误,可能保存路径中包含中文或特殊字符的文件夹。已生成新的模板文件. . .原因:\"{error}\""
+msgstr "读取配置文件遇到编码错误,可能保存路径中包含中文或特殊字符的文件夹。已生成新的模板文件,原因:\"{error}\""
 
 msgid "The configuration file path \"{config_path}\" is a directory, but a file was expected. Remove the directory or specify another file path with -c/--config, then restart the application."
 msgstr "配置文件路径\"{config_path}\"预期应为文件,但实际上为目录。请删除该目录,或使用-c/--config选项指定其他文件路径,然后重启程序。"
 
 msgid "Invalid or corrupted config file detected. A new template has been generated due to \"{error}\""
-msgstr "检测到无效或损坏的配置文件。已生成新的模板文件. . .原因:\"{error}\""
+msgstr "检测到无效或损坏的配置文件。已生成新的模板文件,原因:\"{error}\""
 
 msgid "Failed to save the config file due to \"{error}\""
 msgstr "保存配置文件失败,原因:\"{error}\""

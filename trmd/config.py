@@ -338,7 +338,7 @@ class UserConfig(BaseConfig):
             if not os.path.exists(self.config_path):
                 with open(file=self.config_path, mode='w', encoding='UTF-8') as f:
                     yaml.dump(UserConfig.TEMPLATE, f, Dumper=CustomDumper)
-                console.log(_('Config file not found, a new template has been generated. . .'))
+                console.log(_('Config file not found, a new template has been generated.'))
                 self.re_config = True  # v1.3.4 修复配置文件不存在时,无法重新生成配置文件的问题。
             with open(self.config_path, 'r', encoding='UTF-8') as f:
                 config: dict = yaml.safe_load(f)  # v1.1.4 加入对每个字段的完整性检测。
