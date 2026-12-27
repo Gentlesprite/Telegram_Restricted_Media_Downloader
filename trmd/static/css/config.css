@@ -245,7 +245,7 @@ body.logged-out .config-mask {
 .config-setting-title {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text);
+    color: var(--muted);
     line-height: 1.4;
 }
 
