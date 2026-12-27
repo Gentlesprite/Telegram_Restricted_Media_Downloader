@@ -94,7 +94,6 @@ body.logged-out .config-mask {
     display: block;
     font-size: 13px;
     line-height: 1;
-    color: var(--text);
 }
 .config-card .login-label em {
     font-style: normal;
