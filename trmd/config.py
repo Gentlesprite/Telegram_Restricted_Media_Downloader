@@ -249,6 +249,45 @@ class UserConfig(BaseConfig):
 
         return config
 
+    @staticmethod
+    def __has_missing_required_params(config: dict) -> bool:
+        """参照终端配置向导的严格字段检测:任一必要参数缺失或为空即需重配。"""
+        if not config:
+            return True
+        api_id = config.get('api_id')
+        api_hash = config.get('api_hash')
+        bot_token = config.get('bot_token')
+        links = config.get('links')
+        save_directory = config.get('save_directory')
+        max_tasks = config.get('max_tasks') or {}
+        max_retries = config.get('max_retries') or {}
+        download_type = config.get('download_type')
+        is_shutdown = config.get('is_shutdown')
+        proxy = config.get('proxy') or {}
+        # 对应终端向导:api_id/api_hash/save_directory/max_tasks.download/
+        # max_retries.download/download_type/is_shutdown 任一为空即重新询问。
+        if any([
+            not api_id,
+            not api_hash,
+            not save_directory,
+            not max_tasks.get('download'),
+            not max_retries.get('download'),
+            not download_type,
+            is_shutdown is None
+        ]):
+            return True
+        # 对应终端向导:links 与 bot_token 至少配置其一。
+        if not links and not bot_token:
+            return True
+        # 对应终端向导:启用代理时 scheme/hostname/port 必填。
+        if proxy.get('enable_proxy') and any([
+            not proxy.get('scheme'),
+            not proxy.get('hostname'),
+            not proxy.get('port')
+        ]):
+            return True
+        return False
+
     def load_config(self) -> dict:
         """加载一次当前的配置文件,并附带合法性验证、缺失参数的检测以及各种异常时的处理措施。"""
         config: dict = UserConfig.TEMPLATE.copy()
@@ -262,7 +301,8 @@ class UserConfig(BaseConfig):
                 config: dict = yaml.safe_load(f)  # v1.1.4 加入对每个字段的完整性检测。
             compare_config: dict = config.copy() if config else {}
             config: dict = self.__check_params(config) if compare_config else None
-            if config != compare_config or config == UserConfig.TEMPLATE:  # v1.3.4 修复配置文件所有参数都为空时报错问题。
+            if (config != compare_config or config == UserConfig.TEMPLATE
+                    or self.__has_missing_required_params(config)):
                 self.re_config = True
         except UnicodeDecodeError as e:  # v1.1.3 加入配置文件路径是中文或特殊字符时的错误提示,由于nuitka打包的性质决定,
             # 中文路径无法被打包好的二进制文件识别,故在配置文件时无论是链接路径还是媒体保存路径都请使用英文命名。
