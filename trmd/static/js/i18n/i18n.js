@@ -8,7 +8,7 @@
 var i18nReady = i18next.use(i18nextChainedBackend).init({
     initAsync: false,  // 同步初始化:缓存命中时首屏即有译文,消除快刷时闪英文原文(msgid)。
     lng: document.documentElement.getAttribute('data-i18n-lang') || 'en_US',
-    fallbackLng: 'en_US',
+    fallbackLng: false,
     load: 'currentOnly',  // 只加载当前语言包,不派生 zh / 不请求 fallback 语言文件。
     ns: ['trmd'],
     defaultNS: 'trmd',
@@ -33,24 +33,32 @@ function _(msgid) {
     return i18next.t(msgid);
 }
 
+// 当前语言译文快照,用于判断译文是否真的变化。
+function i18nSnapshot() {
+    return JSON.stringify(i18next.getResourceBundle(i18next.language, 'trmd') || {});
+}
+
 // 译文就绪(缓存命中或网络加载完成)后执行首次渲染;失败时仍回调,_() 回退 msgid。
 function loadI18n(onReady, onUpdated) {
-    i18nReady.then(function () {
+    var lastSnapshot = null;
+
+    function ready() {
+        // 首屏以当前 store 建立基线,再由 onReady 渲染。
+        lastSnapshot = i18nSnapshot();
         if (onReady) {
             onReady();
         }
-    }).catch(function () {
-        if (onReady) {
-            onReady();
-        }
-    });
+    }
+
+    i18nReady.then(ready).catch(ready);
     if (onUpdated) {
-        // 同步注册以捕获所有 loaded;第一次是首屏加载(由 onReady 渲染),跳过,
-        // 只响应 cacheHitMode 后台按 ETag 刷新触发的后续 loaded,避免首屏重复渲染。
-        var loadedCount = 0;
-        i18next.on('loaded', function () {
-            loadedCount++;
-            if (loadedCount > 1) {
+        // cacheHitMode 后台按 ETag 刷新走 resourceStore.addResourceBundle,
+        // 事件在 i18next.store 上(非 i18next 实例),触发时 store 已是新译文。
+        // 对比快照:译文没变不重绘,变了才重绘;与 loaded 次数、fallback 配置无关。
+        i18next.store.on('added', function () {
+            var current = i18nSnapshot();
+            if (current !== lastSnapshot) {
+                lastSnapshot = current;
                 onUpdated();
             }
         });
