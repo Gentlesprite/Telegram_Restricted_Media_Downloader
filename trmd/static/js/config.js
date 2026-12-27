@@ -21,6 +21,7 @@ var WZ_ERROR_KEYS = {
 
 var WZ_PROXY_SOURCE = 'manual';
 var WZ_SYS_PROXY = null;
+var WZ_INITIAL_SNAPSHOT = null;
 
 function wzFill(id, value) {
     var node = document.getElementById(id);
@@ -125,6 +126,8 @@ function wzInit() {
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
     document.addEventListener('click', wzClosePrefix);
     wzBindErrorClear();
+    WZ_INITIAL_SNAPSHOT = wzSnapshot();
+    window.addEventListener('beforeunload', wzBeforeUnload);
 }
 
 function wzToggleLinksOptional() {
@@ -324,6 +327,18 @@ function wzCollect() {
     };
 }
 
+function wzSnapshot() {
+    return JSON.stringify(wzCollect());
+}
+
+function wzBeforeUnload(event) {
+    if (WZ_INITIAL_SNAPSHOT === null || wzSnapshot() === WZ_INITIAL_SNAPSHOT) {
+        return;
+    }
+    event.preventDefault();
+    event.returnValue = '';
+}
+
 function wzWaitPanel() {
     fetch('/api/telegram/state', {cache: 'no-store'})
         .then(function (res) {
@@ -359,6 +374,7 @@ async function wzSubmit(event) {
             button.disabled = false;
             return;
         }
+        WZ_INITIAL_SNAPSHOT = wzSnapshot();
         document.getElementById('configDone').hidden = false;
         setTimeout(wzWaitPanel, 600);
     } catch (e) {
