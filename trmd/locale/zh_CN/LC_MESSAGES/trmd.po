@@ -2708,8 +2708,11 @@ msgstr "登录"
 msgid "Setup Guide"
 msgstr "配置向导"
 
-msgid "Directories and links"
-msgstr "目录与链接"
+msgid "Links"
+msgstr "链接"
+
+msgid "Directories"
+msgstr "目录"
 
 msgid "Shutdown"
 msgstr "关机"
