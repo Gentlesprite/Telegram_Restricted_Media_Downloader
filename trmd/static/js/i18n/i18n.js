@@ -10,8 +10,8 @@ var i18nReady = i18next.use(i18nextChainedBackend).init({
     lng: document.documentElement.getAttribute('data-i18n-lang') || 'en_US',
     fallbackLng: 'en_US',
     load: 'currentOnly',  // 只加载当前语言包,不派生 zh / 不请求 fallback 语言文件。
-    ns: ['translation'],
-    defaultNS: 'translation',
+    ns: ['trmd'],
+    defaultNS: 'trmd',
     keySeparator: false,
     nsSeparator: false,
     interpolation: {escapeValue: false},
