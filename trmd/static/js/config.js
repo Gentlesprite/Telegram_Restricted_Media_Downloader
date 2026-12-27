@@ -215,6 +215,11 @@ async function wzDetectProxy() {
             username: data.username,
             password: data.password
         };
+        wzFill('proxyScheme', data.scheme || 'http');
+        wzFill('proxyHostname', data.hostname || '');
+        wzFill('proxyPort', data.port || '');
+        wzFill('proxyUsername', data.username || '');
+        wzFill('proxyPassword', data.password || '');
         wzApplyProxySource();
         tip.textContent = _('System proxy filled in.');
     } catch (e) {
