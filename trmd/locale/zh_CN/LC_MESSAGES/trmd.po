@@ -566,21 +566,6 @@ msgstr "「注意」链接路径和保存路径不能有引号。"
 msgid "The config is identical to the template, no backup needed."
 msgstr "配置文件与模板文件完全一致,无需备份。"
 
-msgid "「Note」Pressing Enter directly uses the last record."
-msgstr "「注意」直接回车代表使用上次的记录。"
-
-msgid "Config saved."
-msgstr "配置已保存。"
-
-msgid "Current parameters not saved."
-msgstr "不保存当前填写参数。"
-
-msgid "Current parameters not saved (configuration manually interrupted)."
-msgstr "不保存当前填写参数(用户手动终止配置参数)。"
-
-msgid "Configuration manually interrupted."
-msgstr "用户手动终止配置参数。"
-
 msgid "Global config reloaded."
 msgstr "全局配置文件已重新加载。"
 
