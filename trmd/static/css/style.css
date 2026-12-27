@@ -11,8 +11,9 @@
     --text: #e7eaf0;
     --muted: #8a93a6;
     --accent: #38f9d7;
-    --accent-soft: #99c8ff; /* 淡蓝,勾选类控件专用:AccentColor按40%混入白色,与主色形成双色调。 */
+    --accent-soft: #99c8ff; /* 淡蓝,勾选类控件与存储筛选专用:AccentColor按40%混入白色,与主色形成双色调。 */
     --accent-soft: color-mix(in srgb, AccentColor 40%, white);
+    --accent-soft-rgb: 153, 200, 255; /* 淡蓝 RGB 分量,供半透明背景与边框使用。 */
     --accent2: #43e97b;
     --danger: #ff5c7a;
     --warn: #ffc857;
@@ -1191,12 +1192,12 @@ body.paused .dot.active {
 }
 
 .pager-select-opt:hover {
-    background: rgba(56, 249, 215, .12);
-    color: var(--accent);
+    background: rgba(var(--accent-soft-rgb), .12);
+    color: var(--accent-soft);
 }
 
 .pager-select-opt.active {
-    color: var(--accent);
+    color: var(--accent-soft);
     font-weight: 600;
 }
 
@@ -1409,12 +1410,12 @@ body.resizing {
 }
 
 .list-storage .list-head .hfilter:hover {
-    background: rgba(56, 249, 215, .12);
-    color: var(--accent);
+    background: rgba(var(--accent-soft-rgb), .12);
+    color: var(--accent-soft);
 }
 
 .list-storage .list-head .hfilter.active {
-    color: var(--accent);
+    color: var(--accent-soft);
 }
 
 /* 两个图标叠放在同一按钮里:默认显示下拉箭头,激活时切换为漏斗。 */
@@ -1464,7 +1465,7 @@ body.resizing {
 }
 
 .hfilter-item:hover {
-    background: rgba(56, 249, 215, .12);
+    background: rgba(var(--accent-soft-rgb), .12);
 }
 
 .hfilter-item input[type="checkbox"] {
@@ -1529,7 +1530,7 @@ body.resizing {
     padding: 0;
     border: none;
     background: transparent;
-    color: var(--accent);
+    color: var(--accent-soft);
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
@@ -1560,9 +1561,9 @@ body.resizing {
 }
 
 .hfilter-ok:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(56, 249, 215, .12);
+    border-color: var(--accent-soft);
+    color: var(--accent-soft);
+    background: rgba(var(--accent-soft-rgb), .12);
 }
 
 .hfilter-ok:disabled {
