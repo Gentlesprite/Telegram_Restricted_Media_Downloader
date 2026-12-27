@@ -209,14 +209,14 @@ body.logged-out .config-mask {
     cursor: pointer;
 }
 
-/* 向导内复选框统一尺寸,强调色沿用浏览器默认(系统强调色),与开关、分段按钮同源。 */
+/* 向导内复选框统一尺寸,强调色跟随淡蓝 var(--accent-soft),与开关同源。 */
 .config-check input,
 .config-toggle input {
     flex: none;
     width: 14px;
     height: 14px;
     margin: 0;
-    accent-color: auto;
+    accent-color: var(--accent-soft);
     cursor: pointer;
 }
 
@@ -294,10 +294,9 @@ body.logged-out .config-mask {
     transition: transform .2s;
 }
 
-/* 与深色主题下accent-color:auto复选框一致的淡蓝:AccentColor按40%混入白色。 */
+/* 开关选中色跟随淡蓝 var(--accent-soft),与复选框同源。 */
 .config-switch input:checked + .config-switch-slider {
-    background: #99c8ff;
-    background: color-mix(in srgb, AccentColor 40%, white);
+    background: var(--accent-soft);
 }
 
 .config-switch input:checked + .config-switch-slider::before {

@@ -11,6 +11,8 @@
     --text: #e7eaf0;
     --muted: #8a93a6;
     --accent: #38f9d7;
+    --accent-soft: #99c8ff; /* 淡蓝,勾选类控件专用:AccentColor按40%混入白色,与主色形成双色调。 */
+    --accent-soft: color-mix(in srgb, AccentColor 40%, white);
     --accent2: #43e97b;
     --danger: #ff5c7a;
     --warn: #ffc857;
@@ -767,7 +769,7 @@ body.paused .logo:hover {
 }
 
 .login-remember input {
-    accent-color: var(--accent);
+    accent-color: var(--accent-soft);
     cursor: pointer;
 }
 
@@ -1470,7 +1472,7 @@ body.resizing {
     width: 14px;
     height: 14px;
     margin: 0;
-    accent-color: var(--accent);
+    accent-color: var(--accent-soft);
     cursor: pointer;
 }
 
