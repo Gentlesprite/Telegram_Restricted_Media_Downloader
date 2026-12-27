@@ -1,12 +1,5 @@
-var i18nCatalog = {};  // 当前语言的翻译字典,msgid -> 译文。
-
-// gettext 风格的查词函数:找不到译文时回退到 msgid 原文,保证不因翻译失败而报错。
-function _(msgid) {
-    var entry = i18nCatalog[msgid];
-    return (entry && entry[0]) || msgid;
-}
-
-// 加载并解析后端下发的 mo 二进制,完成后填充静态文案。
+// i18next 全局 _() 与 loadI18n() 由 js/i18n/i18n.js 提供。
+// 填充静态文案(译文就绪后由 loadI18n 触发)。
 function applyI18n() {
     document.getElementById('statusText').textContent = _('Idle · Waiting for tasks');
     document.querySelector('#btnPause .btn-label').textContent = _('Pause');
@@ -125,18 +118,10 @@ function applyI18n() {
     document.getElementById('saveDirApply').textContent = _('Apply');
 }
 
-fetch('/trmd.mo').then(function(response) {
-    return response.arrayBuffer();
-}).then(function(buffer) {
-    if (buffer.byteLength > 0) {
-        var parsed = jedGettextParser.mo.parse(buffer, {domain: 'trmd'});
-        i18nCatalog = parsed.trmd || {};
-    }
-}).catch(function() {
-    // 加载失败时 i18nCatalog 为空,_() 自动回退 msgid。
-}).then(function() {
+// 译文就绪(缓存命中或网络加载完成)后填充静态文案并重绘动态文案。
+// 回调在微任务中执行,此时后续状态变量已全部初始化。
+loadI18n(function () {
     applyI18n();
-    // 语言字典加载完成后重绘动态文案,避免首屏先用msgid渲染后保留英文。
     lastRenderKey = '';
     lastDownloadStructKey = null;
     lastUploadStructKey = null;

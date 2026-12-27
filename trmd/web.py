@@ -56,8 +56,7 @@ from trmd import (
 from trmd.remote import rc
 from trmd.language import (
     _,
-    lang,
-    Language
+    lang
 )
 from trmd.notice import NoticeHub
 from trmd.parser import PARSE_ARGS
@@ -123,9 +122,6 @@ class WebHandler(BaseHTTPRequestHandler):
     CONFIG_LOGIN_BODY: bytes = b'<body class="config-body logged-out">'  # 配置向导未登录时标记前端展示登录卡片。
 
     def do_GET(self) -> None:  # noqa.
-        if self.path.startswith('/trmd.mo'):
-            self.__response_mo()
-            return
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is not None and web.config_guide is not None:
             self.__config_do_get(web)
@@ -263,6 +259,7 @@ class WebHandler(BaseHTTPRequestHandler):
         }
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
+        body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
         self.__response_body(body=body, content_type='text/html; charset=utf-8')
 
     def log_message(self, fmt, *args) -> None:
@@ -464,20 +461,6 @@ class WebHandler(BaseHTTPRequestHandler):
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError) as e:
             log.info(_('Response write aborted by client due to "{error}"').format(error=e))
 
-    def __response_mo(self) -> None:
-        """返回当前语言的翻译二进制,前端解析后用于界面文案。文件缺失时返回空内容由前端回退。"""
-        body: bytes = b''
-        if lang.language != Language.DEFAULT:
-            mo_path: str = os.path.join(Language.LOCALE_DIRECTORY, lang.language, 'LC_MESSAGES', 'trmd.mo')
-            try:
-                with open(file=mo_path, mode='rb') as f:
-                    body = f.read()
-            except OSError as e:
-                log.warning(_('Failed to read web file "{file_path}" due to "{error}"').format(
-                    file_path=mo_path, error=e
-                ))
-        self.__response_body(body=body, content_type='application/octet-stream')
-
     def __response_progress(self) -> None:
         """返回进度数据的JSON。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
@@ -671,6 +654,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 WebHandler.HAS_STORAGE_PLACEHOLDER,
                 b'1' if (web and web.has_storage) else b'0'
             )
+            page = page.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
             body = page
         content_type: str = mimetypes.guess_type(file_path)[0] or 'application/octet-stream'
         if content_type.startswith('text/'):

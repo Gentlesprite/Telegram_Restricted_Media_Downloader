@@ -1,11 +1,4 @@
-/* 配置向导前端逻辑:与主面板共用gettext翻译机制。 */
-var i18nCatalog = {};
-
-function _(msgid) {
-    var entry = i18nCatalog[msgid];
-    return (entry && entry[0]) || msgid;
-}
-
+/* 配置向导前端逻辑:与主面板共用 i18next 翻译机制(i18n.js)。 */
 var WZ_ERROR_KEYS = {
     invalid_api_id: 'api_id must be digits and less than 32 characters.',
     invalid_api_hash: 'api_hash must be 32 characters.',
@@ -531,16 +524,7 @@ async function wzLoginSubmit() {
 }
 
 initBackgroundGradient();
-fetch('/trmd.mo').then(function (response) {
-    return response.arrayBuffer();
-}).then(function (buffer) {
-    if (buffer.byteLength > 0) {
-        var parsed = jedGettextParser.mo.parse(buffer, {domain: 'trmd'});
-        i18nCatalog = parsed.trmd || {};
-    }
-}).catch(function () {
-    // 加载失败时 i18nCatalog 为空,_() 自动回退 msgid。
-}).then(function () {
+loadI18n(function () {
     if (document.body.classList.contains('logged-out')) {
         wzLoginInit();
     } else {
