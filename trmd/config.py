@@ -363,7 +363,6 @@ class UserConfig(BaseConfig):
                     ))
                 raise SystemExit(1)
             else:
-                console.print(_('「Note」Link paths and save_directory cannot contain quotes.'), style='#B1DB74')
                 log.error(
                     _('Invalid or corrupted config file detected. A new template has been generated due to "{error}"').format(
                         error=e
