@@ -197,14 +197,20 @@ class WebHandler(BaseHTTPRequestHandler):
         if path in ('/', '/index.html', '/config.html'):
             self.__response_config_page(web)
             return
-        if path == '/api/config/system_proxy':
+        if path == '/api/config/proxy':
             if self.__check_auth() is False:  # noqa.
                 return
-            system_proxy = web.config_guide.get_system_proxy()
+            proxy = web.config_guide.get_system_proxy()
+            body: dict = proxy if proxy else {
+                'enable_proxy': False,
+                'scheme': None,
+                'hostname': None,
+                'port': None,
+                'username': None,
+                'password': None
+            }
             self.__response_body(
-                body=json.dumps({'status': bool(system_proxy), 'system_proxy': system_proxy},
-                                ensure_ascii=False).encode(
-                    'UTF-8'),
+                body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
                 content_type='application/json; charset=utf-8'
             )
             return
@@ -254,7 +260,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 'temp_directory': web.config_guide.user_config.TEMP_DIRECTORY
             },
             'version': VERSION_WITH_COMMIT,
-            'system_proxy': web.config_guide.get_system_proxy()
+            'proxy': web.config_guide.get_system_proxy()
         }
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))

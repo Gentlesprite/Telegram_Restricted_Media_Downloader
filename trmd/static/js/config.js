@@ -104,7 +104,7 @@ function wzInit() {
     document.getElementById('isShutdown').checked = Boolean(config.is_shutdown);
 
     var proxy = config.proxy || {};
-    WZ_SYS_PROXY = data.system_proxy || null;
+    WZ_SYS_PROXY = data.proxy || null;
     WZ_PROXY_SOURCE = WZ_SYS_PROXY ? 'system' : 'manual';
     document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy) || Boolean(WZ_SYS_PROXY);
     wzFill('proxyScheme', proxy.scheme || (WZ_SYS_PROXY && WZ_SYS_PROXY.scheme) || 'http');
@@ -196,19 +196,25 @@ async function wzDetectProxy() {
     var tip = document.getElementById('proxyTip');
     tip.textContent = '';
     try {
-        var res = await fetch('/api/config/system_proxy', {cache: 'no-store'});
+        var res = await fetch('/api/config/proxy', {cache: 'no-store'});
         var data = await res.json();
         if (!res.ok) {
             tip.textContent = _('Detection failed. Please fill in manually.');
             return;
         }
-        if (!data.status || !data.system_proxy) {
+        if (!data.enable_proxy) {
             WZ_SYS_PROXY = null;
             tip.textContent = _('No system proxy detected.');
             wzApplyProxySource();
             return;
         }
-        WZ_SYS_PROXY = data.system_proxy;
+        WZ_SYS_PROXY = {
+            scheme: data.scheme,
+            hostname: data.hostname,
+            port: data.port,
+            username: data.username,
+            password: data.password
+        };
         wzApplyProxySource();
         tip.textContent = _('System proxy filled in.');
     } catch (e) {

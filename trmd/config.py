@@ -617,9 +617,19 @@ class WebConfig:
 
     @staticmethod
     def get_system_proxy() -> Union[dict, None]:
-        """读取系统代理设置,返回包含scheme/hostname/port的字典或None。"""
+        """读取系统代理设置,返回遵循config.yaml proxy字段结构的字典或None。"""
         getter = ProcessConfig.get_windows_proxy if platform.system() == 'Windows' else ProcessConfig.get_unix_proxy
-        return getter()
+        proxy = getter()
+        if proxy is None:
+            return None
+        return {
+            'enable_proxy': True,
+            'scheme': proxy.get('scheme'),
+            'hostname': proxy.get('hostname'),
+            'port': proxy.get('port'),
+            'username': proxy.get('username'),
+            'password': proxy.get('password')
+        }
 
     def validate(self, payload: dict) -> tuple:
         """校验表单并组装完整配置字典,返回配置与字段级错误码。"""
