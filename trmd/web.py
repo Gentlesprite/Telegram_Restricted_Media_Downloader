@@ -207,7 +207,7 @@ class WebHandler(BaseHTTPRequestHandler):
     def __config_do_get(self, web: 'Web') -> None:
         """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
         path: str = urlparse(self.path).path
-        if path in ('/', '/index.html', '/config'):
+        if path in ('/', '/config'):
             if self.__has_web_credential():
                 self.__response_config_page(web)
             else:
@@ -734,9 +734,9 @@ class WebHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         name: str = unquote(self.path.split('?')[0].lstrip('/'))
-        if not name or name in Web.TEMPLATE_FILES:  # 根路径返回首页,登记的模板名称从模板目录取。
+        if not name:  # 根路径返回首页,其余请求一律按静态资源处理。
             root: str = os.path.abspath(web.template_directory)
-            file_path: str = os.path.join(root, name or WebMeta.INDEX_FILE)
+            file_path: str = os.path.join(root, WebMeta.INDEX_FILE)
         else:
             root = os.path.abspath(web.static_directory)
             file_path = os.path.abspath(os.path.join(root, name))
@@ -821,7 +821,6 @@ class Web:
     # 页面里用相对于站点根的路径引用,如"css/style.css"。
     TEMPLATE_DIRECTORY: str = 'templates'
     STATIC_DIRECTORY: str = 'static'
-    TEMPLATE_FILES: tuple = (WebMeta.INDEX_FILE,)  # 模板目录提供的页面,其余请求一律按静态资源处理。
     UNGROUPED: str = _('Ungrouped')
     REMOVE_LISTEN_TIMEOUT: int = 10  # 等待事件循环移除监听的超时时间,单位为秒。
     STORAGE_TIMEOUT: int = 3  # 等待事件循环返回网页记录的超时时间,单位为秒。
