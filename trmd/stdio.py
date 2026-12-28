@@ -702,7 +702,11 @@ class MetaData:
             prompt: str,
             num: int
     ) -> None:
-        console.log(f'{prompt}:{num}', justify='right', style='#B1DB74')
+        console.log(
+            _('{current_task}:{num}').format(current_task=prompt, num=num),
+            justify='right',
+            style='#B1DB74'
+        )
 
     @staticmethod
     def check_run_env() -> bool:  # 检测是windows平台下控制台运行还是IDE运行。

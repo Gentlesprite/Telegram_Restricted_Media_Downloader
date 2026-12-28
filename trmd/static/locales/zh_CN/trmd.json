@@ -28,6 +28,7 @@
   "Retry times": "重试次数",
   "[Current download tasks]": "[当前下载任务数]",
   "[Current upload tasks]": "[当前上传任务数]",
+  "{current_task}:{num}": "{current_task}:{num}",
   "Port": "端口",
   "Username": "账号",
   "Password": "密码",

@@ -95,6 +95,9 @@ msgstr "[当前下载任务数]"
 msgid "[Current upload tasks]"
 msgstr "[当前上传任务数]"
 
+msgid "{current_task}:{num}"
+msgstr "{current_task}:{num}"
+
 msgid "Port"
 msgstr "端口"
 
