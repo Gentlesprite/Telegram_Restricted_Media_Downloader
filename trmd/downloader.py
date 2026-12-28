@@ -62,7 +62,6 @@ from trmd import (
 )
 from trmd.web import Web
 from trmd.remote import rc
-from trmd.language import _
 from trmd.filter import Filter
 from trmd.app import Application
 from trmd.notice import NoticeHub
@@ -584,7 +583,7 @@ class TRMDDownloader(Bot):
                             ),
                             pyrogram.types.InputRichBlockButtons(buttons=[
                                 pyrogram.types.RichMessageButton(
-                                    BotButton.SETTING,
+                                    _(BotButton.SETTING),
                                     callback_data=BotCallbackText.SETTING,
                                     style=pyrogram.enums.ButtonStyle.PRIMARY
                                 )
@@ -940,14 +939,15 @@ class TRMDDownloader(Bot):
                             client=client,
                             message=message,
                             last_message_id=last_message.id,
-                            text=safe_message(BotMessage.TOO_MANY_INVALID_FORWARD_MESSAGE.format(count=len(invalid_id)))
+                            text=safe_message(
+                                _(BotMessage.TOO_MANY_INVALID_FORWARD_MESSAGE).format(count=len(invalid_id)))
                         )
                     else:
                         last_message = await self.safe_edit_message(
                             client=client,
                             message=message,
                             last_message_id=last_message.id,
-                            text=safe_message(BotMessage.INVALID)
+                            text=safe_message(_(BotMessage.INVALID))
                         )
                         invalid_chat = await format_chat_link(
                             link=origin_link,
@@ -980,7 +980,7 @@ class TRMDDownloader(Bot):
                     button_blocks=[
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                BotButton.CLICK_VIEW,
+                                _(BotButton.CLICK_VIEW),
                                 url=direct_url
                             )
                         ])
@@ -1050,7 +1050,7 @@ class TRMDDownloader(Bot):
                         pyrogram.types.InputRichBlockParagraph(text=rich_text(f'{named_link}')),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                BotButton.ALREADY_REMOVE,
+                                _(BotButton.ALREADY_REMOVE),
                                 callback_data=BotCallbackText.NULL
                             )
                         ])
@@ -1069,7 +1069,7 @@ class TRMDDownloader(Bot):
                     ).format(named_link=named_link))),
                     pyrogram.types.InputRichBlockButtons(buttons=[
                         pyrogram.types.RichMessageButton(
-                            BotButton.DROP,
+                            _(BotButton.DROP),
                             callback_data=f'{BotCallbackText.REMOVE_LISTEN_DOWNLOAD} {link}' if command == '/listen_download' else BotCallbackText.REMOVE_LISTEN_FORWARD
                         )
                     ])
@@ -1224,7 +1224,7 @@ class TRMDDownloader(Bot):
                         button_blocks=[
                             pyrogram.types.InputRichBlockButtons(buttons=[
                                 pyrogram.types.RichMessageButton(
-                                    BotButton.LOOKUP_LISTEN_INFO,
+                                    _(BotButton.LOOKUP_LISTEN_INFO),
                                     callback_data=BotCallbackText.LOOKUP_LISTEN_INFO
                                 )
                             ])
@@ -1254,7 +1254,7 @@ class TRMDDownloader(Bot):
                             ))),
                             pyrogram.types.InputRichBlockButtons(buttons=[
                                 pyrogram.types.RichMessageButton(
-                                    BotButton.LOOKUP_LISTEN_INFO,
+                                    _(BotButton.LOOKUP_LISTEN_INFO),
                                     callback_data=BotCallbackText.LOOKUP_LISTEN_INFO
                                 )
                             ])
@@ -2167,7 +2167,7 @@ class TRMDDownloader(Bot):
             _text=_setup_text,
             _entities=callback_query.message.entities,
             _button_blocks=KeyboardButton.single_button(
-                text=BotButton.RETRIEVE_MESSAGE,
+                text=_(BotButton.RETRIEVE_MESSAGE),
                 callback_data=BotCallbackText.NULL
             )
         )
@@ -2229,7 +2229,7 @@ class TRMDDownloader(Bot):
                 ),
                 _entities=callback_query.message.entities,
                 _button_blocks=KeyboardButton.single_button(
-                    text=BotButton.RETRIEVE_MESSAGE,
+                    text=_(BotButton.RETRIEVE_MESSAGE),
                     callback_data=BotCallbackText.NULL)
             )
             async for message in self.app.client.get_chat_history(
@@ -2397,7 +2397,7 @@ class TRMDDownloader(Bot):
                         ),
                         _entities=callback_query.message.entities,
                         _button_blocks=KeyboardButton.single_button(
-                            text=BotButton.RETRIEVE_MESSAGE,
+                            text=_(BotButton.RETRIEVE_MESSAGE),
                             callback_data=BotCallbackText.NULL)
                     )
                     last_displayed_count = current_count
@@ -2418,7 +2418,7 @@ class TRMDDownloader(Bot):
                     ),
                     _entities=callback_query.message.entities,
                     _button_blocks=KeyboardButton.single_button(
-                        text=BotButton.RETRIEVE_MESSAGE,
+                        text=_(BotButton.RETRIEVE_MESSAGE),
                         callback_data=BotCallbackText.NULL)
                 )
             if not messages_to_download:
@@ -2428,7 +2428,7 @@ class TRMDDownloader(Bot):
                     ),
                     _entities=callback_query.message.entities,
                     _button_blocks=KeyboardButton.single_button(
-                        text=BotButton.TASK_CANCEL,
+                        text=_(BotButton.TASK_CANCEL),
                         callback_data=BotCallbackText.NULL
                     )
 
@@ -2467,7 +2467,7 @@ class TRMDDownloader(Bot):
                     ),
                     _entities=callback_query.message.entities,
                     _button_blocks=KeyboardButton.single_button(
-                        text=BotButton.RETRIEVE_COMMENT,
+                        text=_(BotButton.RETRIEVE_COMMENT),
                         callback_data=BotCallbackText.NULL)
                 )
             # 用"链接在links中的下标"作键,不能用Message对象:pyrogram的Object显式声明__hash__=None,Message不可哈希。
@@ -2522,7 +2522,7 @@ class TRMDDownloader(Bot):
                                     ),
                                     _entities=callback_query.message.entities,
                                     _button_blocks=KeyboardButton.single_button(
-                                        text=BotButton.RETRIEVE_COMMENT,
+                                        text=_(BotButton.RETRIEVE_COMMENT),
                                         callback_data=BotCallbackText.NULL)
                                 )
                                 last_displayed_comment_count = current_comment_count
@@ -2577,7 +2577,7 @@ class TRMDDownloader(Bot):
                                         ),
                                         _entities=callback_query.message.entities,
                                         _button_blocks=KeyboardButton.single_button(
-                                            text=BotButton.RETRIEVE_COMMENT,
+                                            text=_(BotButton.RETRIEVE_COMMENT),
                                             callback_data=BotCallbackText.NULL)
                                     )
                                     last_displayed_comment_count = current_comment_count
@@ -2613,7 +2613,7 @@ class TRMDDownloader(Bot):
                         ),
                         _entities=callback_query.message.entities,
                         _button_blocks=KeyboardButton.single_button(
-                            text=BotButton.RETRIEVE_COMMENT,
+                            text=_(BotButton.RETRIEVE_COMMENT),
                             callback_data=BotCallbackText.NULL)
                     )
             comment_count: int = (len(links) - message_count) if include_comment else 0
@@ -2629,12 +2629,12 @@ class TRMDDownloader(Bot):
                     continue
                 if assigned_count == total_count:
                     button_blocks = KeyboardButton.single_button(
-                        text=BotButton.TASK_ASSIGN,
+                        text=_(BotButton.TASK_ASSIGN),
                         callback_data=BotCallbackText.NULL
                     )
                 else:
                     button_blocks = KeyboardButton.single_button(
-                        text=BotButton.ASSIGNING_TASK,
+                        text=_(BotButton.ASSIGNING_TASK),
                         callback_data=BotCallbackText.NULL
                     )
 
@@ -2788,7 +2788,7 @@ class TRMDDownloader(Bot):
                                         progress=progress_text
                                     ))),
                                     *KeyboardButton.single_button(
-                                        text=BotButton.DOWNLOAD_TASK_DONE if finished else BotButton.DOWNLOAD_TASK_DOING,
+                                        text=_(BotButton.DOWNLOAD_TASK_DONE) if finished else _(BotButton.DOWNLOAD_TASK_DOING),
                                         callback_data=BotCallbackText.NULL
                                     )
                                 ],
@@ -3224,7 +3224,7 @@ class TRMDDownloader(Bot):
             if str(e) == '0':
                 log.error(
                     _('「Network」 or 「proxy issue」: with a normal network connection, check:\nwhether 「VPN」 is available and whether the 「software proxy」 is configured correctly.'))
-                console.print(Issues.PROXY_CONFIG_TIP)
+                console.print(_(Issues.PROXY_CONFIG_TIP))
                 raise SystemExit(1)
             log.exception(_('Runtime error due to "{error}"').format(error=e))
         except BadMsgNotification as e:
@@ -3248,7 +3248,7 @@ class TRMDDownloader(Bot):
                     _('Login timed out, please reopen the software to try logging in again due to "{error}"').format(
                         error=e
                     ))
-                console.print(Issues.PROXY_CONFIG_TIP)
+                console.print(_(Issues.PROXY_CONFIG_TIP))
             else:
                 log.error(
                     _('Network connection failed, please check whether VPN is available due to "{error}"').format(
@@ -3263,7 +3263,7 @@ class TRMDDownloader(Bot):
             package_name = 'kurigram'
             require_version = '.'.join(map(str, REQUIRE_KURIGRAM_VERSION))
             None if check_kurigram_version(warning=False) else console.print(
-                Issues.UPDATE_PACKAGE_TIP.format(
+                _(Issues.UPDATE_PACKAGE_TIP).format(
                     package_name=package_name,
                     current_version=pyrogram.__version__,
                     require_version=require_version,
@@ -3278,7 +3278,7 @@ class TRMDDownloader(Bot):
                 _('Detected multiple instances using the same SESSION due to "{error}"').format(
                     error=e
                 ))
-            console.print(Issues.MULTI_SESSION_TIP.format(executable=get_executable_path()))
+            console.print(_(Issues.MULTI_SESSION_TIP).format(executable=get_executable_path()))
         except Exception as e:
             run_error: bool = True
             log.exception(msg=_('Runtime error due to "{error}"').format(error=e))

@@ -1205,6 +1205,12 @@ msgstr "TRMD未运行,无法取消任务。"
 msgid "Web panel not linked to TRMD."
 msgstr "网页面板未关联TRMD。"
 
+msgid "Unsupported language."
+msgstr "不支持的语言。"
+
+msgid "Failed to refresh bot commands due to \"{error}\""
+msgstr "刷新机器人命令失败,原因:\"{error}\""
+
 msgid "Config not loaded, cannot pause."
 msgstr "配置未加载,无法暂停。"
 

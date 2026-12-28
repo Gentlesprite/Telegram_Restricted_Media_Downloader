@@ -5,6 +5,11 @@
    - 后端 /locales/<lng>/<ns>.json 返回 Cache-Control: no-cache + ETag,保证每次重新验证。
    - 缓存 key 按 <lng>-<ns> 自动隔离,换语言不串缓存。
    - msgid 为英文整句,含点号/冒号,必须关闭 keySeparator/nsSeparator 以免被当嵌套路径。 */
+// 遵循i18next官方languageChanged事件处理副作用:语言变化时同步HTML的lang属性。
+i18next.on('languageChanged', function (lng) {
+    document.documentElement.lang = String(lng).replace('_', '-');
+});
+
 var i18nReady = i18next.use(i18nextChainedBackend).init({
     initAsync: false,  // 同步初始化:缓存命中时首屏即有译文,消除快刷时闪英文原文(msgid)。
     lng: document.documentElement.getAttribute('data-i18n-lang') || 'en_US',

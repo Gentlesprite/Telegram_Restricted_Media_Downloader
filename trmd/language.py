@@ -19,6 +19,11 @@ from typing import (
 )
 
 
+def N_(message: str) -> str:  # noqa.
+    """标记需要延迟翻译的msgid。"""
+    return message
+
+
 class Language:
     LOCALE_DIRECTORY: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'locale')
     SUPPORTED: Dict[str, Dict[str, List[str]]] = {
@@ -51,7 +56,8 @@ class Language:
     ):
         self.detected: str = language or self.detect()
         self.language: str = self.normalize(self.detected)
-        self.translation = self.get_translation()
+        self.translations: Dict[str, gettext.NullTranslations] = self.get_translations()
+        self.translations[self.language].install()
 
     @classmethod
     def parse_cli_language(cls) -> str:
@@ -128,20 +134,30 @@ class Language:
         except Exception:  # noqa.
             return ''
 
-    def get_translation(self):
-        if self.language == self.DEFAULT or self.language not in self.SUPPORTED:
-            return gettext.NullTranslations()
-        return gettext.translation(
-            domain='trmd',
-            localedir=self.LOCALE_DIRECTORY,
-            languages=[self.language],
-            fallback=True
-        )
+    def get_translations(self) -> Dict[str, gettext.NullTranslations]:
+        """为每种支持的语言创建独立的翻译实例。"""
+        translations: Dict[str, gettext.NullTranslations] = {}
+        for language in self.SUPPORTED:
+            translations[language] = gettext.translation(
+                domain='trmd',
+                localedir=self.LOCALE_DIRECTORY,
+                languages=[language],
+                fallback=True
+            )
+        return translations
+
+    def set_language(self, raw: str) -> bool:
+        """切换界面语言并通过install()安装对应翻译实例,返回是否切换成功。"""
+        if not self.is_supported(raw):
+            return False
+        language: str = self.normalize(raw)
+        if language != self.language:
+            self.translations[language].install()
+            self.language = language
+        return True
 
 
 cli_language: str = Language.parse_cli_language()
 config_language: str = Language.read_config_language()
 raw_language: str = cli_language if Language.is_supported(cli_language) else config_language
 lang = Language(raw_language if Language.is_supported(raw_language) else '')
-translation = lang.translation
-_ = lang.translation.gettext

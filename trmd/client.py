@@ -60,7 +60,6 @@ from trmd.enums import (
     DownloadType
 )
 from trmd.stdio import ConnectionStatus
-from trmd.language import _
 
 
 class TRMDClient(pyrogram.Client):

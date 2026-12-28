@@ -22,7 +22,6 @@ from trmd import (
     log,
     console
 )
-from trmd.language import _
 from trmd.stdio import MetaData
 from trmd.parser import PARSE_ARGS
 from trmd.utils import (

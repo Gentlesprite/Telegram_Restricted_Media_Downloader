@@ -55,10 +55,7 @@ from trmd import (
     VERSION_WITH_COMMIT
 )
 from trmd.remote import rc
-from trmd.language import (
-    _,
-    lang
-)
+from trmd.language import lang
 from trmd.notice import NoticeHub
 from trmd.parser import PARSE_ARGS
 from trmd.path_tool import split_path
@@ -185,6 +182,8 @@ class WebHandler(BaseHTTPRequestHandler):
               or self.path.startswith('/api/config/max_tasks')
               or self.path.startswith('/api/config/max_retries')):
             self.__response_set_config()
+        elif self.path.startswith('/api/language'):
+            self.__response_set_language()
         elif self.path.startswith('/api/pause'):
             self.__response_set_pause()  # 三个历史路径等价:统一入口,多项改动只落盘一次。
         elif self.path.startswith('/api/download/cancel'):
@@ -656,6 +655,19 @@ class WebHandler(BaseHTTPRequestHandler):
             content_type='application/json; charset=utf-8'
         )
 
+    def __response_set_language(self) -> None:
+        """处理网页语言热切换的请求。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        payload: dict = self.__read_json()
+        if web is None:
+            body: dict = {'status': False, 'e_code': _('Web panel not ready.')}
+        else:
+            body: dict = web.set_language(str(payload.get('language') or ''))
+        self.__response_body(
+            body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
     def __response_cancel_task(self) -> None:
         """处理取消下载任务的请求。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
@@ -784,7 +796,7 @@ class Web:
     TEMPLATE_DIRECTORY: str = 'templates'
     STATIC_DIRECTORY: str = 'static'
     TEMPLATE_FILES: tuple = (WebMeta.INDEX_FILE,)  # 模板目录提供的页面,其余请求一律按静态资源处理。
-    UNGROUPED: str = _('Ungrouped')
+    UNGROUPED: str = 'Ungrouped'  # 作为msgid原样下发,由前端i18next按当前语言翻译。
     REMOVE_LISTEN_TIMEOUT: int = 10  # 等待事件循环移除监听的超时时间,单位为秒。
     STORAGE_TIMEOUT: int = 3  # 等待事件循环返回网页记录的超时时间,单位为秒。
     LOGIN_START_TIMEOUT: int = 30  # 启动登录(connect/send_code)的硬超时,防止网络半开导致starting永久卡住。
@@ -908,7 +920,7 @@ class Web:
             port=self.port
         ))
         self.print_meta()
-        console.log(Issues.DOCKER_HOST_IP_TIP, style='#5AC8FA') if is_docker() else None
+        console.log(_(Issues.DOCKER_HOST_IP_TIP), style='#5AC8FA') if is_docker() else None
         return True
 
     def stop(self) -> None:
@@ -1354,6 +1366,27 @@ class Web:
         except Exception as e:
             log.debug(_('Failed to remove listener due to "{error}"').format(error=e))
             return {'status': False, 'e_code': _('Remove listener timed out, please retry later.')}
+
+    def set_language(self, language: str) -> dict:
+        """按网页面板的请求切换界面语言,并持久化到全局配置。
+
+        Args:
+            language: 目标语言代码,如zh_CN、en_US。
+
+        Returns:
+            dict: status为是否切换成功,失败时e_code为失败原因,成功时language为生效语言。
+        """
+        if self.downloader is None or getattr(self.downloader, 'gc', None) is None:
+            return {'status': False, 'e_code': _('Web panel not linked to TRMD.')}
+        if not lang.set_language(language):
+            return {'status': False, 'e_code': _('Unsupported language.')}
+        global_config = self.downloader.gc
+        global_config.config['language'] = lang.language
+        global_config.save_config(global_config.config)
+        loop: Union[AbstractEventLoop, None] = getattr(self.downloader, 'loop', None)
+        if getattr(self.downloader, 'is_bot_running', False) and loop is not None and loop.is_running():
+            asyncio.run_coroutine_threadsafe(self.downloader.refresh_bot_commands(), loop)
+        return {'status': True, 'language': lang.language}
 
     def set_pause(self, paused: bool) -> dict:
         """按网页面板的请求切换全局暂停状态。

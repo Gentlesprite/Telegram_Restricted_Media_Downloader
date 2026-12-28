@@ -21,7 +21,6 @@ from typing import (
 )
 
 from trmd import log
-from trmd.language import _
 from trmd.path_tool import safe_delete
 from trmd.enums import DownloadStatus
 

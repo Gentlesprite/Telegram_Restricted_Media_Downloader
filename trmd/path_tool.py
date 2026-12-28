@@ -29,7 +29,6 @@ from pyrogram.file_id import (
 )
 
 from trmd import log
-from trmd.language import _
 from trmd.enums import Extension
 
 MIMETYPES = mimetypes.MimeTypes()

@@ -58,7 +58,6 @@ from trmd import (
     SOFTWARE_SHORT_NAME
 )
 from trmd.remote import rc
-from trmd.language import _
 from trmd.notice import NoticeHub
 from trmd.parser import PARSE_ARGS
 from trmd.config import GlobalConfig
@@ -115,20 +114,6 @@ class Bot:
     # 会让Bot实例无法pickle/deepcopy;类属性不随实例序列化,反序列化后仍可用,
     # 且多个Bot实例共享同一把锁,对同一dispatcher的并发写才是互斥的。
     _fallback_groups_lock = threading.RLock()
-    COMMANDS: List[BotCommand] = [
-        BotCommand(BotCommandText.HELP[0], BotCommandText.HELP[1].split('\n')[0]),
-        BotCommand(BotCommandText.DOWNLOAD[0], BotCommandText.DOWNLOAD[1].split('\n')[0]),
-        BotCommand(BotCommandText.TABLE[0], BotCommandText.TABLE[1].split('\n')[0]),
-        BotCommand(BotCommandText.FORWARD[0], BotCommandText.FORWARD[1].split('\n')[0]),
-        BotCommand(BotCommandText.EXIT[0], BotCommandText.EXIT[1].split('\n')[0]),
-        BotCommand(BotCommandText.LISTEN_DOWNLOAD[0], BotCommandText.LISTEN_DOWNLOAD[1].split('\n')[0]),
-        BotCommand(BotCommandText.LISTEN_FORWARD[0], BotCommandText.LISTEN_FORWARD[1].split('\n')[0]),
-        BotCommand(BotCommandText.LISTEN_INFO[0], BotCommandText.LISTEN_INFO[1].split('\n')[0]),
-        BotCommand(BotCommandText.UPLOAD[0], BotCommandText.UPLOAD[1].split('\n')[0]),
-        BotCommand(BotCommandText.UPLOAD_R[0], BotCommandText.UPLOAD_R[1].split('\n')[0]),
-        BotCommand(BotCommandText.DOWNLOAD_CHAT[0], BotCommandText.DOWNLOAD_CHAT[1].split('\n')[0]),
-        BotCommand(BotCommandText.AUTH[0], BotCommandText.AUTH[1].split('\n')[0])
-    ]
     COMMAND_STEPS: dict = {
         BotCommandText.DOWNLOAD[0]: (
             BotStepText.DOWNLOAD_LINK,
@@ -190,6 +175,28 @@ class Bot:
         self.pending_tasks: dict = {}  # 多步引导的待收集任务状态。
         self.keyword_handlers: dict = {}  # 关键词输入模式的handler,按chat_id隔离。
         self.auth_handlers: dict = {}  # 添加授权用户输入模式的handler,按chat_id隔离。
+
+    @property
+    def COMMANDS(self) -> List[BotCommand]:  # noqa.
+        """按当前界面语言生成Telegram命令菜单。"""
+        command_items = [
+            BotCommandText.HELP,
+            BotCommandText.DOWNLOAD,
+            BotCommandText.TABLE,
+            BotCommandText.FORWARD,
+            BotCommandText.EXIT,
+            BotCommandText.LISTEN_DOWNLOAD,
+            BotCommandText.LISTEN_FORWARD,
+            BotCommandText.LISTEN_INFO,
+            BotCommandText.UPLOAD,
+            BotCommandText.UPLOAD_R,
+            BotCommandText.DOWNLOAD_CHAT,
+            BotCommandText.AUTH
+        ]
+        commands: List[BotCommand] = []
+        for item in command_items:
+            commands.append(BotCommand(item[0], _(item[1]).split('\n')[0]))
+        return commands
 
     @staticmethod
     async def authorized_filter(flt, _client, update) -> bool:
@@ -371,7 +378,7 @@ class Bot:
         await self.bot.send_message(
             chat_id=chat_id,
             reply_parameters=ReplyParameters(message_id=message.id),
-            text=steps[0][1],
+            text=_(steps[0][1]),
             reply_markup=pyrogram.types.ForceReply(),
             link_preview_options=Bot.LINK_PREVIEW_OPTIONS
         )
@@ -453,7 +460,7 @@ class Bot:
         # 还有后续步骤,防group=0的链接/错误handler干扰后,发送下一步提示并继续等待。
         if pending['step'] < len(steps):
             self.command_processed.add(message.id)
-            next_hint = steps[pending['step']][1]
+            next_hint = _(steps[pending['step']][1])
             await _client.send_message(
                 chat_id=message.from_user.id,
                 reply_parameters=ReplyParameters(message_id=message.id),
@@ -487,7 +494,7 @@ class Bot:
                 await _client.send_message(
                     chat_id=message.from_user.id,
                     reply_parameters=ReplyParameters(message_id=message.id),
-                    text=steps[pending['step']][1],
+                    text=_(steps[pending['step']][1]),
                     reply_markup=pyrogram.types.ForceReply(),
                     link_preview_options=Bot.LINK_PREVIEW_OPTIONS
                 )
@@ -561,11 +568,11 @@ class Bot:
                                 *attach_task([
                                     pyrogram.types.InputRichBlockButtons(buttons=[
                                         pyrogram.types.RichMessageButton(
-                                            text=BotButton.DROP,
+                                            text=_(BotButton.DROP),
                                             callback_data=f'{BotCallbackText.DROP_KEYWORD}_{keyword_index}'
                                         ),
                                         pyrogram.types.RichMessageButton(
-                                            text=BotButton.IGNORE,
+                                            text=_(BotButton.IGNORE),
                                             callback_data=f'{BotCallbackText.IGNORE_KEYWORD}_{keyword_index}'
                                         )
                                     ])
@@ -721,9 +728,9 @@ class Bot:
                     invalid_link=invalid_link
                 )
             elif invalid_link:
-                notify_text: list = [BotMessage.TOO_MANY_INVALID_DOWNLOAD_MESSAGE.format(count=len(invalid_link))]
+                notify_text: list = [_(BotMessage.TOO_MANY_INVALID_DOWNLOAD_MESSAGE).format(count=len(invalid_link))]
             else:
-                notify_text: list = ['\n'.join([BotMessage.TASK_ASSIGN, BotMessage.TOO_MANY_MESSAGE])]
+                notify_text: list = ['\n'.join([_(BotMessage.TASK_ASSIGN), _(BotMessage.TOO_MANY_MESSAGE)])]
             return {
                 'right_link': right_link,
                 'invalid_link': invalid_link,
@@ -912,17 +919,17 @@ class Bot:
             button_rows = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CMD_DOWNLOAD,
+                        text=_(BotButton.CMD_DOWNLOAD),
                         callback_data=BotCallbackText.COMMAND_DOWNLOAD
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CMD_DOWNLOAD_CHAT,
+                        text=_(BotButton.CMD_DOWNLOAD_CHAT),
                         callback_data=BotCallbackText.COMMAND_DOWNLOAD_CHAT
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.HELP_PAGE,
+                        text=_(BotButton.HELP_PAGE),
                         callback_data=BotCallbackText.MENU_BACK
                     )
                 ]
@@ -931,23 +938,23 @@ class Bot:
             button_rows = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.LISTEN_DOWNLOAD_BTN,
+                        text=_(BotButton.LISTEN_DOWNLOAD_BTN),
                         callback_data=BotCallbackText.LISTEN_DOWNLOAD_BTN
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.LISTEN_FORWARD_BTN,
+                        text=_(BotButton.LISTEN_FORWARD_BTN),
                         callback_data=BotCallbackText.LISTEN_FORWARD_BTN
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.LOOKUP_LISTEN_INFO,
+                        text=_(BotButton.LOOKUP_LISTEN_INFO),
                         callback_data=BotCallbackText.LOOKUP_LISTEN_INFO
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.HELP_PAGE,
+                        text=_(BotButton.HELP_PAGE),
                         callback_data=BotCallbackText.MENU_BACK
                     )
                 ]
@@ -956,17 +963,17 @@ class Bot:
             button_rows = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CMD_UPLOAD,
+                        text=_(BotButton.CMD_UPLOAD),
                         callback_data=BotCallbackText.COMMAND_UPLOAD
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CMD_UPLOAD_R,
+                        text=_(BotButton.CMD_UPLOAD_R),
                         callback_data=BotCallbackText.COMMAND_UPLOAD_R
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.HELP_PAGE,
+                        text=_(BotButton.HELP_PAGE),
                         callback_data=BotCallbackText.MENU_BACK
                     )
                 ]
@@ -975,17 +982,17 @@ class Bot:
             button_rows = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.AUTH,
+                        text=_(BotButton.AUTH),
                         callback_data=BotCallbackText.AUTH
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.LOOKUP_AUTH_INFO,
+                        text=_(BotButton.LOOKUP_AUTH_INFO),
                         callback_data=BotCallbackText.LOOKUP_AUTH_INFO
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.HELP_PAGE,
+                        text=_(BotButton.HELP_PAGE),
                         callback_data=BotCallbackText.MENU_BACK
                     )
                 ]
@@ -994,24 +1001,24 @@ class Bot:
             feature_rows = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.MENU_DOWNLOAD,
+                        text=_(BotButton.MENU_DOWNLOAD),
                         callback_data=BotCallbackText.MENU_DOWNLOAD,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.MENU_UPLOAD,
+                        text=_(BotButton.MENU_UPLOAD),
                         callback_data=BotCallbackText.MENU_UPLOAD,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CMD_FORWARD,
+                        text=_(BotButton.CMD_FORWARD),
                         callback_data=BotCallbackText.COMMAND_FORWARD,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.MENU_LISTEN,
+                        text=_(BotButton.MENU_LISTEN),
                         callback_data=BotCallbackText.MENU_LISTEN,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     )
@@ -1020,7 +1027,7 @@ class Bot:
             auth_row = [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.AUTH_MENU,
+                        text=_(BotButton.AUTH_MENU),
                         callback_data=BotCallbackText.MENU_AUTH,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     )
@@ -1029,7 +1036,7 @@ class Bot:
             proxy_seller_url: str = rc.proxy_seller_url
             proxy_seller_row: list = [[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.PROXY_SELLER,
+                    text=_(BotButton.PROXY_SELLER),
                     url=proxy_seller_url,
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -1037,21 +1044,21 @@ class Bot:
             button_rows = feature_rows + auth_row + [
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.GITHUB,
+                        text=_(BotButton.GITHUB),
                         url=config.get('github', rc.DEFAULT_GITHUB) + '/releases'
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.SUBSCRIBE_CHANNEL,
+                        text=_(BotButton.SUBSCRIBE_CHANNEL),
                         url=config.get('subscribe_channel', rc.DEFAULT_SUBSCRIBE_CHANNEL)
                     )
                 ],
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.VIDEO_TUTORIAL,
+                        text=_(BotButton.VIDEO_TUTORIAL),
                         url=config.get('video_tutorial', rc.DEFAULT_VIDEO_TUTORIAL)
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.PAY,
+                        text=_(BotButton.PAY),
                         callback_data=BotCallbackText.PAY,
                         style=pyrogram.enums.ButtonStyle.SUCCESS
                     )
@@ -1059,7 +1066,7 @@ class Bot:
                 *proxy_seller_row,
                 [
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.SETTING,
+                        text=_(BotButton.SETTING),
                         callback_data=BotCallbackText.SETTING,
                         style=pyrogram.enums.ButtonStyle.PRIMARY
                     )
@@ -1115,7 +1122,7 @@ class Bot:
         command_rows = []
         for item in command_items:
             # 按首个\n拆分:前半为说明,后半为语法示例(无\n则语法列为空)。
-            _parts = item[1].split('\n', 1)
+            _parts = _(item[1]).split('\n', 1)
             _desc = _parts[0]
             _syntax = _parts[1] if len(_parts) > 1 else '–'
             command_rows.append([f'/{item[0]}', _desc, rich_text(_syntax)])
@@ -1209,7 +1216,7 @@ class Bot:
             ))
             if is_docker():
                 blocks.append(pyrogram.types.InputRichBlockSectionHeading(
-                    text=Issues.DOCKER_HOST_IP_TIP,
+                    text=_(Issues.DOCKER_HOST_IP_TIP),
                     size=3
                 ))
         if more_feature:
@@ -1272,23 +1279,23 @@ class Bot:
         button_blocks = [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    BotButton.LINK_TABLE,
+                    _(BotButton.LINK_TABLE),
                     callback_data=BotCallbackText.LINK_TABLE
                 ),
                 pyrogram.types.RichMessageButton(
-                    BotButton.COUNT_TABLE,
+                    _(BotButton.COUNT_TABLE),
                     callback_data=BotCallbackText.COUNT_TABLE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    BotButton.UPLOAD_TABLE,
+                    _(BotButton.UPLOAD_TABLE),
                     callback_data=BotCallbackText.UPLOAD_TABLE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    BotButton.HELP_PAGE,
+                    _(BotButton.HELP_PAGE),
                     callback_data=BotCallbackText.BACK_HELP
                 )
             ])
@@ -1536,7 +1543,7 @@ class Bot:
                         last_message = await client.send_message(
                             chat_id=message.from_user.id,
                             reply_parameters=ReplyParameters(message_id=message.id),
-                            text=BotMessage.INVALID
+                            text=_(BotMessage.INVALID)
                         )
                     last_message: Union[pyrogram.types.Message, str, None] = await self.safe_edit_message(
                         client=client,
@@ -1843,11 +1850,11 @@ class Bot:
                 text=_('👥User `{uid}` is already authorized. Remove?').format(uid=uid),
                 button_blocks=[pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.REMOVE_AUTH,
+                        text=_(BotButton.REMOVE_AUTH),
                         callback_data=f'{BotCallbackText.REMOVE_AUTH_USER}_{uid}'
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.LOOKUP_AUTH_INFO,
+                        text=_(BotButton.LOOKUP_AUTH_INFO),
                         callback_data=BotCallbackText.LOOKUP_AUTH_INFO
                     )
                 ])]
@@ -1929,17 +1936,17 @@ class Bot:
         auth_button_blocks = [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.AUTH,
+                    text=_(BotButton.AUTH),
                     callback_data=BotCallbackText.AUTH
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.VIEW_AUTH_LIST,
+                    text=_(BotButton.VIEW_AUTH_LIST),
                     callback_data=BotCallbackText.VIEW_AUTH_LIST
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.HELP_PAGE,
+                    text=_(BotButton.HELP_PAGE),
                     callback_data=BotCallbackText.MENU_BACK
                 )
             ])
@@ -2197,8 +2204,8 @@ class Bot:
             self.is_bot_running: bool = True
             None if getattr(PARSE_ARGS, 'test', False) and is_production_environment() else await self.send_message_to_bot(text='/start')  # @formatter:off
             return _('🤖「Bot」started successfully ({bot_notice_state}).').format(
-                bot_notice_state=BotButton.CLOSE_NOTICE if self.gc.config.get(
-                    BotCallbackText.NOTICE) else BotButton.OPEN_NOTICE
+                bot_notice_state=_(BotButton.CLOSE_NOTICE) if self.gc.config.get(
+                    BotCallbackText.NOTICE) else _(BotButton.OPEN_NOTICE)
             )
         except AccessTokenInvalid as e:
             self.is_bot_running: bool = False
@@ -2212,6 +2219,15 @@ class Bot:
             self.is_bot_running: bool = False
             log.error(_('Bot failed to start due to "{error}"').format(error=e))
             return _('🤖 「bot」 failed to start due to "{error}"').format(error=e)
+
+    async def refresh_bot_commands(self) -> None:
+        """按当前界面语言刷新Telegram命令菜单。"""
+        if not self.is_bot_running or self.bot is None:
+            return
+        try:
+            await self.bot.set_bot_commands(self.COMMANDS)
+        except Exception as e:
+            log.warning(_('Failed to refresh bot commands due to "{error}"').format(error=e))
 
     async def send_message_to_bot(self, text: str, catch: bool = False):
         try:
@@ -2234,9 +2250,9 @@ class Bot:
             invalid_link: set
     ) -> list:
         n = '\n'
-        right_msg = f'{BotMessage.RIGHT}{n.join(sorted(right_link))}' if right_link else ''
+        right_msg = f'{_(BotMessage.RIGHT)}{n.join(sorted(right_link))}' if right_link else ''
         invalid_msg = _('{invalid}{links}{newline}(see the terminal for details)').format(
-            invalid=BotMessage.INVALID,
+            invalid=_(BotMessage.INVALID),
             links=n.join(sorted(invalid_link)),
             newline=n
         ) if invalid_link else ''
@@ -2337,17 +2353,17 @@ class KeyboardButton:
         buttons = [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.EXPORT_TABLE,
+                    text=_(BotButton.EXPORT_TABLE),
                     callback_data=export_callback_data
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RESELECT,
+                    text=_(BotButton.RESELECT),
                     callback_data=BotCallbackText.BACK_TABLE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.HELP_PAGE,
+                    text=_(BotButton.HELP_PAGE),
                     callback_data=BotCallbackText.BACK_HELP
                 )
             ])
@@ -2382,44 +2398,44 @@ class KeyboardButton:
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=BotButton.SETTING,
+                            text=_(BotButton.SETTING),
                             size=2
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_NOTICE if global_config.get(
-                                    BotCallbackText.NOTICE) else BotButton.OPEN_NOTICE,
+                                text=_(BotButton.CLOSE_NOTICE) if global_config.get(
+                                    BotCallbackText.NOTICE) else _(BotButton.OPEN_NOTICE),
                                 callback_data=BotCallbackText.NOTICE
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.EXPORT_TABLE_SETTING,
+                                text=_(BotButton.EXPORT_TABLE_SETTING),
                                 callback_data=BotCallbackText.EXPORT_TABLE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_EXIT_SHUTDOWN if user_config.get(
-                                    'is_shutdown') else BotButton.OPEN_EXIT_SHUTDOWN,
+                                text=_(BotButton.CLOSE_EXIT_SHUTDOWN) if user_config.get(
+                                    'is_shutdown') else _(BotButton.OPEN_EXIT_SHUTDOWN),
                                 callback_data=BotCallbackText.SHUTDOWN
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.FORWARD_SETTING,
+                                text=_(BotButton.FORWARD_SETTING),
                                 callback_data=BotCallbackText.FORWARD_SETTING
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.DOWNLOAD_SETTING,
+                                text=_(BotButton.DOWNLOAD_SETTING),
                                 callback_data=BotCallbackText.DOWNLOAD_SETTING
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.UPLOAD_SETTING,
+                                text=_(BotButton.UPLOAD_SETTING),
                                 callback_data=BotCallbackText.UPLOAD_SETTING
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.HELP_PAGE,
+                                text=_(BotButton.HELP_PAGE),
                                 callback_data=BotCallbackText.BACK_HELP
                             )
                         ])
@@ -2443,24 +2459,24 @@ class KeyboardButton:
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=BotButton.UPLOAD_SETTING,
+                            text=_(BotButton.UPLOAD_SETTING),
                             size=2
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_UPLOAD_DOWNLOAD if global_config.get('upload').get(
-                                    'download_upload') else BotButton.OPEN_UPLOAD_DOWNLOAD,
+                                text=_(BotButton.CLOSE_UPLOAD_DOWNLOAD) if global_config.get('upload').get(
+                                    'download_upload') else _(BotButton.OPEN_UPLOAD_DOWNLOAD),
                                 callback_data=BotCallbackText.UPLOAD_DOWNLOAD
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_UPLOAD_DOWNLOAD_DELETE if global_config.get('upload').get(
-                                    'delete') else BotButton.OPEN_UPLOAD_DOWNLOAD_DELETE,
+                                text=_(BotButton.CLOSE_UPLOAD_DOWNLOAD_DELETE) if global_config.get('upload').get(
+                                    'delete') else _(BotButton.OPEN_UPLOAD_DOWNLOAD_DELETE),
                                 callback_data=BotCallbackText.UPLOAD_DOWNLOAD_DELETE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.RETURN,
+                                text=_(BotButton.RETURN),
                                 callback_data=BotCallbackText.SETTING
                             )
                         ])
@@ -2480,60 +2496,60 @@ class KeyboardButton:
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=BotButton.DOWNLOAD_SETTING,
+                            text=_(BotButton.DOWNLOAD_SETTING),
                             size=2
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VIDEO_ON if DownloadType.VIDEO in user_config.get(
-                                    'download_type') else BotButton.VIDEO_OFF,
+                                text=_(BotButton.VIDEO_ON) if DownloadType.VIDEO in user_config.get(
+                                    'download_type') else _(BotButton.VIDEO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_VIDEO
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.PHOTO_ON if DownloadType.PHOTO in user_config.get(
-                                    'download_type') else BotButton.PHOTO_OFF,
+                                text=_(BotButton.PHOTO_ON) if DownloadType.PHOTO in user_config.get(
+                                    'download_type') else _(BotButton.PHOTO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_PHOTO
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.AUDIO_ON if DownloadType.AUDIO in user_config.get(
-                                    'download_type') else BotButton.AUDIO_OFF,
+                                text=_(BotButton.AUDIO_ON) if DownloadType.AUDIO in user_config.get(
+                                    'download_type') else _(BotButton.AUDIO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_AUDIO
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VOICE_ON if DownloadType.VOICE in user_config.get(
-                                    'download_type') else BotButton.VOICE_OFF,
+                                text=_(BotButton.VOICE_ON) if DownloadType.VOICE in user_config.get(
+                                    'download_type') else _(BotButton.VOICE_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_VOICE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.ANIMATION_ON if DownloadType.ANIMATION in user_config.get(
-                                    'download_type') else BotButton.ANIMATION_OFF,
+                                text=_(BotButton.ANIMATION_ON) if DownloadType.ANIMATION in user_config.get(
+                                    'download_type') else _(BotButton.ANIMATION_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_ANIMATION
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.DOCUMENT_ON if DownloadType.DOCUMENT in user_config.get(
-                                    'download_type') else BotButton.DOCUMENT_OFF,
+                                text=_(BotButton.DOCUMENT_ON) if DownloadType.DOCUMENT in user_config.get(
+                                    'download_type') else _(BotButton.DOCUMENT_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_DOCUMENT
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VIDEO_NOTE_ON if DownloadType.VIDEO_NOTE in user_config.get(
-                                    'download_type') else BotButton.VIDEO_NOTE_OFF,
+                                text=_(BotButton.VIDEO_NOTE_ON) if DownloadType.VIDEO_NOTE in user_config.get(
+                                    'download_type') else _(BotButton.VIDEO_NOTE_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_VIDEO_NOTE
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.LIVE_PHOTO_ON if DownloadType.LIVE_PHOTO in user_config.get(
-                                    'download_type') else BotButton.LIVE_PHOTO_OFF,
+                                text=_(BotButton.LIVE_PHOTO_ON) if DownloadType.LIVE_PHOTO in user_config.get(
+                                    'download_type') else _(BotButton.LIVE_PHOTO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_DOWNLOAD_LIVE_PHOTO
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.RETURN,
+                                text=_(BotButton.RETURN),
                                 callback_data=BotCallbackText.SETTING
                             )
                         ])
@@ -2553,67 +2569,67 @@ class KeyboardButton:
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=BotButton.FORWARD_SETTING,
+                            text=_(BotButton.FORWARD_SETTING),
                             size=2
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VIDEO_ON if global_config.get('forward_type').get(
-                                    'video') else BotButton.VIDEO_OFF,
+                                text=_(BotButton.VIDEO_ON) if global_config.get('forward_type').get(
+                                    'video') else _(BotButton.VIDEO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_VIDEO
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.PHOTO_ON if global_config.get('forward_type').get(
-                                    'photo') else BotButton.PHOTO_OFF,
+                                text=_(BotButton.PHOTO_ON) if global_config.get('forward_type').get(
+                                    'photo') else _(BotButton.PHOTO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_PHOTO
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.AUDIO_ON if global_config.get('forward_type').get(
-                                    'audio') else BotButton.AUDIO_OFF,
+                                text=_(BotButton.AUDIO_ON) if global_config.get('forward_type').get(
+                                    'audio') else _(BotButton.AUDIO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_AUDIO
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VOICE_ON if global_config.get('forward_type').get(
-                                    'voice') else BotButton.VOICE_OFF,
+                                text=_(BotButton.VOICE_ON) if global_config.get('forward_type').get(
+                                    'voice') else _(BotButton.VOICE_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_VOICE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.ANIMATION_ON if global_config.get('forward_type').get(
-                                    'animation') else BotButton.ANIMATION_OFF,
+                                text=_(BotButton.ANIMATION_ON) if global_config.get('forward_type').get(
+                                    'animation') else _(BotButton.ANIMATION_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_ANIMATION
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.DOCUMENT_ON if global_config.get('forward_type').get(
-                                    'document') else BotButton.DOCUMENT_OFF,
+                                text=_(BotButton.DOCUMENT_ON) if global_config.get('forward_type').get(
+                                    'document') else _(BotButton.DOCUMENT_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_DOCUMENT
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.TEXT_ON if global_config.get('forward_type').get(
-                                    'text') else BotButton.TEXT_OFF,
+                                text=_(BotButton.TEXT_ON) if global_config.get('forward_type').get(
+                                    'text') else _(BotButton.TEXT_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_TEXT
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.VIDEO_NOTE_ON if global_config.get('forward_type').get(
-                                    'video_note') else BotButton.VIDEO_NOTE_OFF,
+                                text=_(BotButton.VIDEO_NOTE_ON) if global_config.get('forward_type').get(
+                                    'video_note') else _(BotButton.VIDEO_NOTE_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_VIDEO_NOTE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.LIVE_PHOTO_ON if global_config.get('forward_type').get(
-                                    'live_photo') else BotButton.LIVE_PHOTO_OFF,
+                                text=_(BotButton.LIVE_PHOTO_ON) if global_config.get('forward_type').get(
+                                    'live_photo') else _(BotButton.LIVE_PHOTO_OFF),
                                 callback_data=BotCallbackText.TOGGLE_FORWARD_LIVE_PHOTO
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.RETURN,
+                                text=_(BotButton.RETURN),
                                 callback_data=BotCallbackText.SETTING
                             )
                         ])
@@ -2631,55 +2647,55 @@ class KeyboardButton:
         return [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.VIDEO_ON if
-                    getattr(filter_config['download_type'], DownloadType.VIDEO) else BotButton.VIDEO_OFF,
+                    text=_(BotButton.VIDEO_ON) if
+                    getattr(filter_config['download_type'], DownloadType.VIDEO) else _(BotButton.VIDEO_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VIDEO
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.PHOTO_ON if
-                    getattr(filter_config['download_type'], DownloadType.PHOTO) else BotButton.PHOTO_OFF,
+                    text=_(BotButton.PHOTO_ON) if
+                    getattr(filter_config['download_type'], DownloadType.PHOTO) else _(BotButton.PHOTO_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_PHOTO
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.AUDIO_ON if
-                    getattr(filter_config['download_type'], DownloadType.AUDIO) else BotButton.AUDIO_OFF,
+                    text=_(BotButton.AUDIO_ON) if
+                    getattr(filter_config['download_type'], DownloadType.AUDIO) else _(BotButton.AUDIO_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_AUDIO
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.VOICE_ON if
-                    getattr(filter_config['download_type'], DownloadType.VOICE) else BotButton.VOICE_OFF,
+                    text=_(BotButton.VOICE_ON) if
+                    getattr(filter_config['download_type'], DownloadType.VOICE) else _(BotButton.VOICE_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VOICE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.ANIMATION_ON if
-                    getattr(filter_config['download_type'], DownloadType.ANIMATION) else BotButton.ANIMATION_OFF,
+                    text=_(BotButton.ANIMATION_ON) if
+                    getattr(filter_config['download_type'], DownloadType.ANIMATION) else _(BotButton.ANIMATION_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_ANIMATION
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.DOCUMENT_ON if
-                    getattr(filter_config['download_type'], DownloadType.DOCUMENT) else BotButton.DOCUMENT_OFF,
+                    text=_(BotButton.DOCUMENT_ON) if
+                    getattr(filter_config['download_type'], DownloadType.DOCUMENT) else _(BotButton.DOCUMENT_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_DOCUMENT
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.VIDEO_NOTE_ON if
-                    getattr(filter_config['download_type'], DownloadType.VIDEO_NOTE) else BotButton.VIDEO_NOTE_OFF,
+                    text=_(BotButton.VIDEO_NOTE_ON) if
+                    getattr(filter_config['download_type'], DownloadType.VIDEO_NOTE) else _(BotButton.VIDEO_NOTE_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_VIDEO_NOTE
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.LIVE_PHOTO_ON if
-                    getattr(filter_config['download_type'], DownloadType.LIVE_PHOTO) else BotButton.LIVE_PHOTO_OFF,
+                    text=_(BotButton.LIVE_PHOTO_ON) if
+                    getattr(filter_config['download_type'], DownloadType.LIVE_PHOTO) else _(BotButton.LIVE_PHOTO_OFF),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_DTYPE_LIVE_PHOTO
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RETURN,
+                    text=_(BotButton.RETURN),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_FILTER
                 )
             ])
@@ -2695,31 +2711,31 @@ class KeyboardButton:
                 rich_message=pyrogram.types.InputRichMessage(
                     blocks=[
                         pyrogram.types.InputRichBlockSectionHeading(
-                            text=BotButton.EXPORT_TABLE_SETTING,
+                            text=_(BotButton.EXPORT_TABLE_SETTING),
                             size=2
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_LINK_TABLE if config.get(
-                                    'export_table').get('link') else BotButton.OPEN_LINK_TABLE,
+                                text=_(BotButton.CLOSE_LINK_TABLE) if config.get(
+                                    'export_table').get('link') else _(BotButton.OPEN_LINK_TABLE),
                                 callback_data=BotCallbackText.TOGGLE_LINK_TABLE
                             ),
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_COUNT_TABLE if config.get(
-                                    'export_table').get('count') else BotButton.OPEN_COUNT_TABLE,
+                                text=_(BotButton.CLOSE_COUNT_TABLE) if config.get(
+                                    'export_table').get('count') else _(BotButton.OPEN_COUNT_TABLE),
                                 callback_data=BotCallbackText.TOGGLE_COUNT_TABLE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.CLOSE_UPLOAD_TABLE if config.get(
-                                    'export_table').get('upload') else BotButton.OPEN_UPLOAD_TABLE,
+                                text=_(BotButton.CLOSE_UPLOAD_TABLE) if config.get(
+                                    'export_table').get('upload') else _(BotButton.OPEN_UPLOAD_TABLE),
                                 callback_data=BotCallbackText.TOGGLE_UPLOAD_TABLE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.RETURN,
+                                text=_(BotButton.RETURN),
                                 callback_data=BotCallbackText.SETTING
                             )
                         ])
@@ -2766,13 +2782,13 @@ class KeyboardButton:
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.RESELECT,
+                                text=_(BotButton.RESELECT),
                                 callback_data=BotCallbackText.BACK_TABLE
                             )
                         ]),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.HELP_PAGE,
+                                text=_(BotButton.HELP_PAGE),
                                 callback_data=BotCallbackText.BACK_HELP
                             )
                         ])
@@ -2793,7 +2809,7 @@ class KeyboardButton:
                         ),
                         pyrogram.types.InputRichBlockButtons(buttons=[
                             pyrogram.types.RichMessageButton(
-                                text=BotButton.TASK_ASSIGN,
+                                text=_(BotButton.TASK_ASSIGN),
                                 callback_data=BotCallbackText.NULL
                             )
                         ])
@@ -2809,11 +2825,11 @@ class KeyboardButton:
         return [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    BotButton.DOWNLOAD,
+                    _(BotButton.DOWNLOAD),
                     callback_data=BotCallbackText.DOWNLOAD
                 ),
                 pyrogram.types.RichMessageButton(
-                    BotButton.DOWNLOAD_UPLOAD,
+                    _(BotButton.DOWNLOAD_UPLOAD),
                     callback_data=BotCallbackText.DOWNLOAD_UPLOAD
                 )
             ])
@@ -2838,7 +2854,7 @@ class KeyboardButton:
         topic_row = [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.TOPIC_SETTING,
+                    text=_(BotButton.TOPIC_SETTING),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_TOPIC_FILTER
                 )
             ])
@@ -2846,33 +2862,33 @@ class KeyboardButton:
         return [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.DATE_RANGE_SETTING,
+                    text=_(BotButton.DATE_RANGE_SETTING),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.DOWNLOAD_DTYPE_SETTING,
+                    text=_(BotButton.DOWNLOAD_DTYPE_SETTING),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_DTYPE_FILTER
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.KEYWORD_FILTER_SETTING,
+                    text=_(BotButton.KEYWORD_FILTER_SETTING),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_KEYWORD_FILTER
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.INCLUDE_COMMENT if include_comment else BotButton.EXCLUDE_COMMENT,
+                    text=_(BotButton.INCLUDE_COMMENT) if include_comment else _(BotButton.EXCLUDE_COMMENT),
                     callback_data=BotCallbackText.TOGGLE_DOWNLOAD_CHAT_COMMENT
                 )
             ]),
             *topic_row,
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.EXECUTE_TASK,
+                    text=_(BotButton.EXECUTE_TASK),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_ID,
                     style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_TASK,
+                    text=_(BotButton.CANCEL_TASK),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -2921,9 +2937,9 @@ class KeyboardButton:
             keyboard.append(
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.ENABLE_ALL if only_one_enabled else _(
+                        text=_(BotButton.ENABLE_ALL) if only_one_enabled else _(
                             '{disable_all} (but keep the topic with id 1)').format(
-                            disable_all=BotButton.DISABLE_ALL
+                            disable_all=_(BotButton.DISABLE_ALL)
                         ),
                         callback_data=(BotCallbackText.TOPIC_ENABLE_ALL if only_one_enabled
                                        else BotCallbackText.TOPIC_DISABLE_ALL)
@@ -2934,16 +2950,16 @@ class KeyboardButton:
             keyboard.append(
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.TOPIC_PREV_PAGE,
+                        text=_(BotButton.TOPIC_PREV_PAGE),
                         # 第一页点上一页循环到最后一页,避免停在原地无反馈。
                         callback_data=f'{BotCallbackPrefix.TOPIC_PAGE}{page - 1 if page > 1 else total_pages}'
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.TOPIC_PAGE_INFO.format(page=page, total=total_pages),
+                        text=_(BotButton.TOPIC_PAGE_INFO).format(page=page, total=total_pages),
                         callback_data=f'{BotCallbackPrefix.TOPIC_RANGE}1_{total_pages}'
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.TOPIC_NEXT_PAGE,
+                        text=_(BotButton.TOPIC_NEXT_PAGE),
                         # 最后一页点下一页循环到第一页,避免停在原地无反馈。
                         callback_data=f'{BotCallbackPrefix.TOPIC_PAGE}{page + 1 if page < total_pages else 1}'
                     )
@@ -2952,7 +2968,7 @@ class KeyboardButton:
         keyboard.append(
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RETURN,
+                    text=_(BotButton.RETURN),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_FILTER
                 )
             ])
@@ -3016,13 +3032,13 @@ class KeyboardButton:
         if start > 1 or end < total_pages:
             footer.append(
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.TOPIC_BACK_TO_TOP,
+                    text=_(BotButton.TOPIC_BACK_TO_TOP),
                     callback_data=f'{BotCallbackPrefix.TOPIC_RANGE}1_{total_pages}'
                 )
             )
         footer.append(
             pyrogram.types.RichMessageButton(
-                text=BotButton.RETURN,
+                text=_(BotButton.RETURN),
                 callback_data=BotCallbackText.DOWNLOAD_CHAT_TOPIC_FILTER
             )
         )
@@ -3034,17 +3050,17 @@ class KeyboardButton:
         return [
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.SELECT_START_DATE,
+                    text=_(BotButton.SELECT_START_DATE),
                     callback_data=BotCallbackText.FILTER_START_DATE
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.SELECT_END_DATE,
+                    text=_(BotButton.SELECT_END_DATE),
                     callback_data=BotCallbackText.FILTER_END_DATE
                 )
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RETURN,
+                    text=_(BotButton.RETURN),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_FILTER
                 )
             ])
@@ -3111,12 +3127,12 @@ class KeyboardButton:
         keyboard.append(
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CONFIRM_AND_RETURN,
+                    text=_(BotButton.CONFIRM_AND_RETURN),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER,
                     style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_AND_RETURN,
+                    text=_(BotButton.CANCEL_AND_RETURN),
                     callback_data=f'{BotCallbackText.CANCEL_AND_RETURN}_{_dtype}',
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -3186,12 +3202,12 @@ class KeyboardButton:
         keyboard.append(
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RETURN,
+                    text=_(BotButton.RETURN),
                     # 返回始终回到选中的年份,翻页不会改变它。
                     callback_data=f'set_year_{_dtype}_{selected_year}_{month}'
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_TASK,
+                    text=_(BotButton.CANCEL_TASK),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -3251,12 +3267,12 @@ class KeyboardButton:
         keyboard.append(
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.RETURN,
+                    text=_(BotButton.RETURN),
                     # 返回回到年份选择,并沿用当前选中的年份与月份。
                     callback_data=f'{BotCallbackPrefix.SELECT_YEAR}{_dtype}_{year}_{month}_{year}'
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_TASK,
+                    text=_(BotButton.CANCEL_TASK),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_ID_CANCEL,
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -3346,12 +3362,12 @@ class KeyboardButton:
             ]),
             pyrogram.types.InputRichBlockButtons(buttons=[
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CONFIRM_AND_RETURN,
+                    text=_(BotButton.CONFIRM_AND_RETURN),
                     callback_data=BotCallbackText.DOWNLOAD_CHAT_DATE_FILTER,
                     style=pyrogram.enums.ButtonStyle.SUCCESS
                 ),
                 pyrogram.types.RichMessageButton(
-                    text=BotButton.CANCEL_AND_RETURN,
+                    text=_(BotButton.CANCEL_AND_RETURN),
                     callback_data=f'{BotCallbackText.CANCEL_AND_RETURN}_{_dtype}',
                     style=pyrogram.enums.ButtonStyle.DANGER
                 )
@@ -3372,18 +3388,18 @@ class KeyboardButton:
             keyword_buttons = [
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.INPUT_KEYWORD,
+                        text=_(BotButton.INPUT_KEYWORD),
                         callback_data=BotCallbackText.NULL
                     )
                 ]),
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CONFIRM_KEYWORD,
+                        text=_(BotButton.CONFIRM_KEYWORD),
                         callback_data=BotCallbackText.CONFIRM_KEYWORD,
                         style=pyrogram.enums.ButtonStyle.SUCCESS
                     ),
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.CANCEL,
+                        text=_(BotButton.CANCEL),
                         callback_data=BotCallbackText.CANCEL_KEYWORD_INPUT,
                         style=pyrogram.enums.ButtonStyle.DANGER
                     )
@@ -3393,30 +3409,30 @@ class KeyboardButton:
             keyword_buttons = [
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.INPUT_KEYWORD,
+                        text=_(BotButton.INPUT_KEYWORD),
                         callback_data=BotCallbackText.NULL
                     )
                 ]),
                 pyrogram.types.InputRichBlockButtons(buttons=[
                     pyrogram.types.RichMessageButton(
-                        text=BotButton.RETURN,
+                        text=_(BotButton.RETURN),
                         callback_data=BotCallbackText.CANCEL_KEYWORD_INPUT
                     )
                 ])
             ]
         keyword_buttons.insert(1, pyrogram.types.InputRichBlockButtons(buttons=[
             pyrogram.types.RichMessageButton(
-                text=BotButton.MATCH_CAPTION if match_caption else BotButton.NOT_MATCH_CAPTION,
+                text=_(BotButton.MATCH_CAPTION) if match_caption else _(BotButton.NOT_MATCH_CAPTION),
                 callback_data=BotCallbackText.TOGGLE_MATCH_CAPTION
             ),
             pyrogram.types.RichMessageButton(
-                text=BotButton.MATCH_FILE_NAME if match_file_name else BotButton.NOT_MATCH_FILE_NAME,
+                text=_(BotButton.MATCH_FILE_NAME) if match_file_name else _(BotButton.NOT_MATCH_FILE_NAME),
                 callback_data=BotCallbackText.TOGGLE_MATCH_FILE_NAME
             )
         ]))
         keyword_buttons.insert(2, pyrogram.types.InputRichBlockButtons(buttons=[
             pyrogram.types.RichMessageButton(
-                text=BotButton.CASE_SENSITIVE if case_sensitive else BotButton.NOT_CASE_SENSITIVE,
+                text=_(BotButton.CASE_SENSITIVE) if case_sensitive else _(BotButton.NOT_CASE_SENSITIVE),
                 callback_data=BotCallbackText.TOGGLE_CASE_SENSITIVE
             )
         ]))
@@ -3651,7 +3667,7 @@ class AddAuthHandler(CallbackHandler):
                             size=3
                         ),
                         *KeyboardButton.single_button(
-                            text=BotButton.CANCEL,
+                            text=_(BotButton.CANCEL),
                             callback_data=BotCallbackText.CANCEL_AUTH_INPUT
                         )
                     ],
@@ -4105,7 +4121,7 @@ class ListenRemoveHandler(CallbackHandler):
                                 text=rich_text(link)
                             ),
                             *KeyboardButton.single_button(
-                                text=BotButton.ALREADY_REMOVE, callback_data=BotCallbackText.NULL
+                                text=_(BotButton.ALREADY_REMOVE), callback_data=BotCallbackText.NULL
                             )
                         ],
                         skip_entity_detection=True
@@ -4138,7 +4154,7 @@ class ListenRemoveHandler(CallbackHandler):
                             text=rich_text(' ➡️ '.join(m))
                         ),
                         *KeyboardButton.single_button(
-                            text=BotButton.ALREADY_REMOVE, callback_data=BotCallbackText.NULL
+                            text=_(BotButton.ALREADY_REMOVE), callback_data=BotCallbackText.NULL
                         )
                     ],
                     skip_entity_detection=True
@@ -4252,7 +4268,7 @@ class DownloadChatHandler(CallbackHandler):
                                 text=rich_text(extract_message_text(query.message))
                             ),
                             *kb.single_button(
-                                text=BotButton.TASK_CANCEL,
+                                text=_(BotButton.TASK_CANCEL),
                                 callback_data=BotCallbackText.NULL
                             )
                         ],
@@ -5055,7 +5071,7 @@ class MenuButtonHandler(CallbackHandler):
                     rich_message=pyrogram.types.InputRichMessage(
                         blocks=[
                             pyrogram.types.InputRichBlockSectionHeading(
-                                text=BotButton.DOWNLOAD_MENU_TITLE,
+                                text=_(BotButton.DOWNLOAD_MENU_TITLE),
                                 size=2
                             ),
                             *downloader.menu_keyboard('download')
@@ -5072,7 +5088,7 @@ class MenuButtonHandler(CallbackHandler):
                     rich_message=pyrogram.types.InputRichMessage(
                         blocks=[
                             pyrogram.types.InputRichBlockSectionHeading(
-                                text=BotButton.LISTEN_MENU_TITLE,
+                                text=_(BotButton.LISTEN_MENU_TITLE),
                                 size=2
                             ),
                             *downloader.menu_keyboard('listen')
@@ -5089,7 +5105,7 @@ class MenuButtonHandler(CallbackHandler):
                     rich_message=pyrogram.types.InputRichMessage(
                         blocks=[
                             pyrogram.types.InputRichBlockSectionHeading(
-                                text=BotButton.UPLOAD_MENU_TITLE,
+                                text=_(BotButton.UPLOAD_MENU_TITLE),
                                 size=2
                             ),
                             *downloader.menu_keyboard('upload')

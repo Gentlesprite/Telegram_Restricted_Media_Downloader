@@ -5,7 +5,6 @@
 # File:parser.py
 import argparse
 
-from trmd.language import _
 from trmd import (
     console,
     VERSION_SEMVER,

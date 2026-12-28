@@ -3,6 +3,7 @@
 function applyI18n() {
     document.getElementById('statusText').textContent = _('Idle · Waiting for tasks');
     document.querySelector('#btnPause .btn-label').textContent = _('Pause');
+    document.querySelector('#btnLanguage .btn-label').textContent = nextLanguage() === 'zh_CN' ? '中文' : 'English';
     document.getElementById('offline').textContent = _('Disconnected from TRMD. Please check whether TRMD is still running.');
 
     document.getElementById('linkProxySeller').innerHTML = '<span class="btn-emoji">🛒</span>' + _('Buy proxy');
@@ -3155,6 +3156,38 @@ async function removeListener(kind, link) {
     refresh();  // 移除后立即刷新,无需等待下一次轮询。
 }
 
+function nextLanguage() {
+    return i18next.language === 'zh_CN' ? 'en_US' : 'zh_CN';
+}
+
+function onLanguageChanged() {
+    applyI18nAndRender();  // 先按新语言重绘静态文案与已缓存数据,不等后端进度请求。
+    refresh(true).then(function () {
+        applyI18nAndRender();
+        if (currentSection === 'storage') {
+            refreshStorage();
+        }
+    });
+}
+
+async function setLanguage(language) {
+    try {
+        var res = await fetch('/api/language', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({language: language})
+        });
+        var data = await res.json();
+        if (!data.status) {
+            window.alert(_('Operation failed due to "{error}"').replace('{error}', data.e_code || _('Unknown error.')));
+            return;
+        }
+        await i18next.changeLanguage(data.language || language);
+    } catch (e) {
+        window.alert(_('Operation failed due to "{error}"').replace('{error}', _('Unable to connect to the program')));
+    }
+}
+
 async function setPause(paused) {
     try {
         var res = await fetch('/api/pause', {
@@ -3810,6 +3843,16 @@ function bindSections() {
             switchSection(this.getAttribute('data-section'));
         };
     }
+}
+
+function bindLanguage() {
+    var btn = document.getElementById('btnLanguage');
+    if (!btn) {
+        return;
+    }
+    btn.onclick = function () {
+        setLanguage(nextLanguage());
+    };
 }
 
 function bindPause() {
@@ -4622,6 +4665,10 @@ applyNoticeTab();  // 按保存的选项刷新高亮,此时尚未拉取数据,�
 document.getElementById('toggleDownload').onclick = toggleDownloadAll;
 document.getElementById('toggleUpload').onclick = toggleUploadAll;
 initCols();  // 恢复上次的列宽并生成拖拽分隔条。
+bindLanguage();  // 绑定顶栏语言切换按钮。
+i18nReady.then(function () {
+    i18next.on('languageChanged', onLanguageChanged);  // 首次就绪后再监听,避免初始加载触发重复刷新。
+});
 bindPause();  // 绑定全局暂停/恢复按钮。
 bindCancelDownload();  // 绑定取消下载按钮(顶层、内层、最内层)。
 bindCancelUpload();  // 绑定取消上传按钮(频道、单文件)。

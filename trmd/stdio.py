@@ -45,7 +45,6 @@ from trmd import (
     VERSION_WITH_COMMIT
 )
 from trmd.remote import rc
-from trmd.language import _
 from trmd.utils import (
     is_docker,
     check_update,
@@ -885,10 +884,10 @@ class ConnectionStatus:
     _displayed_message: str = ''
     _render_token: int = 0
     _logger_installed: bool = False
-    NORMAL: tuple = ('✓', '#B1DB74', _('Connection normal'))
-    RECONNECT: tuple = ('↻', '#FFB579', _('Reconnecting'))
-    FLOOD: tuple = ('◉', '#FF4689', _('Waiting'))
-    FAILURE: tuple = ('✕', '#FF7979', _('Connection abnormal'))
+    NORMAL: tuple = ('✓', '#B1DB74', 'Connection normal')
+    RECONNECT: tuple = ('↻', '#FFB579', 'Reconnecting')
+    FLOOD: tuple = ('◉', '#FF4689', 'Waiting')
+    FAILURE: tuple = ('✕', '#FF7979', 'Connection abnormal')
     BUSY_DELAY: float = 1
     CONNECTED_GRACE: float = 1
 
@@ -931,7 +930,7 @@ class ConnectionStatus:
             glyph, style, text = cls.FLOOD
         else:
             glyph, style, text = cls.NORMAL
-        return Text.assemble((glyph, style), (f' {text}', style))
+        return Text.assemble((glyph, style), (f' {_(text)}', style))
 
     @classmethod
     def get_status(cls) -> str:
@@ -953,8 +952,8 @@ class ConnectionStatus:
                 glyph, style, text = cls.NORMAL
                 msg = ''
         if msg:
-            return f'{glyph} {text} • {msg}'
-        return f'{glyph} {text}'
+            return f'{glyph} {_(text)} • {msg}'
+        return f'{glyph} {_(text)}'
 
     @classmethod
     def _set_connected(cls) -> None:

@@ -20,7 +20,6 @@ from trmd import (
     SOFTWARE_SHORT_NAME,
     VERSION_WITH_COMMIT
 )
-from trmd.language import _
 from trmd.config import UserConfig
 from trmd.stdio import StatisticalTable
 from trmd.client import TRMDClient

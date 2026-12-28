@@ -27,7 +27,6 @@ from trmd import (
 )
 from trmd.parser import PARSE_ARGS
 from trmd.language import (
-    _,
     lang,
     Language
 )

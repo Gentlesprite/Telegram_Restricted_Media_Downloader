@@ -41,7 +41,6 @@ from urllib.parse import (
 from pyrogram.types.messages_and_media import ReplyParameters
 from pyrogram.errors.exceptions.bad_request_400 import MsgIdInvalid
 
-from trmd.language import _
 from trmd import (
     log,
     __update_date__,

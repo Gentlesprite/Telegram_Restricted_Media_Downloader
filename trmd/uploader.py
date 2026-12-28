@@ -37,7 +37,6 @@ from trmd import (
     log,
     console
 )
-from trmd.language import _
 from trmd.task import UploadTask
 from trmd.enums import UploadStatus
 from trmd.path_tool import get_mime_from_extension

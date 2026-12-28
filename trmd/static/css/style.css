@@ -172,10 +172,28 @@ body {
 }
 
 /* 顶栏元素统一用 order 控制排列:宽屏品牌区居左、操作按钮居右;窄屏媒体查询再重排。 */
-#btnPause { order: 2; margin-left: auto; }
-#linkProxySeller { order: 3; text-decoration: none; }  /* <a>标签需清除默认下划线,与相邻按钮视觉一致。 */
-#supportBtn { order: 4; }
-#menuWrap { order: 5; }
+#btnLanguage {
+    order: 2;
+    margin-left: auto;
+}
+
+#btnPause {
+    order: 3;
+}
+
+#linkProxySeller {
+    order: 4;
+    text-decoration: none;
+}
+
+/* <a>标签需清除默认下划线,与相邻按钮视觉一致。 */
+#supportBtn {
+    order: 5;
+}
+
+#menuWrap {
+    order: 6;
+}
 
 .logo {
     position: relative;
@@ -323,7 +341,7 @@ body.paused .logo:hover {
 }
 
 /* 顶栏按钮复用左侧栏项的视觉样式,只保留横向图标排布与紧凑尺寸。
-   顶栏四个按钮统一锁高32px,字号与内边距不能照搬左侧栏项,否则会撑破顶栏;
+   顶栏按钮统一锁高32px,字号与内边距不能照搬左侧栏项,否则会撑破顶栏;
    不锁高时emoji字形行高差会让按钮高低不齐。 */
 .support-btn {
     display: inline-flex;
@@ -372,6 +390,15 @@ body.paused .logo:hover {
    行盒高度差 1px、进而撑动顶栏高度、把下方卡片顶下去。 */
 #btnPause {
     min-width: 90px;
+    height: 32px;
+    box-sizing: border-box;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* 语言切换按钮两态标签长短不同,固定最小宽度并居中,避免切换时相邻按钮横向位移。 */
+#btnLanguage {
+    min-width: 100px;
     height: 32px;
     box-sizing: border-box;
     justify-content: center;
@@ -2093,7 +2120,7 @@ body.resizing {
     }
 }
 
-/* 窄屏:暂停与支持作者一起在 TRMD 下方第二行并排,☰ 用绝对定位钉死在右上角,
+/* 窄屏:语言切换、暂停与支持作者一起在 TRMD 下方第二行并排,☰ 用绝对定位钉死在右上角,
    无论多窄都不会被挤到左侧(避免极窄时回绕到第二行并跑到按钮左边)。 */
 @media (max-width: 600px) {
     .topbar {
@@ -2113,18 +2140,23 @@ body.resizing {
         right: 0;  /* 永远钉在右上角,极窄时也不会跑到左侧。 */
     }
 
-    #btnPause {
+    #btnLanguage {
         order: 2;
-        margin-left: 0;  /* 取消基础自动外边距,留在第二行。 */
+        margin-left: 0; /* 取消基础自动外边距,留在第二行。 */
     }
 
-    #linkProxySeller {
+    #btnPause {
         order: 3;
         margin-left: 0;  /* 取消基础自动外边距,留在第二行。 */
     }
 
-    #supportBtn {
+    #linkProxySeller {
         order: 4;
+        margin-left: 0;  /* 取消基础自动外边距,留在第二行。 */
+    }
+
+    #supportBtn {
+        order: 5;
         margin-left: 0;
     }
 }

@@ -21,10 +21,7 @@ from trmd import (
     GLOBAL_CONFIG_NAME,
     GLOBAL_CONFIG_PATH
 )
-from trmd.language import (
-    _,
-    lang
-)
+from trmd.language import lang
 from trmd.parser import PARSE_ARGS
 from trmd.stdio import MetaData
 from trmd.path_tool import gen_backup_config

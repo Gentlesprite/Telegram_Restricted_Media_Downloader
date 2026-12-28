@@ -398,6 +398,8 @@
   "TRMD not running, cannot pause.": "TRMD未运行,无法暂停。",
   "TRMD not running, cannot cancel tasks.": "TRMD未运行,无法取消任务。",
   "Web panel not linked to TRMD.": "网页面板未关联TRMD。",
+  "Unsupported language.": "不支持的语言。",
+  "Failed to refresh bot commands due to \"{error}\"": "刷新机器人命令失败,原因:\"{error}\"",
   "Config not loaded, cannot pause.": "配置未加载,无法暂停。",
   "Remove listener timed out, please retry later.": "移除监听超时,请稍后重试。",
   "TRMD not running, cannot remove listener.": "TRMD未运行,无法移除监听。",
