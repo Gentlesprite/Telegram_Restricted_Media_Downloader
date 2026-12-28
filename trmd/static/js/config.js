@@ -165,6 +165,10 @@ function wzInit() {
     document.addEventListener('click', wzClosePrefix);
     wzBindSchemeSelect();
     wzBindErrorClear();
+    var cfgTags = document.querySelectorAll('.cfg-tag');
+    for (var t = 0; t < cfgTags.length; t++) {
+        cfgTags[t].addEventListener('click', wzPreventTagFocus);
+    }
     WZ_INITIAL_SNAPSHOT = wzSnapshot();
     window.addEventListener('beforeunload', wzBeforeUnload);
     if (WZ_RUNTIME) {
@@ -218,6 +222,11 @@ function wzAdvanceBackground() {
         return;
     }
     bgAdvancePosition();
+}
+
+function wzPreventTagFocus(event) {
+    // 标签位于label内部,阻止默认行为避免点击标签时连带聚焦对应输入框。
+    event.preventDefault();
 }
 
 function wzTogglePrefix(event) {
