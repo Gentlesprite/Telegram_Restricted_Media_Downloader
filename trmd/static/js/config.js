@@ -800,6 +800,12 @@ function wzAskConfirm(text) {
 
 async function wzSubmitRuntime() {
     var button = document.getElementById('configSubmit');
+    // 表单相对初始基准无变化时直接回面板,不落盘也不热应用,避免无改动写入。
+    if (WZ_INITIAL_SNAPSHOT !== null && wzSnapshot() === WZ_INITIAL_SNAPSHOT) {
+        WZ_SKIP_UNLOAD = true;
+        window.location.replace('/');
+        return;
+    }
     wzClearErrors();
     button.disabled = true;
     WZ_SUBMITTING = true;
