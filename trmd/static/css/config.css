@@ -71,7 +71,7 @@
     white-space: normal;
 }
 
-/* 分组、标签、两列网格与#settingsModal保持同一配方,间距收紧避免过长。 */
+/* 分组、标签、两列网格沿用修改配置弹窗的配方,间距收紧避免过长。 */
 .config-card .cfg-block {
     margin-bottom: 14px;
 }

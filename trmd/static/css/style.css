@@ -475,11 +475,6 @@ body.paused .logo:hover {
     box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
 }
 
-/* 修改配置弹窗底色加实:与筛选面板、每页下拉统一为.92档;噪点与玻璃边缘仍由全局磨砂规则提供。 */
-#settingsModal .modal-card {
-    background-color: rgba(26, 26, 30, .92);
-}
-
 .modal-head {
     display: flex;
     align-items: center;
@@ -627,7 +622,7 @@ body.paused .logo:hover {
 /* 询问框/提示框宽度由文字自身决定:先按文字撑开,达到上限后换行,不再留大片空白。
    遮罩本身是 flex 居中,所以卡片自然保持居中。 */
 #confirmModal {
-    z-index: 60;  /* 提示/确认弹窗始终盖在其它弹窗(如修改配置)之上,否则会被同 z-index 且 DOM 在后的 settingsModal 遮住。 */
+    z-index: 60; /* 提示/确认弹窗始终盖在其他弹窗之上。 */
 }
 #confirmModal .modal-card {
     width: fit-content;
@@ -704,71 +699,6 @@ body.paused .logo:hover {
 
 .trmd-input:hover {
     background: rgba(0, 0, 0, .25);  /* 鼠标悬停时背景加深。 */
-}
-
-/* 修改配置弹窗:按"保存目录 / 并发与重试"分为两个区块,每个区块带左侧竖条小标题,
-   与页面 h2 分组标题风格一致,结构更清晰、不再平铺。 */
-#settingsModal .cfg-block {
-    margin-bottom: 16px;  /* 区块之间留舒适间隙(最后一个区块靠 :last-of-type 归零)。 */
-}
-#settingsModal .cfg-block:last-of-type {
-    margin-bottom: 0;
-}
-#settingsModal .cfg-block-title {
-    padding-left: 9px;
-    border-left: 3px solid var(--accent);
-    margin-bottom: 8px;  /* 标题到下方内容的间距,放松到舒适。 */
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    line-height: 1;  /* 消除标题文字上下行距,避免区块间视觉留缝。 */
-}
-/* 区块内标签独占一行,柔和灰字更像表单标签;输入框占满宽度便于填写长路径。 */
-#settingsModal .login-label {
-    display: block;
-    margin-bottom: 0;
-    font-size: 13px;
-    line-height: 1;  /* 消除标签文字上下行距。 */
-}
-
-/* 保存目录输入框也对齐标题文字(左缩进 9px),与下方任务数/重试数区块的输入框保持等宽一致。 */
-#settingsModal #saveDirInput {
-    margin-left: 9px;
-    width: calc(100% - 9px);
-}
-/* 四个数字配置项用两列网格排列;每个 cfg-item 内标签在上、输入框在下,间距统一交给 flex gap。 */
-#settingsModal .cfg-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 14px;
-    padding-left: 9px;  /* 与标题文字左边缘对齐,使"下载/上传"标签及输入框与"最大任务数"标题等宽。 */
-    box-sizing: border-box;
-}
-#settingsModal .cfg-item {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;  /* 标签与输入框之间的间距,放松到舒适。 */
-}
-#settingsModal .cfg-item .login-label {
-    margin-bottom: 0;  /* 间距由 flex gap 控制,避免与上方 4px 叠加成双重间距。 */
-}
-/* 配置弹窗内边距收紧,减少四周留白(仅作用于本弹窗,不影响支持/确认/登录弹窗)。 */
-/* 标题区(修改配置)高度与通用弹窗(如支持作者弹窗)保持一致,不另设 head 内边距;
-   标题区到首个区块的间距由 body 上内边距控制。 */
-#settingsModal .modal-body {
-    padding: 16px 16px;  /* 上 8px = 标题区到保存目录的间隙;左右 16px 与通用弹窗一致。 */
-    line-height: 1.5;  /* 比紧凑版(1.4)略松,整体不那么挤。 */
-    white-space: normal;  /* 覆盖通用 pre-line:源码元素间的换行不再渲染成空行,三个区块才能真正收紧;提示换行由 .modal-tip 单独保留。 */
-}
-/* 弹窗底部留白归零(仅本弹窗);顶部 header 恢复默认 11px 上下,避免标题贴边太紧凑。 */
-#settingsModal .modal-foot {
-    padding: 0 16px 14px;
-}
-
-
-/* 配置弹窗标题栏底色与输入框一档(.85),比--panel2(.72)实,在.92的卡片上层次更清晰。 */
-#settingsModal .modal-head {
-    background: rgba(34, 34, 39, .85);
 }
 
 /* 30天内免登录 */

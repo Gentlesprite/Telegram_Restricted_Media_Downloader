@@ -192,10 +192,6 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_runtime_config_save()
         elif self.path.startswith('/api/listener/remove'):
             self.__response_remove_listener()
-        elif (self.path.startswith('/api/config/save_directory')
-              or self.path.startswith('/api/config/max_tasks')
-              or self.path.startswith('/api/config/max_retries')):
-            self.__response_set_config()
         elif self.path.startswith('/api/pause'):
             self.__response_set_pause()  # 三个历史路径等价:统一入口,多项改动只落盘一次。
         elif self.path.startswith('/api/download/cancel'):
@@ -682,27 +678,6 @@ class WebHandler(BaseHTTPRequestHandler):
             body: dict = web.remove_listener(
                 kind=str(payload.get('kind') or ''),
                 link=str(payload.get('link') or '')
-            )
-        self.__response_body(
-            body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
-            content_type='application/json; charset=utf-8'
-        )
-
-    def __response_set_config(self) -> None:
-        """处理网页面板修改配置的请求。
-
-        save_directory / max_tasks / max_retries三个历史路径在这里等价:一次性读取请求体中的全部字段交由Web.set_config处理,多项改动因此只会写一次配置文件。
-        """
-        web: Union[Web, None] = getattr(self.server, 'web', None)
-        payload: dict = self.__read_json()
-        if web is None:
-            body: dict = {'status': False, 'e_code': _('Web panel not ready.')}
-        else:
-            body: dict = web.set_config(
-                directory=payload.get('save_directory'),
-                max_tasks=payload.get('max_tasks'),
-                max_retries=payload.get('max_retries'),
-                confirm_directory=bool(payload.get('confirm_directory'))
             )
         self.__response_body(
             body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
@@ -1503,85 +1478,6 @@ class Web:
         loop.call_soon_threadsafe(self.downloader.cancel_upload_from_web, chat_id, file_path)
         return {'status': True}
 
-    @staticmethod
-    def __check_number_pair(
-            values: Union[dict, None],
-            lower: int,
-            upper: Union[int, None],
-            name: str,
-            range_text: str,
-            error_parts: list
-    ) -> Union[dict, None]:
-        """校验一组下载/上传数值是否合法,不合法时把失败原因追加到error_parts。
-
-        Args:
-            values: 形如{'download': int, 'upload': int}的取值;None表示本次不修改。
-            lower: 允许的下限(含)。
-            upper: 允许的上限(含);None表示不限制上限。
-            name: 配置项名称,用于拼装失败原因。
-            range_text: 超出范围时的提示语。
-            error_parts: 失败原因收集列表。
-
-        Returns:
-            dict | None: 校验通过时的规范化取值;本次不修改或校验失败时为None。
-        """
-        if values is None:
-            return None
-        try:
-            result: dict = {'download': int(values.get('download')), 'upload': int(values.get('upload'))}
-        except (AttributeError, TypeError, ValueError):
-            error_parts.append(_('{name} must be an integer.').format(name=name))
-            return None
-        if result['download'] < lower or result['upload'] < lower:
-            error_parts.append(range_text.format(name=name))
-            return None
-        if upper is not None and (result['download'] > upper or result['upload'] > upper):
-            error_parts.append(range_text.format(name=name))
-            return None
-        return result
-
-    @staticmethod
-    def __check_save_directory(path: str, allow_create: bool = True) -> dict:
-        """非交互地校验保存目录。
-
-        剥离通配符占位符后判断目录,不存在时按allow_create决定是否直接创建。
-
-        Args:
-            path: 新的保存目录,允许包含通配符占位符。
-            allow_create: 目录不存在时是否直接创建;False时不创建,并在结果中标记need_confirm,
-                由网页面板先向用户二次确认,避免静默创建拼错的目录。
-
-        Returns:
-            dict: status为校验是否通过;不通过时e_code为失败原因;
-                need_confirm为True表示目录不存在且尚未创建。
-        """
-        if not path:
-            return {'status': False, 'e_code': _('Save directory cannot be empty.')}
-        clean_path: str = path
-        for placeholder in SaveDirectoryPrefix():
-            if placeholder in clean_path:
-                clean_path = clean_path.replace(placeholder, '')
-        clean_path = os.path.normpath(clean_path)
-        drive, tail = os.path.splitdrive(clean_path)
-        invalid: list = [c for c in '<>:"|?*' if c in tail]
-        if invalid:
-            return {'status': False, 'e_code': _('Path contains invalid characters: "{chars}".').format(
-                chars='、'.join(sorted(set(invalid)))
-            )}
-        if os.path.isdir(clean_path):
-            return {'status': True}
-        if not allow_create:
-            return {'status': False, 'need_confirm': True}  # 目录不存在,交由网页面板二次确认后再创建。
-        try:
-            os.makedirs(clean_path, exist_ok=True)
-        except Exception as e:
-            return {'status': False, 'e_code': _('Directory invalid or cannot be created due to "{error}"').format(
-                error=e
-            )}
-        if not os.path.isdir(clean_path):
-            return {'status': False, 'e_code': _('Save directory is not a valid directory.')}
-        return {'status': True}
-
     def __adjust_client_semaphores(self, download: int, upload: int) -> None:
         """按新的并发数调整客户端传输信号量的额度。
 
@@ -1644,84 +1540,6 @@ class Web:
         user_config.download_type = user_config.config['download_type']
         self.__adjust_client_semaphores(config['max_tasks']['download'], config['max_tasks']['upload'])
         self.__wake_upload_waiters()
-
-    def set_config(self, directory=None, max_tasks=None, max_retries=None, confirm_directory: bool = False) -> dict:
-        """按网页面板的请求一次性修改多项配置。
-
-        Args:
-            directory: 新的保存目录;None表示本次不修改。
-            max_tasks: 形如{'download': int, 'upload': int}的并发数;None表示本次不修改。
-            max_retries: 形如{'download': int, 'upload': int}的重试次数;None表示本次不修改。
-            confirm_directory: 目录不存在时是否已确认创建(False则先返回need_confirm由前端二次确认)。
-
-        Returns:
-            dict: status为是否成功,失败时e_code为失败原因(多项问题时以换行分隔);
-                目录待确认时额外返回need_confirm为True。
-        """
-        if self.downloader.app is None:
-            return {'status': False, 'e_code': _('Config not loaded, cannot modify.')}
-        error_parts: list = []
-        need_confirm: bool = False  # 目录不存在;待其它错误都排除后再请求前端二次确认。
-        tasks = self.__check_number_pair(
-            max_tasks,
-            1,
-            10,
-            _('Concurrency'),
-            _('{name} must be an integer between 1 and 10.'),
-            error_parts
-        )
-        retries = self.__check_number_pair(
-            max_retries,
-            1,
-            None,
-            _('Retry times'),
-            _('{name} must be greater than 0.'),
-            error_parts
-        )
-        if directory is not None:
-            checked: dict = self.__check_save_directory(directory, allow_create=confirm_directory)
-            if checked.get('need_confirm'):
-                need_confirm = True  # 目录不存在不是错误,先不与其它错误一起返回。
-            elif not checked.get('status'):
-                error_parts.append(checked.get('e_code') or _('Save directory invalid.'))
-        if error_parts:
-            # 存在不合法的项:先让用户改正,此时不提示创建目录(有一项不合法就一项都不改)。
-            return {'status': False, 'e_code': '\n'.join(error_parts)}
-        if need_confirm:
-            # 其它项均合法,仅目录不存在:此时不落盘、不创建,交回前端二次确认后再提交。
-            return {'status': False, 'need_confirm': True,
-                    'e_code': _('Directory "{directory}" does not exist. Create it?').format(
-                        directory=directory
-                    )}
-        save_config: dict = copy.deepcopy(self.downloader.app.user_config.config)  # 先在副本上改动:落盘失败时原配置不受影响。
-        if directory is not None:
-            save_config['save_directory'] = directory
-        if tasks is not None:
-            save_config['max_tasks'] = tasks
-        if retries is not None:
-            save_config['max_retries'] = retries
-        if not self.downloader.app.user_config.save_config(save_config):  # 多项改动合并后,整个请求只在这里写一次配置文件。
-            return {'status': False, 'e_code': _('Config file save failed, please retry later.')}
-        self.downloader.app.user_config.config = save_config
-        if directory is not None:
-            self.downloader.app.user_config.save_directory = directory
-        if tasks is not None:
-            self.downloader.app.user_config.max_download_task = tasks['download']
-            self.downloader.app.user_config.max_upload_task = tasks['upload']
-            self.__adjust_client_semaphores(tasks['download'], tasks['upload'])
-            self.__wake_upload_waiters()  # 提高上传并发后,排队中的任务才会重新检查额度并开始上传。
-        if retries is not None:
-            self.downloader.app.user_config.max_download_retries = retries['download']
-            self.downloader.app.user_config.max_upload_retries = retries['upload']
-        log.info(
-            _('Runtime config modified successfully, save directory: "{save_dir}", download concurrency: "{download_tasks}", upload concurrency: "{upload_tasks}", download retries: "{download_retries}", upload retries: "{upload_retries}".').format(
-                save_dir=self.downloader.app.user_config.save_directory,
-                download_tasks=self.downloader.app.user_config.max_download_task,
-                upload_tasks=self.downloader.app.user_config.max_upload_task,
-                download_retries=self.downloader.app.user_config.max_download_retries,
-                upload_retries=self.downloader.app.user_config.max_upload_retries
-            ))
-        return {'status': True}
 
     def get_upload_tasks(self, tasks: Union[list, None] = None) -> list:
         """获取上传任务的概要信息,并按进度条任务ID补全上传进度。"""
