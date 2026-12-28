@@ -154,9 +154,6 @@ class WebHandler(BaseHTTPRequestHandler):
                 return
             self.__response_config_current(web)
             return
-        if urlparse(self.path).path == '/api/config/edit':
-            self.__redirect_to('/' if self.__has_web_credential() else '/login')
-            return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
             if self.__check_auth() is False:  # noqa.
@@ -210,7 +207,7 @@ class WebHandler(BaseHTTPRequestHandler):
     def __config_do_get(self, web: 'Web') -> None:
         """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
         path: str = urlparse(self.path).path
-        if path in ('/', '/index.html', '/config.html', '/api/config/edit'):
+        if path in ('/', '/index.html', '/config.html'):
             if self.__has_web_credential():
                 self.__response_config_page(web)
             else:
