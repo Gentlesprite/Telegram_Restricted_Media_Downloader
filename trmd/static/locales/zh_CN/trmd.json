@@ -421,7 +421,7 @@
   "❌Command syntax error.\nPlease check the help and retry.": "❌命令语法错误\n请查看帮助后重试。",
   "❌Link error.\nPlease check the help and retry.": "❌链接错误\n请查看帮助后重试。",
   "⚠️Unknown command.\nPlease check the help and retry.": "⚠️未知命令\n请查看帮助后重试。",
-  "⬇️Error.\n(See the terminal for details)": "⬇️出错了\n（具体原因请前往终端查看报错信息）",
+  "⬇️Error\n(See the terminal for details)": "⬇️出错了\n（具体原因请前往终端查看报错信息）",
   "Connection abnormal": "连接异常",
   "Connection normal": "连接正常",
   "Download or not": "是否下载",

@@ -991,7 +991,7 @@ class TRMDDownloader(Bot):
             await client.send_message(
                 chat_id=message.from_user.id,
                 reply_parameters=ReplyParameters(message_id=message.id),
-                text=_('⬇️Error.\n(See the terminal for details)')
+                text=_('⬇️Error\n(See the terminal for details)')
             )
         except (ValueError, KeyError, UsernameInvalid, ChatWriteForbidden):
             msg: str = ''
@@ -1008,7 +1008,7 @@ class TRMDDownloader(Bot):
             await client.send_message(
                 chat_id=message.from_user.id,
                 reply_parameters=ReplyParameters(message_id=message.id),
-                text=_('⬇️Error.\n(See the terminal for details)')
+                text=_('⬇️Error\n(See the terminal for details)')
             )
         finally:
             if last_message and getattr(last_message, 'text', '') == loading:

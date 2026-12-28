@@ -1274,7 +1274,7 @@ msgstr "❌链接错误\n请查看帮助后重试。"
 msgid "⚠️Unknown command.\nPlease check the help and retry."
 msgstr "⚠️未知命令\n请查看帮助后重试。"
 
-msgid "⬇️Error.\n(See the terminal for details)"
+msgid "⬇️Error\n(See the terminal for details)"
 msgstr "⬇️出错了\n（具体原因请前往终端查看报错信息）"
 
 msgid "Connection abnormal"
