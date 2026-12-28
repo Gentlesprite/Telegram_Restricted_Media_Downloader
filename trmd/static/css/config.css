@@ -79,13 +79,25 @@
     margin-bottom: 0;
 }
 .config-card .cfg-block-title {
-    padding-left: 9px;
-    border-left: 3px solid var(--accent);
+    position: relative;
+    padding-left: 12px;
     margin-bottom: 8px;
     font-size: 13px;
     font-weight: 600;
     color: var(--muted);
     line-height: 1;
+}
+
+/* 左侧竖条用固定高度的伪元素绘制,避免标题右侧可选等标签卡片撑高标题容器时把竖条拉长。 */
+.config-card .cfg-block-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 13px;
+    background: var(--accent);
 }
 .config-card .cfg-grid {
     display: grid;
