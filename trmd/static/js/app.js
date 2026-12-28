@@ -2708,7 +2708,7 @@ function tgHtmlPhoneStage(state) {
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPhone">' + tgEsc(_('Phone number')) + '</label>'
         + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+12223334455')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
-        + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
+        + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>';
@@ -2820,7 +2820,7 @@ function tgSyncButtons(state) {
     }
     var phoneSubmit = document.getElementById('tgPhoneSubmit');
     if (phoneSubmit) {
-        phoneSubmit.disabled = tgBusy || tgWaitSeconds(state) > 0 || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+        phoneSubmit.disabled = tgBusy || tgWaitSeconds(state) > 0 || state.phase !== 'required' || !!state.attempt || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
     }
     var codeSubmit = document.getElementById('tgCodeSubmit');
     if (codeSubmit) {
@@ -2898,7 +2898,7 @@ async function tgPoll() {
         tgTick();
         if (state.phase === 'required' && !state.attempt && tgAutoPending && !tgBusy) {
             tgAutoPending = false;
-            tgAct({action: 'start', method: 'qr'}, true);
+            tgAct({action: 'start', method: 'qr'});
         }
     } catch (e) {
         // 网络抖动时保留当前界面,由下一轮轮询恢复。
@@ -2924,7 +2924,7 @@ async function tgPost(payload) {
     return data.state;
 }
 
-async function tgAct(payload, silentRace) {
+async function tgAct(payload) {
     if (tgBusy) {
         return;
     }
@@ -2950,7 +2950,7 @@ async function tgAct(payload, silentRace) {
         if (code === 'login_busy' || code === 'stale_attempt') {
             // 多端并发操作导致的竞态:立即拉取服务端最新状态对齐,不弹残留错误横幅。
             await tgPoll();
-        } else if (!silentRace) {
+        } else {
             tgError = tgErrorText(code);
         }
     } finally {
@@ -2988,7 +2988,7 @@ async function tgSwitchMode(targetMethod) {
                 });
                 waitCount += 1;
             }
-            await tgAct({action: 'mode', method: want}, true);
+            await tgAct({action: 'mode', method: want});
         }
     } finally {
         tgSwitching = false;
@@ -3000,7 +3000,7 @@ async function tgSwitchMode(targetMethod) {
     var state = tgState || {};
     if (lastMethod === 'qr' && state.phase === 'required' && !state.attempt
         && tgEffectiveMode(state) === 'qr' && !tgBusy) {
-        await tgAct({action: 'start', method: 'qr'}, true);
+        await tgAct({action: 'start', method: 'qr'});
     }
 }
 
@@ -3059,7 +3059,7 @@ async function tgOnClick(event) {
         tgAutoPending = false;
         await tgAct({action: 'retry'});
         if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
-            tgAct({action: 'start', method: 'qr'}, true);
+            tgAct({action: 'start', method: 'qr'});
         }
     } else if (act === 'code') {
         tgAct({action: 'code', value: tgCode.trim()});

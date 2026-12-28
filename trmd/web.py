@@ -1942,12 +1942,13 @@ class Web:
             if state.phase not in (WebLoginPhase.REQUIRED, WebLoginPhase.UNAVAILABLE) or state.attempt:
                 raise LoginError(WebLoginError.LOGIN_BUSY, 409)
             now = time.monotonic()
-            if now < state.flood_until or now < state.next_phone:
-                raise LoginError(WebLoginError.FLOOD_WAIT, 429)
             method = str(payload.get('method') or '')
             phone = str(payload.get('phone') or '')
             if method not in (WebLoginMethod.QR, WebLoginMethod.PHONE):
                 raise LoginError(WebLoginError.PHONE_INVALID)
+            # next_phone仅为防手机号重复发码的本地冷却,不能限制切换到二维码登录;flood_until为Telegram风控仍生效。
+            if now < state.flood_until or (method == WebLoginMethod.PHONE and now < state.next_phone):
+                raise LoginError(WebLoginError.FLOOD_WAIT, 429)
             if method == WebLoginMethod.PHONE:
                 if not re.fullmatch(r'\+[1-9][0-9]{4,14}', phone):
                     raise LoginError(WebLoginError.PHONE_INVALID)
@@ -1974,6 +1975,10 @@ class Web:
                 raise LoginError(WebLoginError.LOGIN_BUSY, 409)
             if state.attempt and payload.get('attempt') != state.attempt:
                 raise LoginError(WebLoginError.STALE_ATTEMPT, 409)
+            # 立即同步目标方式与required阶段,让所有设备下一次轮询即可切换;底层尝试清理由drive串行完成后回包。
+            state.mode = method
+            state.error = None
+            state.phase = WebLoginPhase.REQUIRED
             future = self.loop.create_future()
             self.inputs.put_nowait((WebLoginAction.MODE, method, future))
             await future
@@ -2069,14 +2074,22 @@ class Web:
                         return
                 elif action == WebLoginAction.START:
                     method, phone = value
+                    start_attempt = state.attempt
                     try:
                         await asyncio.wait_for(self.connect(), timeout=Web.LOGIN_START_TIMEOUT)
+                        # 连接期间已被切换方式或取消时视为过期启动,不再生成二维码或继续发码,交由后续队列任务清理。
+                        if state.attempt != start_attempt or state.phase != WebLoginPhase.STARTING or state.mode != method:
+                            await self.terminate()
+                            continue
                         if method == WebLoginMethod.QR:
                             qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
                         else:
                             sent_code = await asyncio.wait_for(
                                 self.client.send_code(phone), timeout=Web.LOGIN_START_TIMEOUT
                             )
+                            if state.attempt != start_attempt or state.phase != WebLoginPhase.STARTING or state.mode != method:
+                                await self.terminate()
+                                continue
                             state.phone = phone
                             state.phone_code_hash = sent_code.phone_code_hash
                             state.channel = str(getattr(sent_code.type, 'name', '') or 'app').lower()
