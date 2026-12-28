@@ -713,9 +713,6 @@ def get_local_ip() -> str:
     return '127.0.0.1'
 
 
-
-
-
 async def delete_own_message(
         client: pyrogram.Client,
         result: Union[
@@ -935,7 +932,7 @@ def get_web_session() -> str:
         return token
     token = gen_random_token()
     write_web_session_store(token, {})
-    log.info(_('Web panel token generated: "{token}"').format(token=TRMD_WEB_SESSION))
+    log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
     return token
 
 
