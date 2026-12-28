@@ -22,7 +22,7 @@ var WZ_CLOSED_HANDLED = false;
 var WZ_SUBMITTING = false;
 var WZ_RUNTIME = Boolean(typeof CONFIG_DATA !== 'undefined' && CONFIG_DATA && CONFIG_DATA.runtime);
 var WZ_RUNTIME_ORIGIN = null;
-var WZ_RUNTIME_SAVED = false;
+var WZ_SKIP_UNLOAD = false;
 var WZ_CONFIRM_RESOLVE = null;
 
 function wzSyncSchemeDisplay() {
@@ -105,13 +105,14 @@ function wzApplyI18n() {
     } else {
         document.getElementById('configTitle').textContent = _('Setup Guide');
     }
-    if (WZ_RUNTIME_SAVED) {
-        document.getElementById('configSubmit').textContent = _('Close');
-    } else if (WZ_RUNTIME) {
+    if (WZ_RUNTIME) {
         document.getElementById('configSubmit').textContent = _('Apply');
     } else {
         document.getElementById('configSubmit').textContent = _('Save and continue');
     }
+    var cancelBtn = document.getElementById('configCancel');
+    cancelBtn.hidden = !WZ_RUNTIME;
+    cancelBtn.textContent = _('Cancel');
     if (!WZ_RUNTIME) {
         document.getElementById('configDone').textContent = WZ_CLOSED_HANDLED
             ? _('Configuration saved by another device, entering the web panel.')
@@ -159,6 +160,10 @@ function wzInit() {
     document.getElementById('detectProxy').addEventListener('click', wzDetectProxy);
     document.getElementById('botToken').addEventListener('input', wzToggleLinksOptional);
     document.getElementById('configForm').addEventListener('submit', wzSubmit);
+    document.getElementById('configCancel').addEventListener('click', function () {
+        WZ_SKIP_UNLOAD = true;
+        window.location.replace('/');
+    });
     document.getElementById('configForm').addEventListener('input', wzAdvanceBackground);
     document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
     document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
@@ -491,7 +496,7 @@ function wzSnapshot() {
 }
 
 function wzBeforeUnload(event) {
-    if (WZ_INITIAL_SNAPSHOT === null || wzSnapshot() === WZ_INITIAL_SNAPSHOT) {
+    if (WZ_SKIP_UNLOAD || WZ_INITIAL_SNAPSHOT === null || wzSnapshot() === WZ_INITIAL_SNAPSHOT) {
         return;
     }
     event.preventDefault();
@@ -791,10 +796,6 @@ function wzAskConfirm(text) {
 
 async function wzSubmitRuntime() {
     var button = document.getElementById('configSubmit');
-    if (WZ_RUNTIME_SAVED) {
-        window.location.replace('/');
-        return;
-    }
     wzClearErrors();
     button.disabled = true;
     WZ_SUBMITTING = true;
@@ -850,29 +851,10 @@ async function wzSubmitRuntime() {
             WZ_SUBMITTING = false;
             return;
         }
+        // 保存成功后直接回面板,一次点击完成,不再停留在本页切换为关闭按钮。
         WZ_INITIAL_SNAPSHOT = wzSnapshot();
-        WZ_RUNTIME_SAVED = true;
-        var livePaths = [
-            'save_directory', 'max_tasks.download', 'max_tasks.upload',
-            'max_retries.download', 'max_retries.upload', 'download_type'
-        ];
-        var restartChanged = false;
-        for (var rp in WZ_RUNTIME_LABEL_IDS) {
-            if (Object.prototype.hasOwnProperty.call(WZ_RUNTIME_LABEL_IDS, rp) && livePaths.indexOf(rp) === -1
-                && !wzSameValue(wzValueAt(curPayload, rp), wzValueAt(WZ_RUNTIME_ORIGIN, rp))) {
-                restartChanged = true;
-            }
-        }
-        var done = document.getElementById('configDone');
-        if (restartChanged) {
-            done.textContent = _('Configuration saved. Restart-required changes take effect after restart.');
-        } else {
-            done.textContent = _('Configuration saved and applied immediately.');
-        }
-        done.hidden = false;
-        wzApplyI18n();
-        button.disabled = false;
-        WZ_SUBMITTING = false;
+        WZ_SKIP_UNLOAD = true;
+        window.location.replace('/');
     } catch (e) {
         document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
         button.disabled = false;

@@ -3364,10 +3364,3 @@ msgstr "实时生效"
 
 msgid "Requires restart"
 msgstr "重启生效"
-
-msgid "Configuration saved and applied immediately."
-msgstr "配置已保存，已实时生效。"
-
-msgid "Configuration saved. Restart-required changes take effect after restart."
-msgstr "配置已保存，重启生效项重启后生效。"
-

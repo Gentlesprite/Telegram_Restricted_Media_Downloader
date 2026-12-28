@@ -1117,7 +1117,5 @@
   "Failed to check the bot session due to \"{error}\"": "检查bot会话失败，原因：“{error}”",
   "{name} must be an integer between 1 and 10. Reset value to \"{fixed}\".": "{name}必须是1到10之间的整数。已重新设置为“{fixed}”。",
   "Effective immediately": "实时生效",
-  "Requires restart": "重启生效",
-  "Configuration saved and applied immediately.": "配置已保存，已实时生效。",
-  "Configuration saved. Restart-required changes take effect after restart.": "配置已保存，重启生效项重启后生效。"
+  "Requires restart": "重启生效"
 }
