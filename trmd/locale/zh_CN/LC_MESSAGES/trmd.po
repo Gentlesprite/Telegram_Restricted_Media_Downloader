@@ -2540,7 +2540,7 @@ msgstr "订阅频道"
 msgid "Video tutorial"
 msgstr "视频教程"
 
-msgid "Settings"
+msgid "Edit configuration"
 msgstr "修改配置"
 
 msgid "Log out"

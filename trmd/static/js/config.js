@@ -101,7 +101,7 @@ function wzBuildPrefixTable() {
 // 只填充配置页静态译文,不绑定事件。
 function wzApplyI18n() {
     if (WZ_RUNTIME) {
-        document.getElementById('configTitle').textContent = _('Settings');
+        document.getElementById('configTitle').textContent = _('Edit configuration');
     } else {
         document.getElementById('configTitle').textContent = _('Setup Guide');
     }
@@ -118,7 +118,7 @@ function wzApplyI18n() {
             : _('Configuration saved, starting.');
     }
     if (document.getElementById('confirmModal')) {
-        document.getElementById('confirmTitle').textContent = _('Settings');
+        document.getElementById('confirmTitle').textContent = _('Edit configuration');
         document.getElementById('confirmCancel').textContent = _('Cancel');
         document.getElementById('confirmOk').textContent = _('OK');
     }

@@ -10,7 +10,7 @@ function applyI18n() {
     document.getElementById('menuBtn').title = _('More');
     document.getElementById('linkChannel').innerHTML = '<span class="menu-emoji">📌</span>' + _('Subscribe channel');
     document.getElementById('linkVideo').innerHTML = '<span class="menu-emoji">🎬</span>' + _('Video tutorial');
-    document.getElementById('btnSettings').innerHTML = '<span class="menu-emoji">🔧</span>' + _('Settings');
+    document.getElementById('btnSettings').innerHTML = '<span class="menu-emoji">🔧</span>' + _('Edit configuration');
     document.getElementById('btnLogout').innerHTML = '<span class="menu-emoji">➡️</span>' + _('Log out');
 
     document.querySelector('[data-section="download"]').textContent = _('Download');
