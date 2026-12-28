@@ -2697,6 +2697,7 @@ function tgHtmlQrStage(state) {
         + '<li><span>' + tgEsc(_('Go to Settings > Devices > Link Device')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Point your phone at this screen to confirm login')) + '</span></li>'
         + '</ol>'
+        + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || tgWaitSeconds(state) > 0 ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
@@ -3057,9 +3058,13 @@ async function tgOnClick(event) {
         tgAct({action: 'cancel'});
     } else if (act === 'retry') {
         tgAutoPending = false;
-        await tgAct({action: 'retry'});
-        if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
+        if (tgState && tgState.phase === 'required' && tgEffectiveMode(tgState) === 'qr') {
             tgAct({action: 'start', method: 'qr'});
+        } else {
+            await tgAct({action: 'retry'});
+            if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
+                tgAct({action: 'start', method: 'qr'});
+            }
         }
     } else if (act === 'code') {
         tgAct({action: 'code', value: tgCode.trim()});

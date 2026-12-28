@@ -2213,8 +2213,20 @@ class Web:
             try:
                 await asyncio.wait_for(qr_login.recreate(), timeout=timeout)
                 return True
-            except Exception as _e:  # noqa: BLE001. 普通网络异常也需投递QR_FAILED,避免qr_task静默失败卡在starting;CancelledError继承BaseException不受影响。
-                await self.inputs.put((WebLoginEvent.QR_FAILED, _e, None))
+            except Exception as _e:  # noqa: BLE001. 本地落回可重试的required,避免静默卡starting,也不进入UNAVAILABLE的5秒自动重连计时;CancelledError为BaseException不受影响。
+                code: str = Web.error_code(_e)
+                if code == WebLoginError.FLOOD_WAIT:
+                    state.flood_until = max(
+                        state.flood_until,
+                        time.monotonic() + max(1, getattr(_e, 'value', 60))
+                    )
+                state.error = code
+                state.phase = WebLoginPhase.REQUIRED
+                state.attempt = ''
+                state.qr_svg = ''
+                state.token = ''
+                state.step += 1
+                await self.terminate()
                 return False
 
         if not await recreate():
