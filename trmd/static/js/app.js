@@ -2682,7 +2682,7 @@ function tgHtmlQr(state) {
     if (state.qrSvg) {
         return '<div class="tg-qr-code" role="img" aria-label="' + tgEsc(_('Log in with QR code')) + '">' + state.qrSvg + '</div>';
     }
-    var message = _('Generating QR code');
+    var message = state.error === 'flood_wait' ? _('Too many requests, please wait.') : _('Generating QR code');
     if (tgStartedAt && Date.now() - tgStartedAt > 15000) {
         message = _('Taking longer than usual');
     }
@@ -2690,6 +2690,7 @@ function tgHtmlQr(state) {
 }
 
 function tgHtmlQrStage(state) {
+    var wait = tgWaitSeconds(state);
     return tgHtmlQr(state)
         + '<h1>' + tgEsc(_('Log in with QR code')) + '</h1>'
         + '<ol class="tg-steps">'
@@ -2697,7 +2698,8 @@ function tgHtmlQrStage(state) {
         + '<li><span>' + tgEsc(_('Go to Settings > Devices > Link Device')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Point your phone at this screen to confirm login')) + '</span></li>'
         + '</ol>'
-        + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || tgWaitSeconds(state) > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
+        + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
+        + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || wait > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
