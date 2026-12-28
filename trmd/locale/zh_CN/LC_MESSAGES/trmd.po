@@ -3358,3 +3358,6 @@ msgstr "检查bot会话失败，原因：“{error}”"
 
 msgid "{name} must be an integer between 1 and 10. Reset value to \"{fixed}\"."
 msgstr "{name}必须是1到10之间的整数。已重新设置为“{fixed}”。"
+
+msgid "Configuration saved. Restart the software for changes to take effect."
+msgstr "配置已保存，重启后生效。"

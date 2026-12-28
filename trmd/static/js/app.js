@@ -109,6 +109,7 @@ function applyI18n() {
     document.querySelector('label[for="maxRetryUpload"]').textContent = _('Upload');
     document.getElementById('saveDirCancel').textContent = _('Cancel');
     document.getElementById('saveDirApply').textContent = _('Apply');
+    document.getElementById('openFullConfigBtn').textContent = _('Setup Guide');
 }
 
 // 译文就绪(缓存命中或网络加载完成)或 ETag 后台刷新后,填充静态文案并重绘动态文案。
@@ -3872,6 +3873,13 @@ function initSettings() {
     var apply = document.getElementById('saveDirApply');
     if (apply) {
         apply.onclick = applyConfig;
+    }
+    var fullBtn = document.getElementById('openFullConfigBtn');
+    if (fullBtn) {
+        fullBtn.onclick = function () {
+            closeSettings();
+            window.location.href = '/config.html';
+        };
     }
     document.addEventListener('keydown', settingsEscape);  // ESC 关闭弹窗。
     // 修改配置时每输入一个字符也推进背景涂鸦渐变,与登录框一致(复用官方推进逻辑)。

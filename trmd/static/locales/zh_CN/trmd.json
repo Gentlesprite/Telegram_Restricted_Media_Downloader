@@ -1115,5 +1115,6 @@
   "The bot session does not match the current token, the old session has been deleted and will be reauthorized on startup.": "bot会话与当前token不一致，已删除旧会话，待启动时重新授权。",
   "The bot session does not match the current token, but failed to delete the old session file \"{paths}\", please try to delete it manually and restart the software, the new bot_token will not take effect until it is completely deleted.": "bot会话与当前token不一致，但删除旧会话文件失败，路径：“{paths}”，请尝试手动删除并重启软件。在完全删除前，新的bot_token不会生效。",
   "Failed to check the bot session due to \"{error}\"": "检查bot会话失败，原因：“{error}”",
-  "{name} must be an integer between 1 and 10. Reset value to \"{fixed}\".": "{name}必须是1到10之间的整数。已重新设置为“{fixed}”。"
+  "{name} must be an integer between 1 and 10. Reset value to \"{fixed}\".": "{name}必须是1到10之间的整数。已重新设置为“{fixed}”。",
+  "Configuration saved. Restart the software for changes to take effect.": "配置已保存，重启后生效。"
 }

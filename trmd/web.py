@@ -143,6 +143,17 @@ class WebHandler(BaseHTTPRequestHandler):
                 return
             self.__response_config_state(closed=True)
             return
+        if web is not None and path == '/config.html':
+            if self.__has_web_credential():
+                self.__response_runtime_config_page(web)
+            else:
+                self.__redirect_to('/login')
+            return
+        if web is not None and path == '/api/config/current':
+            if self.__check_credential() is False:  # noqa.
+                return
+            self.__response_config_current(web)
+            return
         if urlparse(self.path).path == '/api/config/edit':
             self.__redirect_to('/' if self.__has_web_credential() else '/login')
             return
@@ -178,7 +189,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if self.__check_auth() is False:  # noqa.
             return
         if urlparse(self.path).path == '/api/config/save':
-            self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
+            self.__response_runtime_config_save()
         elif self.path.startswith('/api/listener/remove'):
             self.__response_remove_listener()
         elif (self.path.startswith('/api/config/save_directory')
@@ -313,6 +324,61 @@ class WebHandler(BaseHTTPRequestHandler):
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
         body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
         self.__response_body(body=body, content_type='text/html; charset=utf-8')
+
+    def __response_runtime_config_page(self, web: 'Web') -> None:
+        """返回运行中完整配置页:复用config.html并注入当前配置与runtime标记,提示重启生效。"""
+        from trmd.config import WebConfig  # 局部导入避免与trmd.config的顶层Web导入循环。
+        with open(file=os.path.join(web.template_directory, WebMeta.CONFIG_FILE), mode='rb') as f:
+            body: bytes = f.read()
+        user_config = web.downloader.app.user_config
+        data: dict = {
+            'config': copy.deepcopy(user_config.config),
+            'download_types': list(DownloadType()),
+            'prefixes': list(SaveDirectoryPrefix()),
+            'defaults': {
+                'save_directory': os.path.join(os.getcwd(), 'downloads'),
+                'links': os.path.join(os.getcwd(), 'links.txt'),
+                'session_directory': user_config.WORK_DIRECTORY,
+                'temp_directory': user_config.TEMP_DIRECTORY
+            },
+            'version': VERSION_WITH_COMMIT,
+            'proxy': WebConfig.get_system_proxy(),
+            'runtime': True
+        }
+        payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
+        body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
+        body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
+        self.__response_body(body=body, content_type='text/html; charset=utf-8')
+
+    def __response_config_current(self, web: 'Web') -> None:
+        """返回运行中当前全量配置,供完整配置页提交前比对后台是否被别处修改。"""
+        self.__response_body(
+            body=json.dumps(
+                {'status': True, 'config': copy.deepcopy(web.downloader.app.user_config.config)},
+                ensure_ascii=False
+            ).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
+    def __response_runtime_config_save(self) -> None:
+        """运行中完整配置保存:复用WebConfig.validate校验并原子落盘,不触发向导finish,重启后生效。"""
+        from trmd.config import WebConfig  # 局部导入避免与trmd.config的顶层Web导入循环。
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        if web is None or web.downloader is None or web.downloader.app is None:
+            self.__response_config_submit(status=False, e_code=_('Config not loaded, cannot modify.'))
+            return
+        user_config = web.downloader.app.user_config
+        guide = WebConfig(user_config, copy.deepcopy(user_config.config))
+        config, errors = guide.validate(self.__read_json())
+        if errors:
+            self.__response_config_submit(status=False, errors=errors)
+            return
+        if not user_config.save_config(config):
+            self.__response_config_submit(status=False, e_code=_('Config file save failed, please retry later.'))
+            return
+        # 与set_config一致只同步配置字典,不改运行中max_download_task等属性,重启后才生效;避免后续热改从旧字典覆盖新配置。
+        user_config.config = copy.deepcopy(config)
+        self.__response_config_submit(status=True)
 
     def log_message(self, fmt, *args) -> None:
         """屏蔽默认的请求日志,避免污染终端输出。"""
