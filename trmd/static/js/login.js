@@ -38,6 +38,15 @@ function showLoginAlert(text, title) {
     });
 }
 
+/**
+ * @typedef {Object} LoginResponse
+ * @property {boolean} status
+ * @property {boolean} first_login
+ * @property {boolean} telegram_authorized
+ * @property {boolean} config_guide
+ * @property {string} token
+ */
+
 async function submitLoginPage() {
     var button = document.getElementById('loginSubmit');
     if (button.disabled || loginAlertResolve) {
@@ -45,6 +54,7 @@ async function submitLoginPage() {
     }
     button.disabled = true;
     var res = null;
+    /** @type {LoginResponse|null} */
     var data = null;
     try {
         res = await fetch('/api/login', {
@@ -66,7 +76,7 @@ async function submitLoginPage() {
         button.disabled = false;
         return;
     }
-    if (!res.ok || !data.status) {
+    if (!res.ok || !data || !data.status) {
         await showLoginAlert(
             _('Incorrect account or password. Please try again.'),
             _('Login failed')
@@ -75,8 +85,8 @@ async function submitLoginPage() {
         return;
     }
     // 会话凭据已由服务端写入HttpOnly Cookie,导航回/时服务端据此直接渲染配置页或面板。
-    // 向导仍在时直接进配置页;面板模式按首登标记保留原支持弹窗逻辑,进入/后再清理URL参数。
-    window.location.replace(!data.config_guide && data.first_login ? '/?first_login=1' : '/');
+    // 向导仍在时直接进配置页;面板且Telegram已授权时按首登标记保留支持弹窗,TG未授权时只进TG覆盖层不弹支持框。
+    window.location.replace(!data.config_guide && data.telegram_authorized === true && data.first_login ? '/?first_login=1' : '/');
 }
 
 function bindLoginPage() {
