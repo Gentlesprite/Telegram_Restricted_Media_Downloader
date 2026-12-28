@@ -2634,6 +2634,12 @@ function tgWaitSeconds(state) {
     return Math.max(state.retryAfter || 0, state.phoneAfter || 0);
 }
 
+function tgEffectiveMode(state) {
+    var m = state && state.mode;
+    // 后端state.mode为多端共享的唯一登录方式;本地tgMode仅在首帧快照返回前兜底。
+    return (m === 'qr' || m === 'phone') ? m : tgMode;
+}
+
 function tgRenderKeyOf(state) {
     var step = state.step || 0;
     var qrSize = (state.qrSvg || '').length;
@@ -2641,8 +2647,7 @@ function tgRenderKeyOf(state) {
         state.phase || '',
         state.attempt || '',
         step,
-        state.mode || '',
-        tgMode,
+        tgEffectiveMode(state),
         qrSize,
         state.expires || 0,
         state.error || '',
@@ -2655,8 +2660,9 @@ function tgRenderKeyOf(state) {
 
 function tgStageOf(state) {
     var phase = state.phase || 'checking';
-    if (phase === 'required' || phase === 'qr' || (phase === 'starting' && tgMode === 'qr')) {
-        return tgMode;
+    var mode = tgEffectiveMode(state);
+    if (phase === 'required' || phase === 'qr' || (phase === 'starting' && mode === 'qr')) {
+        return mode;
     }
     return phase;
 }
@@ -2866,6 +2872,7 @@ async function tgPoll() {
         // 后端每次recreate都会递增step并下发新的serverTime,此处对齐锚点,与终端recreate后立即重绘一致。
         if (before !== state.phase || beforeStep !== state.step) {
             tgStartedAt = Date.now();
+            tgError = '';  // 阶段或步数推进后,旧的本地操作错误不再展示在下一阶段上。
         }
         if (state.passwordRequired) {
             redirectToLoginPage();
@@ -2876,11 +2883,15 @@ async function tgPoll() {
             location.reload();
             return;
         }
+        // 一次性首屏自动出码意图:见到非required/已有attempt/非qr方式即消费,防止旁观端之后抢跑新二维码。
+        if (state.phase !== 'required' || state.attempt || tgEffectiveMode(state) !== 'qr') {
+            tgAutoPending = false;
+        }
         tgRender(state);
         tgTick();
-        if (state.phase === 'required' && tgMode === 'qr' && tgAutoPending && !tgBusy) {
+        if (state.phase === 'required' && !state.attempt && tgAutoPending && !tgBusy) {
             tgAutoPending = false;
-            tgAct({action: 'start', method: 'qr'});
+            tgAct({action: 'start', method: 'qr'}, true);
         }
     } catch (e) {
         // 网络抖动时保留当前界面,由下一轮轮询恢复。
@@ -2906,7 +2917,7 @@ async function tgPost(payload) {
     return data.state;
 }
 
-async function tgAct(payload) {
+async function tgAct(payload, silentRace) {
     if (tgBusy) {
         return;
     }
@@ -2927,8 +2938,14 @@ async function tgAct(payload) {
             location.reload();
         }
     } catch (e) {
-        tgError = tgErrorText(e.message);
+        var code = e && e.message;
         tgAutoPending = false;
+        if (code === 'login_busy' || code === 'stale_attempt') {
+            // 多端并发操作导致的竞态:立即拉取服务端最新状态对齐,不弹残留错误横幅。
+            await tgPoll();
+        } else if (!silentRace) {
+            tgError = tgErrorText(code);
+        }
     } finally {
         tgBusy = false;
         tgRender(tgState || {});
@@ -2936,30 +2953,30 @@ async function tgAct(payload) {
     }
 }
 
-/* 串行协调模式切换:连续点击收敛到最后一次意图,每步读取最新的tgMode/tgState,避免tgBusy吞请求。 */
-async function tgSwitchMode() {
+var tgDesiredSwitch = '';
+
+/* 串行协调模式切换:连续点击收敛到最后一次意图,通过后端mode动作原子取消旧尝试并同步方式。 */
+async function tgSwitchMode(targetMethod) {
+    tgDesiredSwitch = targetMethod;
     if (tgSwitching) {
         return;
     }
     tgSwitching = true;
+    tgAutoPending = false;
     try {
-        for (var i = 0; i < 3; i++) {
-            var state = tgState || {};
-            if (state.attempt && state.step != null) {
-                await tgAct({action: 'cancel'});
-                if (tgError) {
-                    break;
-                }
-                continue;
-            }
-            if (tgMode === 'qr' && state.phase === 'required') {
-                tgAutoPending = false;
-                await tgAct({action: 'start', method: 'qr'});
-            }
-            break;
+        while (tgDesiredSwitch) {
+            var want = tgDesiredSwitch;
+            tgDesiredSwitch = '';
+            await tgAct({action: 'mode', method: want}, true);
         }
     } finally {
         tgSwitching = false;
+    }
+    // 用户明确选择扫码时立即生成二维码;并发busy/stale由tgAct静默对齐。
+    var state = tgState || {};
+    if (targetMethod === 'qr' && state.phase === 'required' && !state.attempt
+        && tgEffectiveMode(state) === 'qr' && !tgBusy) {
+        await tgAct({action: 'start', method: 'qr'}, true);
     }
 }
 
@@ -3004,21 +3021,21 @@ async function tgOnClick(event) {
         tgPhone = full;
         tgAct({action: 'start', method: 'phone', phone: full});
     } else if (act === 'switch-phone') {
-        tgMode = 'phone';
         tgError = '';
-        tgRender(tgState || {});
-        tgSwitchMode();
+        tgAutoPending = false;
+        tgSwitchMode('phone');
     } else if (act === 'switch-qr') {
-        tgMode = 'qr';
         tgError = '';
-        tgRender(tgState || {});
-        tgSwitchMode();
+        tgAutoPending = false;
+        tgSwitchMode('qr');
     } else if (act === 'cancel') {
+        tgAutoPending = false;
         tgAct({action: 'cancel'});
     } else if (act === 'retry') {
+        tgAutoPending = false;
         await tgAct({action: 'retry'});
-        if (tgMode === 'qr' && tgState && tgState.phase === 'required') {
-            tgAct({action: 'start', method: 'qr'});
+        if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
+            tgAct({action: 'start', method: 'qr'}, true);
         }
     } else if (act === 'code') {
         tgAct({action: 'code', value: tgCode.trim()});

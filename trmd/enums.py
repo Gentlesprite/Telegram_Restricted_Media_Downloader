@@ -184,6 +184,7 @@ class WebLoginAction:
     """网页登录的动作。"""
     START: str = 'start'
     CODE: str = 'code'
+    MODE: str = 'mode'
     RESEND: str = 'resend'
     PASSWORD: str = 'password'
     CANCEL: str = 'cancel'

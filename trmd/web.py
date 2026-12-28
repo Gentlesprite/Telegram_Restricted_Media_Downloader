@@ -1962,6 +1962,22 @@ class Web:
             state.phase = WebLoginPhase.STARTING
             self.inputs.put_nowait((WebLoginAction.START, (method, phone), None))
             return self.login_snapshot()
+        elif op == WebLoginAction.MODE:
+            method = str(payload.get('method') or '')
+            if method not in (WebLoginMethod.QR, WebLoginMethod.PHONE):
+                raise LoginError(WebLoginError.PHONE_INVALID)
+            if state.phase not in (
+                    WebLoginPhase.REQUIRED, WebLoginPhase.UNAVAILABLE,
+                    WebLoginPhase.QR, WebLoginPhase.CODE,
+                    WebLoginPhase.PASSWORD, WebLoginPhase.STARTING
+            ):
+                raise LoginError(WebLoginError.LOGIN_BUSY, 409)
+            if state.attempt and payload.get('attempt') != state.attempt:
+                raise LoginError(WebLoginError.STALE_ATTEMPT, 409)
+            future = self.loop.create_future()
+            self.inputs.put_nowait((WebLoginAction.MODE, method, future))
+            await future
+            return self.login_snapshot()
         else:
             if (not state.attempt or payload.get('attempt') != state.attempt
                     or type(payload.get('step')) is not int or payload.get('step') != state.step):
@@ -2089,7 +2105,7 @@ class Web:
                         state.attempt = ''
                         log.warning(_('QR login failed due to "{error}"').format(error=value))
                         await self.terminate()
-                elif action == WebLoginAction.CANCEL:
+                elif action in (WebLoginAction.CANCEL, WebLoginAction.MODE):
                     if qr_task is not None:
                         qr_task.cancel()
                         try:
@@ -2104,7 +2120,10 @@ class Web:
                     state.qr_svg = ''
                     state.token = ''
                     state.error = None
+                    state.password_hint = ''
                     state.phase = WebLoginPhase.REQUIRED
+                    if action == WebLoginAction.MODE:
+                        state.mode = value  # 与取消在同一串行步骤内完成方式切换,避免其他端看到中间态抢跑。
                     await self.terminate()
                 elif action == WebLoginAction.RESEND:
                     if state.resend_at and time.monotonic() < state.resend_at:
