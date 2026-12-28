@@ -1688,7 +1688,7 @@ class TRMDDownloader(Bot):
                     if dl_key is not None:
                         DownloadTask.DOWNLOADING_KEYS.add(dl_key)
                     task.set_item_status(message_id=message.id, status=DownloadStatus.DOWNLOADING)
-                    await self.__add_task(
+                    started: bool = await self.__add_task(
                         chat_id=item.get('chat_id'),
                         link_type=item.get('link_type'),
                         link=item.get('link'),
@@ -1697,6 +1697,8 @@ class TRMDDownloader(Bot):
                         with_upload=item.get('with_upload'),
                         diy_download_type=item.get('diy_download_type')
                     )
+                    if not started and dl_key is not None:
+                        DownloadTask.DOWNLOADING_KEYS.discard(dl_key)  # 谁加锁谁释放:本次派发未启动下载时回收自己加的锁,已启动的由完成回调释放。
                     dispatched = True
             except asyncio.CancelledError:
                 if item is not None:
@@ -1733,17 +1735,22 @@ class TRMDDownloader(Bot):
             retry: dict,
             with_upload: Optional[dict] = None,
             diy_download_type: Optional[list] = None
-    ) -> None:
+    ) -> bool:
+        """处理下载派发并返回是否已启动下载协程:True表示协程已启动,占用标记移交完成回调释放;False表示未启动协程,由调度器回收标记。"""
         retry_count = retry.get('count')
         retry_id = retry.get('id')
         if isinstance(message, list):
+            started_all: bool = True
             for _message in message:
                 if retry_count != 0:
                     if _message.id == retry_id:
-                        await self.__add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                        started_all = (await self.__add_task(chat_id, link_type, link, _message, retry, with_upload,
+                                                             diy_download_type)) and started_all
                         break
                 else:
-                    await self.__add_task(chat_id, link_type, link, _message, retry, with_upload, diy_download_type)
+                    started_all = (await self.__add_task(chat_id, link_type, link, _message, retry, with_upload,
+                                                         diy_download_type)) and started_all
+            return started_all
         else:
             _task = None
             task: DownloadTask = DownloadTask.get_or_create(link)
@@ -1896,6 +1903,7 @@ class TRMDDownloader(Bot):
                             error=e
                         ))
             self.queue.put_nowait(_task) if _task else None
+            return _task is not None  # 下载协程已启动为True(占用随协程移交);跳过未启动为False由调度器回收锁。
 
     def __check_download_finish(
             self,

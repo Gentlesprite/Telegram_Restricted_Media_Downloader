@@ -115,7 +115,6 @@ class DownloadTask:
         if retry_count == 0:
             task.clear_error()  # 非重试(重新拉取)的任务,清空该链接此前的失败记录。
             task.clear_fail()
-            task.clear_file_name()  # 归零完成数,避免复用旧任务导致完成通知重复触发。
         for _message in messages:
             key: int = int(getattr(_message, 'id', 0))
             if retry_count != 0 and key != retry_id:
@@ -158,6 +157,11 @@ class DownloadTask:
             elif re_enqueue:
                 item['status'] = DownloadStatus.PENDING  # 重试时重置状态。
             # 正在下载中(re_enqueue 为 False)时保留原状态,不做降级。
+            if re_enqueue and key in task.member_info:
+                # item重排时同步member_info状态与提示,避免成员仍显示旧的SKIP/SUCCESS状态或旧的不支持原因note。
+                task.member_info[key]['state'] = DownloadStatus.PENDING
+                task.member_info[key]['note'] = ''
+        task.clear_file_name()  # 按最新成员状态重建file_name与complete_num,重排为PENDING的成员不计入完成数。
 
     def set_item_status(self, message_id: Union[int, str], status: str) -> None:
         """设置指定消息的排队状态,并同步到链接成员。"""
@@ -360,8 +364,7 @@ class DownloadTask:
                     running: Union[object, None] = item.get('task')
                     if running is not None:
                         running.cancel()
-                else:
-                    cls.DOWNLOADING_KEYS.discard(cls.download_key(message, key))
+                # PENDING成员未持有全局DOWNLOADING_KEYS占用标记,不在此discard以免误删其他链接正在下载同一消息的锁。
                 task.set_item_status(message_id=key, status=DownloadStatus.CANCELLED)
                 task.cancel_id.add(key)
                 cancelled += 1
@@ -413,15 +416,10 @@ class DownloadTask:
         self.fail_id.clear()
 
     def clear_file_name(self) -> None:
-        """重置完成数,保留完成态成员,避免重发时进度回退。
-
-        重新拉取(非重试)同一链接时调用,避免复用旧任务的 complete_num
-        导致 done_notice 对同一链接重复触发完成通知;完成态成员不会被
-        重新计数,故按成员状态重建,使完成数与展示状态保持一致。
-        """
+        """按当前仍为下载成功(SUCCESS)状态的成员重建file_name与complete_num,排除已重排为PENDING或已跳过的成员。"""
         self.file_name = {
             member.get('name') for member in self.member_info.values()
-            if member.get('state') in (DownloadStatus.SUCCESS, DownloadStatus.SKIP) and member.get('name')
+            if member.get('state') == DownloadStatus.SUCCESS and member.get('name')
         }
         self.complete_num = len(self.file_name)
 
