@@ -2213,7 +2213,7 @@ class Web:
             try:
                 await asyncio.wait_for(qr_login.recreate(), timeout=timeout)
                 return True
-            except (asyncio.TimeoutError, AuthTokenExpired) as _e:
+            except Exception as _e:  # noqa: BLE001. 普通网络异常也需投递QR_FAILED,避免qr_task静默失败卡在starting;CancelledError继承BaseException不受影响。
                 await self.inputs.put((WebLoginEvent.QR_FAILED, _e, None))
                 return False
 
