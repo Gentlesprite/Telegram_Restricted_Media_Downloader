@@ -109,24 +109,9 @@ function wzApplyI18n() {
     wzBuildPrefixTable();
 }
 
-// 只填充登录弹窗静态译文,不绑定事件。
-function wzApplyLoginI18n() {
-    document.getElementById('loginTitle').textContent = _('Login required');
-    document.querySelector('label[for="loginUser"]').textContent = _('Username');
-    document.querySelector('label[for="loginPass"]').textContent = _('Password');
-    document.getElementById('loginUser').placeholder = _('Enter account');
-    document.getElementById('loginPass').placeholder = _('Enter password');
-    document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
-    document.getElementById('loginSubmit').textContent = _('Log in');
-}
-
-// ETag 后台刷新后按当前状态重绘对应文案,不重复填充另一套。
+// ETag 后台刷新后按当前状态重绘对应文案。
 function wzRefreshI18n() {
-    if (document.body.classList.contains('logged-out')) {
-        wzApplyLoginI18n();
-    } else {
-        wzApplyI18n();
-    }
+    wzApplyI18n();
 }
 
 function wzInit() {
@@ -491,11 +476,11 @@ function wzWaitPanel() {
     fetch('/api/telegram/state', {cache: 'no-store'})
         .then(function (res) {
             if (res.status === 401) {
-                location.reload();
+                window.location.replace('/login');
                 return;
             }
             if (res.ok) {
-                location.reload();
+                location.replace('/');
                 return;
             }
             setTimeout(wzWaitPanel, 1000);
@@ -506,14 +491,13 @@ function wzWaitPanel() {
 }
 
 async function wzPollState() {
-    if (WZ_CLOSED_HANDLED || WZ_SUBMITTING || document.hidden
-        || document.body.classList.contains('logged-out')) {
+    if (WZ_CLOSED_HANDLED || WZ_SUBMITTING || document.hidden) {
         return;
     }
     try {
         var res = await fetch('/api/config/state', {cache: 'no-store'});
         if (res.status === 401) {
-            location.reload();
+            window.location.replace('/login');
             return;
         }
         if (!res.ok) {
@@ -549,7 +533,7 @@ async function wzSubmit(event) {
         try {
             var stateRes = await fetch('/api/config/state', {cache: 'no-store'});
             if (stateRes.status === 401) {
-                location.reload();
+                window.location.replace('/login');
                 return;
             }
             if (stateRes.ok) {
@@ -574,7 +558,7 @@ async function wzSubmit(event) {
             return;
         }
         if (res.status === 401) {
-            location.reload();
+            window.location.replace('/login');
             return;
         }
         var data = await res.json();
@@ -597,51 +581,8 @@ async function wzSubmit(event) {
     }
 }
 
-function wzLoginInit() {
-    wzApplyLoginI18n();
-    document.getElementById('loginModal').hidden = false;
-    document.getElementById('loginUser').focus();
-    document.getElementById('loginSubmit').addEventListener('click', wzLoginSubmit);
-    document.getElementById('loginPass').addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') {
-            wzLoginSubmit();
-        }
-    });
-}
-
-async function wzLoginSubmit() {
-    var button = document.getElementById('loginSubmit');
-    var error = document.getElementById('loginError');
-    error.textContent = '';
-    button.disabled = true;
-    try {
-        var res = await fetch('/api/login', {
-            method: 'POST',
-            cache: 'no-store',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                username: document.getElementById('loginUser').value,
-                password: document.getElementById('loginPass').value
-            })
-        });
-        var data = await res.json();
-        if (!res.ok || !data.status) {
-            error.textContent = _('Incorrect account or password. Please try again.');
-            button.disabled = false;
-            return;
-        }
-        location.reload();
-    } catch (e) {
-        error.textContent = _('Incorrect account or password. Please try again.');
-        button.disabled = false;
-    }
-}
-
 initBackgroundGradient();
 loadI18n(function () {
-    if (document.body.classList.contains('logged-out')) {
-        wzLoginInit();
-    } else {
-        wzInit();
-    }
+    wzInit();
+    wzStartStatePolling();
 }, wzRefreshI18n);

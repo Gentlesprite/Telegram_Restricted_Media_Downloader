@@ -84,6 +84,8 @@ from trmd.utils import (
     normalize_msgid,
     get_message_dtype,
     reset_web_session,
+    load_web_sessions,
+    save_web_sessions,
     gen_random_credential
 )
 from trmd.enums import (
@@ -107,15 +109,14 @@ from trmd.enums import (
 class WebHandler(BaseHTTPRequestHandler):
     """处理网页面板的请求。"""
     server_version: str = 'TRMDWeb'
-    remember_session: bool = False  # 本次响应是否需要下发Cookie。
+    session_cookie_token: str = ''  # 本次响应要下发的会话令牌;为空表示不新签发Cookie。
+    session_cookie_remember: bool = False  # 新Cookie是否带30天Max-Age;False为浏览器会话Cookie。
     expire_session: bool = False  # 本次响应是否需要清除Cookie(退出登录)。
     first_login: bool = False  # 本次请求是否属于未携带有效Cookie的首次登录。
     # data-auth 表示已启用密码认证,前端据此显示"退出登录"入口。
     FIRST_LOGIN_BODY: bytes = b'<body data-auth="1" data-first-login="1" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'  # 首次登录时写入首页的标记,供页面自动展示卡片。
     # 已设置账号密码时注入:首屏先隐藏页面内容,避免F5刷新时闪现一瞬间的已登录界面。
     LOGIN_BODY: bytes = b'<body data-auth="1" class="logged-out" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'
-    # Telegram已授权但面板会话已退出:首屏直接展示账号密码卡片,不进入Telegram登录覆盖层。
-    PASSWORD_LOGIN_BODY: bytes = b'<body data-auth="1" class="logged-out" data-password-only="1" data-bot="__HAS_BOT__" data-storage="__HAS_STORAGE__">'
     VERSION_PLACEHOLDER: bytes = b'__VERSION__'  # 首页模板中的TRMD版本占位符,返回页面时替换为实际版本号。
     # 首页模板中的Pyrogram版本占位符,返回页面时替换为实际版本号。
     PYROGRAM_PLACEHOLDER: bytes = b'__PYROGRAM_VERSION__'
@@ -125,11 +126,12 @@ class WebHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa.
         web: Union[Web, None] = getattr(self.server, 'web', None)
+        path: str = urlparse(self.path).path
+        if web is not None and path in ('/login', '/login.html'):
+            self.__response_login_entry(web)
+            return
         if web is not None and web.config_guide is not None:
             self.__config_do_get(web)
-            return
-        if urlparse(self.path).path == '/login':
-            self.__response_login_link()
             return
         if urlparse(self.path).path == '/api/telegram/state':
             if self.__check_credential() is False:  # noqa.
@@ -142,10 +144,7 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_config_state(closed=True)
             return
         if urlparse(self.path).path == '/api/config/edit':
-            self.send_response(302)
-            self.send_header('Location', '/')
-            self.send_header('Content-Length', '0')
-            self.end_headers()
+            self.__redirect_to('/' if self.__has_web_credential() else '/login')
             return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
@@ -204,11 +203,11 @@ class WebHandler(BaseHTTPRequestHandler):
     def __config_do_get(self, web: 'Web') -> None:
         """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
         path: str = urlparse(self.path).path
-        if path == '/login':
-            self.__response_login_link()
-            return
         if path in ('/', '/index.html', '/config.html', '/api/config/edit'):
-            self.__response_config_page(web)
+            if self.__has_web_credential():
+                self.__response_config_page(web)
+            else:
+                self.__redirect_to('/login')
             return
         if path == '/api/config/state':
             if self.__check_credential() is False:  # noqa.
@@ -239,6 +238,9 @@ class WebHandler(BaseHTTPRequestHandler):
         path: str = urlparse(self.path).path
         if path == '/api/login':
             self.__response_login()  # 登录接口本身不能被认证拦截。
+            return
+        if path == '/api/logout':
+            self.__response_logout()  # 与面板模式一致:凭据校验在__response_logout内部完成。
             return
         if self.__check_auth() is False:  # noqa.
             return
@@ -291,7 +293,7 @@ class WebHandler(BaseHTTPRequestHandler):
         """返回注入了配置预填数据的向导首页,未认证时标记前端展示登录卡片。"""
         with open(file=os.path.join(web.template_directory, WebMeta.CONFIG_FILE), mode='rb') as f:
             body: bytes = f.read()
-        authed: bool = web.check_session(self.__get_cookie())
+        authed: bool = self.__has_web_credential()
         if not authed:
             body = WebHandler.replace_body_tag(body, WebHandler.CONFIG_LOGIN_BODY)
         data: dict = {} if not authed else {
@@ -315,38 +317,51 @@ class WebHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args) -> None:
         """屏蔽默认的请求日志,避免污染终端输出。"""
 
-    def __check_credential(self) -> bool:
-        """校验网页面板账号凭据(Cookie、临时令牌或Basic认证),不要求Telegram已授权。"""
-        self.remember_session = False
-        self.first_login = False
+    def __has_web_credential(self) -> bool:
+        """仅判断当前请求是否持有有效面板凭据(会话Cookie或Basic),不发送响应。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is None or not web.username:
             return True
         if web.check_session(self.__get_cookie()):
-            return True  # 浏览器已被记住,无需重复输入密码。
+            return True
         authorization: str = self.headers.get('Authorization', '')
-        if authorization.startswith('Bearer '):
-            # 未勾选"30天内免登录"时不发Cookie,前端把令牌存sessionStorage并随请求带来,关闭标签页即失效。
-            if web.check_session(authorization.split(' ', 1)[1].strip()):
-                return True
         if not authorization.startswith('Basic '):
-            self.__response_unauthorized()
             return False
         try:
             credential: str = base64.b64decode(authorization.split(' ', 1)[1]).decode('UTF-8')
         except Exception:  # noqa.
+            return False
+        return credential == f'{web.username}:{web.password}'
+
+    def __issue_session_cookie(self, remember: bool) -> str:
+        """签发新会话令牌并准备随响应下发对应Cookie。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        token: str = web.create_session(remember) if web is not None else ''
+        self.session_cookie_token = token
+        self.session_cookie_remember = remember
+        self.expire_session = False
+        return token
+
+    def __check_credential(self) -> bool:
+        """校验网页面板账号凭据(会话Cookie或Basic认证),不要求Telegram已授权。"""
+        self.session_cookie_token = ''
+        self.session_cookie_remember = False
+        self.first_login = False
+        if not self.__has_web_credential():
             self.__response_unauthorized()
             return False
-        if credential != f'{web.username}:{web.password}':
-            self.__response_unauthorized()
-            return False
-        self.remember_session = True  # 首次认证成功,响应时下发Cookie。
-        self.first_login = True  # 走到这里说明请求未携带有效Cookie,即本次为首次登录。
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        # Basic请求首次校验通过时同样签发会话Cookie,保证后续浏览器导航请求自带凭据。
+        if web is not None and web.username and not web.check_session(self.__get_cookie()):
+            if self.headers.get('Authorization', '').startswith('Basic '):
+                self.__issue_session_cookie(remember=False)
+                self.first_login = True
         return True
 
     def __check_auth(self) -> bool:
-        """校验认证:必须先完成Telegram授权,再校验Cookie、临时令牌或Basic认证。"""
-        self.remember_session = False
+        """校验认证:必须先完成Telegram授权,再校验会话Cookie或Basic认证。"""
+        self.session_cookie_token = ''
+        self.session_cookie_remember = False
         self.first_login = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is not None and web.state is not None and not web.state.authorized:
@@ -372,8 +387,11 @@ class WebHandler(BaseHTTPRequestHandler):
 
     def __response_login(self) -> None:
         """校验登录卡片提交的账号密码。
-        勾选"30天内免登录"才下发长期Cookie;未勾选时不下发Cookie,
-        改为把令牌返回给前端存放在sessionStorage,关闭标签页即需重新登录。"""
+        成功后统一下发会话Cookie:勾选"30天内免登录"带30天Max-Age并持久化,未勾选则为浏览器会话Cookie。
+        Cookie随页面跳转与刷新自动携带,保证服务端始终能直接渲染已认证的页面。"""
+        self.session_cookie_token = ''
+        self.session_cookie_remember = False
+        self.expire_session = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
         payload: dict = self.__read_json()
         ok: bool = False
@@ -384,9 +402,9 @@ class WebHandler(BaseHTTPRequestHandler):
                 username: str = str(payload.get('username') or '')
                 password: str = str(payload.get('password') or '')
                 ok = username == web.username and password == web.password
+        session_token: str = ''
         if ok:
-            # 未勾选时不置 remember_session,即不下发任何Cookie;配置向导与面板首次登录逻辑一致。
-            self.remember_session = bool(payload.get('remember')) or bool(web and web.config_guide is not None)
+            session_token = self.__issue_session_cookie(remember=bool(payload.get('remember')))
             self.first_login = bool(web and web.username)
         self.__response_body(
             body=json.dumps(
@@ -394,7 +412,8 @@ class WebHandler(BaseHTTPRequestHandler):
                     'status': ok,
                     'first_login': bool(ok and web and web.username),
                     'telegram_authorized': bool(web and web.state is not None and web.state.authorized),
-                    'token': web.token if (ok and web is not None) else ''
+                    'config_guide': bool(web and web.config_guide is not None),
+                    'token': session_token
                 },
                 ensure_ascii=False
             ).encode('UTF-8'),
@@ -419,7 +438,7 @@ class WebHandler(BaseHTTPRequestHandler):
         )
 
     def __response_telegram_login(self) -> None:
-        """处理Telegram登录动作,授权成功后下发网页面板会话Cookie。"""
+        """处理Telegram登录动作(需已通过网页面板凭据,会话Cookie在面板认证时已下发)。"""
         if self.__check_credential() is False:  # noqa.
             return
         web: Union[Web, None] = getattr(self.server, 'web', None)
@@ -444,36 +463,58 @@ class WebHandler(BaseHTTPRequestHandler):
                 status=500
             )
             return
-        if state.get(WebLoginKey.PHASE) == WebLoginPhase.CONNECTED:
-            self.remember_session = True
         self.__response_body(
             body=json.dumps({'status': True, 'state': state}, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
         )
 
-    def __response_login_link(self) -> None:
-        """处理一键登录链接:令牌有效则下发长期Cookie并重定向首页,同时记住登录态。"""
-        web: Union[Web, None] = getattr(self.server, 'web', None)
-        query: dict = parse_qs(urlparse(self.path).query)
-        token: str = (query.get('token') or [''])[0]
-        if web is not None and web.check_session(token):
-            self.remember_session = True  # 有效令牌即视为有效面板凭据,允许下发会话Cookie。
+    def __redirect_to(self, location: str) -> None:
+        """返回302跳转并附带本次响应需要下发的Cookie。"""
         self.send_response(302)
-        self.send_header('Location', '/')
+        self.send_header('Location', location)
         self.send_header('Content-Length', '0')
         self.__response_session_cookie()
         self.end_headers()
 
+    def __response_login_entry(self, web: 'Web') -> None:
+        """处理登录入口:带token走免密链接;已登录跳首页;未登录渲染独立的login.html。"""
+        query: dict = parse_qs(urlparse(self.path).query)
+        if 'token' in query:
+            self.__response_login_link()
+            return
+        if self.__has_web_credential():
+            self.__redirect_to('/')
+            return
+        self.__response_login_page(web)
+
+    def __response_login_page(self, web: 'Web') -> None:
+        """返回独立的网页面板账号密码登录页。"""
+        with open(file=os.path.join(web.template_directory, WebMeta.LOGIN_FILE), mode='rb') as f:
+            body: bytes = f.read()
+        body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
+        self.__response_body(body=body, content_type='text/html; charset=utf-8')
+
+    def __response_login_link(self) -> None:
+        """处理一键登录链接:令牌有效则签发30天会话Cookie跳首页,无效则跳登录页。"""
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        query: dict = parse_qs(urlparse(self.path).query)
+        token: str = (query.get('token') or [''])[0]
+        valid: bool = bool(web is not None and token and token == web.token)
+        if valid:
+            self.__issue_session_cookie(remember=True)  # 有效令牌签发独立的30天会话Cookie,不直接暴露主令牌。
+        self.__redirect_to('/' if valid else '/login')
+
     def __response_session_cookie(self) -> None:
         """下发或清除Cookie。
-        登录勾选"30天内免登录"时下发长期Cookie;退出登录时下发一个立即过期的Cookie以清除它。"""
-        web: Union[Web, None] = getattr(self.server, 'web', None)
-        if web is None:
-            return
-        if self.remember_session:
+        勾选"30天内免登录"时下发带Max-Age的长期Cookie;未勾选下发会话Cookie;退出登录下发Max-Age=0清除Cookie。"""
+        if self.session_cookie_token:
+            max_age: str = (
+                f'Max-Age={WebMeta.REMEMBER_COOKIE_MAX_AGE}; '
+                if self.session_cookie_remember else ''
+            )
             cookie: str = (
-                f'{WebMeta.COOKIE_NAME}={web.token}; '
-                f'Max-Age={WebMeta.REMEMBER_COOKIE_MAX_AGE}; Path=/; HttpOnly; SameSite=Lax'
+                f'{WebMeta.COOKIE_NAME}={self.session_cookie_token}; '
+                f'{max_age}Path=/; HttpOnly; SameSite=Lax'
             )
         elif self.expire_session:
             # Max-Age=0 让浏览器立即丢弃该Cookie(HttpOnly 无法由前端 JS 删除)。
@@ -483,13 +524,16 @@ class WebHandler(BaseHTTPRequestHandler):
         self.send_header('Set-Cookie', cookie)
 
     def __response_logout(self) -> None:
-        """退出登录:轮换令牌使所有已下发的Cookie失效,并清除本浏览器的Cookie。"""
+        """退出当前会话:注销本端会话令牌并清除本浏览器Cookie,不影响其他设备已登录的会话。"""
         if self.__check_credential() is False:  # noqa.
             return
-        self.remember_session = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is not None:
-            web.logout()
+            tokens: tuple = (self.__get_cookie(), self.session_cookie_token)
+            for token in tokens:
+                web.drop_session(token)
+        self.session_cookie_token = ''
+        self.session_cookie_remember = False
         self.expire_session = True
         self.__response_body(
             body=json.dumps({'status': True}, ensure_ascii=False).encode('UTF-8'),
@@ -679,13 +723,12 @@ class WebHandler(BaseHTTPRequestHandler):
             # body 在此处已确定赋值(正常路径来自文件读取,异常路径已在上方 return)。
             # 先取出基准内容到 page,后续替换均基于 page,避免在分支内回头读取 try 赋值的 body。
             page: bytes = body  # type: ignore[reportPossiblyUnboundVariable]
+            if not self.__has_web_credential():
+                self.__redirect_to('/login')
+                return
             tg_authorized = bool(web and web.state and web.state.authorized)
-            session_ok = bool(not web or not web.username or web.check_session(self.__get_cookie()))
             if self.first_login and tg_authorized:
                 page = WebHandler.replace_body_tag(page, WebHandler.FIRST_LOGIN_BODY)
-            elif web and not session_ok:
-                # 未通过网页面板账号认证时一律先展示账号密码卡片,避免未授权访问Telegram登录覆盖层。
-                page = WebHandler.replace_body_tag(page, WebHandler.PASSWORD_LOGIN_BODY)
             elif web and not tg_authorized:
                 # 账号认证通过但Telegram尚未授权:进入Telegram登录覆盖层。
                 page = WebHandler.replace_body_tag(page, WebHandler.LOGIN_BODY)
@@ -766,7 +809,9 @@ class Web:
         self.port: int = self.get_free_port(PARSE_ARGS.port)
         self.username: str = self.credential.get(WebMeta.USERNAME)
         self.password: str = self.credential.get(WebMeta.PASSWORD)
-        self.token: str = get_web_session()  # 令牌,使浏览器在软件重启后依然免密。
+        self.token: str = get_web_session()  # 免密主令牌,用于一键登录链接。
+        self.session_lock: threading.Lock = threading.Lock()
+        self.sessions: dict = load_web_sessions()  # 已签发的独立会话令牌->过期时间(0表示浏览器会话期内有效)。
         self.template_directory, self.static_directory = self.get_web_directory()
         self.server: Union[ThreadingHTTPServer, None] = None
         self.thread: Union[threading.Thread, None] = None
@@ -902,15 +947,50 @@ class Web:
             show_lines=True
         ).print_meta()
 
+    def create_session(self, remember: bool = False) -> str:
+        """签发独立的浏览器会话令牌;remember为True时持久化30天,否则仅驻留内存随浏览器会话结束而失效。"""
+        token: str = secrets.token_hex(32)
+        expires_at: float = (time.time() + WebMeta.REMEMBER_COOKIE_MAX_AGE) if remember else 0.0
+        with self.session_lock:
+            self.__prune_sessions()
+            self.sessions[token] = expires_at
+            if remember:
+                save_web_sessions(self.sessions, self.token)
+        return token
+
+    def __prune_sessions(self) -> None:
+        """清理已过期的会话项(调用方需持有session_lock)。"""
+        now: float = time.time()
+        for token, exp in list(self.sessions.items()):
+            if exp and exp <= now:
+                self.sessions.pop(token, None)
+
     def check_session(self, token: str) -> bool:
-        """校验浏览器提交的令牌是否有效,用于免密登录。"""
-        return bool(token) and token == self.token
+        """仅校验独立签发的会话令牌是否有效;主令牌不能直接当作会话Cookie使用。"""
+        if not token:
+            return False
+        with self.session_lock:
+            exp: float = self.sessions.get(token, -1.0)
+            if exp < 0:
+                return False
+            if exp and exp <= time.time():
+                self.sessions.pop(token, None)
+                return False
+            return True
+
+    def drop_session(self, token: str) -> None:
+        """注销指定的浏览器会话令牌,不影响其他设备会话和免密主令牌。"""
+        if not token:
+            return
+        with self.session_lock:
+            if self.sessions.pop(token, None) is not None:
+                save_web_sessions(self.sessions, self.token)
 
     def logout(self) -> None:
-        """退出登录:重新生成令牌并持久化,使所有已下发的Cookie失效。"""
+        """退出全部会话:重置免密主令牌并清空所有已签发的浏览器会话。"""
         self.token = reset_web_session()
-        if self.state is not None:
-            self.state.granted = False  # 标记面板会话已退出,状态快照返回 passwordRequired。
+        with self.session_lock:
+            self.sessions.clear()
 
     @staticmethod
     def get_outer_links() -> dict:

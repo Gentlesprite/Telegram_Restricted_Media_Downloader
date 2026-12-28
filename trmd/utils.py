@@ -868,32 +868,74 @@ def gen_random_token(length: int = 32) -> str:
 
 
 def reset_web_session() -> str:
-    """重新生成并持久化网页面板的令牌,使此前下发的Cookie全部失效。"""
+    """重新生成并持久化网页面板主令牌,同时清空持久化的会话列表。"""
     token: str = gen_random_token()
-    try:
-        with open(file=TRMD_WEB_SESSION, mode='w', encoding='UTF-8') as f:
-            f.write(token)
-    except OSError as e:
-        log.warning(_('Failed to reset the web panel token due to "{error}"').format(error=e))
+    write_web_session_store(token, {})
     return token
 
 
-def get_web_session() -> str:
-    """读取网页面板令牌,不存在时生成并持久化,以便浏览器在软件重启后依然免密。"""
+def write_web_session_store(token: str, sessions: dict) -> None:
+    """在原有TRMD_WEB_SESSION文件中原子写入主令牌与30天会话,不生成额外持久文件或残留临时文件。"""
+    now: float = time.time()
+    persistent: dict = {
+        item: float(exp)
+        for item, exp in sessions.items()
+        if isinstance(item, str) and item and exp and float(exp) > now
+    }
+    tmp_path: str = f'{TRMD_WEB_SESSION}.tmp'
     try:
-        with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
-            token: str = f.read().strip()
-        if token:
-            return token
-    except OSError:
-        pass
-    token: str = gen_random_token()
-    try:
-        with open(file=TRMD_WEB_SESSION, mode='w', encoding='UTF-8') as f:
-            f.write(token)
-        log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
+        with open(file=tmp_path, mode='w', encoding='UTF-8') as f:
+            json.dump({'token': token, 'sessions': persistent}, f)
+        os.replace(tmp_path, TRMD_WEB_SESSION)
     except OSError as e:
         log.warning(_('Failed to save the web panel token due to "{error}"').format(error=e))
+        try:
+            if os.path.isfile(tmp_path):
+                os.remove(tmp_path)
+        except OSError:
+            pass
+
+
+def read_web_session_store() -> dict:
+    """读取TRMD_WEB_SESSION中的{token,sessions}结构;不存在或不是新格式时返回空字典。"""
+    try:
+        with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    if (not isinstance(data, dict) or not isinstance(data.get('token'), str)
+            or not isinstance(data.get('sessions'), dict)):
+        return {}
+    return data
+
+
+def load_web_sessions() -> dict:
+    """从TRMD_WEB_SESSION读取有效的30天免登录会话;非持久会话只驻留内存。"""
+    data: dict = read_web_session_store()
+    if not data:
+        return {}
+    now: float = time.time()
+    return {
+        token: float(exp)
+        for token, exp in data['sessions'].items()
+        if isinstance(token, str) and token and isinstance(exp, (int, float)) and float(exp) > now
+    }
+
+
+def save_web_sessions(sessions: dict, token: str) -> None:
+    """把30天会话写回TRMD_WEB_SESSION文件并保留主令牌,不新增持久文件。"""
+    if token:
+        write_web_session_store(token, sessions)
+
+
+def get_web_session() -> str:
+    """从TRMD_WEB_SESSION读取主令牌,不存在或不是新格式时生成新主令牌并以新格式持久化。"""
+    token: str = read_web_session_store().get('token', '')
+    if token:
+        return token
+    token = gen_random_token()
+    write_web_session_store(token, {})
+    log.info(_('Web panel token generated: "{token}"').format(token=TRMD_WEB_SESSION))
     return token
 
 

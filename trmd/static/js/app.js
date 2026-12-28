@@ -96,13 +96,6 @@ function applyI18n() {
     document.getElementById('confirmCancel').textContent = _('Cancel');
     document.getElementById('confirmOk').textContent = _('OK');
 
-    document.querySelector('#loginModal .modal-title').textContent = _('Login required');
-    document.querySelector('label[for="loginUser"]').textContent = _('Username');
-    document.getElementById('loginUser').placeholder = _('Enter account');
-    document.querySelector('label[for="loginPass"]').textContent = _('Password');
-    document.getElementById('loginPass').placeholder = _('Enter password');
-    document.querySelector('#loginModal .login-remember span').textContent = _('Remember me for 30 days');
-    document.getElementById('loginSubmit').textContent = _('Log in');
 
     document.querySelector('#settingsModal .modal-title').textContent = _('Settings');
     document.getElementById('settingsClose').title = _('Close');
@@ -2372,9 +2365,9 @@ function bindStorageHover() {
 async function refreshStorage() {
     refreshStorageDisk();  // 磁盘卡片与列表解耦,单独拉取,失败不影响列表。
     try {
-        var res = await fetch('/api/storage?type=' + encodeURIComponent(currentStorage), {cache: 'no-store', headers: authHeaders()});
+        var res = await fetch('/api/storage?type=' + encodeURIComponent(currentStorage), {cache: 'no-store'});
         if (res.status === 401) {
-            openLogin();  // 未认证:弹出登录卡片,与进度页一致。
+            handleUnauthorized();  // 未认证:区分会话失效与Telegram未授权。
             return;
         }
         var json = await res.json();
@@ -2387,9 +2380,9 @@ async function refreshStorage() {
 /* 拉取并渲染存储页的磁盘空间卡片:展示下载保存目录所在磁盘的已用与总量。 */
 async function refreshStorageDisk() {
     try {
-        var res = await fetch('/api/storage/disk', {cache: 'no-store', headers: authHeaders()});
+        var res = await fetch('/api/storage/disk', {cache: 'no-store'});
         if (res.status === 401) {
-            openLogin();  // 未认证:弹出登录卡片,与进度页一致。
+            handleUnauthorized();  // 未认证:区分会话失效与Telegram未授权。
             return;
         }
         renderStorageDisk(await res.json());
@@ -2498,35 +2491,7 @@ function bindConfirm() {
     document.addEventListener('keydown', confirmEscape);
 }
 
-/* 登录卡片:替代浏览器原生的 Basic 认证弹窗,沿用页面毛玻璃风格。 */
-
-/* 未勾选"30天内免登录"时,令牌只存放在 sessionStorage:
-   关闭标签页即被清空,下次必须重新登录。
-   Cookie 无法做到"关闭标签页即失效"(会话Cookie要整个浏览器退出才清),
-   所以未勾选时服务端不下发Cookie,改由前端持令牌随请求带来。 */
-function setSessionToken(token) {
-    try {
-        if (token) {
-            sessionStorage.setItem('trmd_token', token);
-        } else {
-            sessionStorage.removeItem('trmd_token');
-        }
-    } catch (e) {
-        // 隐私模式等 sessionStorage 不可用的场景直接忽略。
-    }
-}
-
-function authHeaders() {
-    var token = '';
-    try {
-        token = sessionStorage.getItem('trmd_token') || '';
-    } catch (e) {
-        token = '';
-    }
-    return token ? {Authorization: 'Bearer ' + token} : {};
-}
-
-/* 退出登录:通知服务端轮换令牌并清除Cookie,然后回到登录卡片。 */
+/* 退出登录:通知服务端注销当前会话并清除Cookie,然后回到独立登录页。 */
 async function logout() {
     var dropdown = document.getElementById('menuDropdown');
     if (dropdown) {
@@ -2537,21 +2502,11 @@ async function logout() {
         return;
     }
     try {
-        await fetch('/api/logout', {
-            method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders())
-        });
+        await fetch('/api/logout', {method: 'POST'});
     } catch (e) {
-        // 请求失败也要在本地清理,避免界面停留在已登录状态。
+        // 请求失败也要跳转登录页,由服务端重新判定会话状态。
     }
-    setSessionToken('');  // 清掉未勾选免登录时的临时令牌。
-    tgForcePassword = true;
-    try {
-        sessionStorage.setItem('tg.password.only', '1');  // 退出后刷新仍走账号密码登录,避免重复扫码。
-    } catch (e) {
-        // 隐私模式下存储不可用,仅影响本次会话。
-    }
-    openLogin();  // 重新弹出账号密码登录卡片并隐藏页面内容。
+    redirectToLoginPage();
 }
 
 function initLogout() {
@@ -2566,132 +2521,39 @@ function initLogout() {
     btn.onclick = logout;
 }
 
-var loginShown = false;
+var tgLoginShown = false;
+var redirectingToLogin = false;
 
-function showPasswordLogin() {
-    tgStop();  // 停止Telegram登录状态轮询,避免与账号密码弹窗并行。
-    tgForcePassword = true;
-    loginShown = true;
-    document.body.classList.add('logged-out');
+function redirectToLoginPage() {
+    if (redirectingToLogin) {
+        return;
+    }
+    redirectingToLogin = true;
+    tgStop();
+    window.location.replace('/login');
+}
+
+function showTelegramLogin() {
+    if (redirectingToLogin || tgLoginShown) {
+        return;
+    }
+    tgLoginShown = true;
+    document.body.classList.add('logged-out');  // 隐藏面板卡片,只留渐变背景与TG登录覆盖层。
     var tgPanel = document.getElementById('tgLogin');
     if (tgPanel) {
-        tgPanel.hidden = true;
-    }
-    document.getElementById('loginPass').value = '';
-    document.getElementById('loginModal').hidden = false;
-    var user = document.getElementById('loginUser');
-    if (user.value) {
-        document.getElementById('loginPass').focus();
-    } else {
-        user.focus();
-    }
-}
-
-function openLogin() {
-    if (loginShown) {
-        return;  // 每秒轮询都会触发,已展示时不再重复打开。
-    }
-    loginShown = true;
-    var passwordOnly = document.body.getAttribute('data-password-only') === '1';
-    try {
-        passwordOnly = passwordOnly || sessionStorage.getItem('tg.password.only') === '1';
-    } catch (e) {
-        // 隐私模式下存储不可用,仅影响本次会话。
-    }
-    var tgPanel = document.getElementById('tgLogin');
-    if (tgPanel && !tgForcePassword && !passwordOnly) {
-        document.body.classList.add('logged-out');  // 未登录时隐藏页面卡片,只留渐变背景。
         tgPanel.hidden = false;
         tgStart();
-        return;  // 优先展示Telegram网页登录,原账号密码弹窗保留为兼容入口。
     }
-    showPasswordLogin();
 }
 
-function closeLogin() {
-    loginShown = false;
+function hideTelegramLogin() {
+    tgLoginShown = false;
     var tgPanel = document.getElementById('tgLogin');
     if (tgPanel) {
         tgPanel.hidden = true;
         tgStop();
     }
-    document.getElementById('loginModal').hidden = true;
-    tgForcePassword = false;
-    document.body.classList.remove('logged-out');  // 恢复页面内容。
-}
-
-async function submitLogin() {
-    var remember = document.getElementById('loginRemember').checked;
-    try {
-        var res = await fetch('/api/login', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
-                username: document.getElementById('loginUser').value,
-                password: document.getElementById('loginPass').value,
-                remember: document.getElementById('loginRemember').checked
-            })
-        });
-        var data = await res.json();
-        if (!data.status) {
-            await askAlert(_('Incorrect account or password. Please try again.'), _('Login failed'));
-            return;
-        }
-        // 勾选"30天内免登录"时服务端已下发Cookie;未勾选则把令牌留在本标签页。
-        setSessionToken(remember ? '' : (data.token || ''));
-        // 清空指纹,确保登录后必定重绘一次并重建列表(否则数据未变会被跳过)。
-        lastRenderKey = '';
-        lastDownloadStructKey = null;
-        lastUploadStructKey = null;
-        try {
-            sessionStorage.removeItem('tg.password.only');
-        } catch (e) {
-            // 隐私模式下存储不可用,仅影响本次会话。
-        }
-        closeLogin();
-        if (data.telegram_authorized === false) {
-            // 网页面板账号认证已通过但Telegram尚未授权:进入Telegram登录覆盖层。
-            document.body.removeAttribute('data-password-only');
-            try {
-                sessionStorage.removeItem('tg.password.only');
-            } catch (e) {
-                // 隐私模式下存储不可用,仅影响本次会话。
-            }
-            openLogin();
-            return;
-        }
-        if (data.first_login) {
-            openSupport();
-        }
-        refresh();
-    } catch (e) {
-        await askAlert(_('Unable to connect to the program. Please try again later.'), _('Login failed'));
-    }
-}
-
-function bindLogin() {
-    document.getElementById('loginSubmit').onclick = submitLogin;
-    var user = document.getElementById('loginUser');
-    var pass = document.getElementById('loginPass');
-    user.onkeydown = function (event) {
-        if (event.key === 'Enter') {
-            pass.focus();
-        }
-    };
-    pass.onkeydown = function (event) {
-        if (event.key === 'Enter') {
-            submitLogin();
-        }
-    };
-    // 每输入一个字符就推进一格渐变,复用官方"发送消息时推进"的同一套逻辑。
-    var advance = function () {
-        if (!bgCtx) {
-            return;  // 渐变背景未初始化成功时跳过。
-        }
-        bgAdvancePosition();
-    };
-    user.addEventListener('input', advance);
-    pass.addEventListener('input', advance);
+    document.body.classList.remove('logged-out');
 }
 
 /* Telegram网页登录:保留动态渐变与涂鸦遮罩背景,在覆盖层内移植Telegram Web A的单列授权交互。 */
@@ -2729,7 +2591,6 @@ var tgSwitching = false;  // 模式切换协调进行中,避免连续点击并�
 var tgError = '';
 var tgStartedAt = 0;
 var tgAutoPending = false;
-var tgForcePassword = false;  // 退出登录后改走账号密码认证,避免已授权的Telegram会话自动放行。
 
 function tgFormat(key, values) {
     var text = _(key);
@@ -2990,11 +2851,9 @@ function tgTick() {
 
 async function tgPoll() {
     try {
-        var res = await fetch(TG_LOGIN_URL, {cache: 'no-store', headers: authHeaders()});
+        var res = await fetch(TG_LOGIN_URL, {cache: 'no-store'});
         if (res.status === 401) {
-            setSessionToken('');
-            tgStop();
-            showPasswordLogin();
+            redirectToLoginPage();
             return;
         }
         if (!res.ok) {
@@ -3009,8 +2868,7 @@ async function tgPoll() {
             tgStartedAt = Date.now();
         }
         if (state.passwordRequired) {
-            // Telegram已授权但面板会话已退出:改走账号密码登录,避免卡在checking。
-            showPasswordLogin();
+            redirectToLoginPage();
             return;
         }
         if (state.phase === 'connected') {
@@ -3034,13 +2892,11 @@ async function tgPost(payload) {
         method: 'POST',
         cache: 'no-store',
         signal: AbortSignal.timeout(70000),
-        headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+        headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
     });
     if (res.status === 401) {
-        setSessionToken('');
-        tgStop();
-        showPasswordLogin();
+        redirectToLoginPage();
         throw new Error('login_failed');
     }
     var data = await res.json();
@@ -3232,7 +3088,7 @@ async function removeListener(kind, link) {
     try {
         var res = await fetch('/api/listener/remove', {
             method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({kind: kind, link: link})
         });
         var data = await res.json();
@@ -3250,7 +3106,7 @@ async function setPause(paused) {
     try {
         var res = await fetch('/api/pause', {
             method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({paused: paused})
         });
         var data = await res.json();
@@ -3295,7 +3151,7 @@ async function cancelDownloadTask(scope, link, messageId, chatId) {
     try {
         var res = await fetch('/api/download/cancel', {
             method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         });
         var data = await res.json();
@@ -3351,7 +3207,7 @@ async function cancelUploadTask(scope, chatId, filePath) {
     try {
         var res = await fetch('/api/upload/cancel', {
             method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         });
         var data = await res.json();
@@ -3837,17 +3693,52 @@ function syncBackgroundProgress(finished) {  // 下载或上传每完成一个�
     }
 }
 
+var authChecking = false;
+
+async function handleUnauthorized() {
+    if (authChecking || tgLoginShown || redirectingToLogin) {
+        return;  // 已处于TG登录层或正在跳登录页时交给对应流程处理。
+    }
+    authChecking = true;
+    try {
+        // 凭据失效时/api/telegram/state同样返回401;凭据有效时读取phase区分Telegram是否已授权。
+        var st = await fetch(TG_LOGIN_URL, {cache: 'no-store'});
+        if (st.status === 401) {
+            redirectToLoginPage();
+            return;
+        }
+        if (st.ok) {
+            var state = await st.json();
+            if (state && state.phase === 'connected') {
+                location.reload();
+                return;
+            }
+            if (state && state.passwordRequired) {
+                redirectToLoginPage();
+                return;
+            }
+            showTelegramLogin();
+            return;
+        }
+        redirectToLoginPage();
+    } catch (e) {
+        // 网络抖动由断线提示与下轮轮询恢复,不盲目跳登录页。
+    } finally {
+        authChecking = false;
+    }
+}
+
 async function refresh(force) {
     try {
         // section告知服务端当前板块:links(成员数组)与notices按板块下发,停在其他板块时不再每秒白传。
-        var res = await fetch('/api/progress?section=' + currentSection, {cache: 'no-store', headers: authHeaders()});
+        var res = await fetch('/api/progress?section=' + currentSection, {cache: 'no-store'});
         if (res.status === 401) {
-            openLogin();  // 未认证:前端展示登录卡片,不再触发浏览器原生弹窗。
+            await handleUnauthorized();
             return;
         }
         document.body.classList.remove('logged-out');  // 认证通过,显示页面内容。
-        if (loginShown) {
-            closeLogin();  // 已持有有效会话时收起登录覆盖层,避免遮罩常驻挡住面板。
+        if (tgLoginShown) {
+            hideTelegramLogin();  // 已持有有效会话时收起TG登录覆盖层。
         }
         var json = await res.json();
         lastSnapshot = json;  // 缓存最新快照,供设置弹窗回填保存目录。
@@ -4116,7 +4007,7 @@ async function applyConfig() {
         }
         var res = await fetch('/api/config/save_directory', {
             method: 'POST',
-            headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(payload)
         });
         var data = await res.json();
@@ -4140,7 +4031,7 @@ async function applyConfig() {
             payload.confirm_directory = true;
             res = await fetch('/api/config/save_directory', {
                 method: 'POST',
-                headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
+                headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payload)
             });
             data = await res.json();
@@ -4655,7 +4546,6 @@ bindStoragePager();
 bindStorageFilters();
 bindListenRemove();
 bindConfirm();
-bindLogin();
 var tgAuthBox = document.getElementById('tgAuth');
 if (tgAuthBox) {
     tgAuthBox.addEventListener('click', tgOnClick);
@@ -4713,7 +4603,15 @@ document.addEventListener('visibilitychange', function () {
 });
 
 if (document.body.classList.contains('logged-out')) {
-    openLogin();  // 首屏未认证时直接展示Telegram登录覆盖层,无需等待401触发。
+    showTelegramLogin();  // 已登录面板会话但未完成Telegram授权时,由服务端注入logged-out标记。
+}
+if (window.location.search.indexOf('first_login=1') !== -1) {
+    try {
+        window.history.replaceState(null, '', window.location.pathname);
+    } catch (e) {
+        // 忽略不支持history模式的异常。
+    }
+    openSupport();  // 保留原面板账号密码首次登录后展示支持弹窗的行为。
 }
 refresh(true);  // 首屏强制按最新数据渲染,跳过去重,确保进度条开局即正确显示。
 startPolling();

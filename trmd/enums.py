@@ -146,6 +146,7 @@ class WebMeta:
     PROTOCOL: str = 'http'
     CONFIG_FILE: str = 'config.html'
     INDEX_FILE: str = 'index.html'
+    LOGIN_FILE: str = 'login.html'
     BODY_TAG_PATTERN: bytes = rb'<body\b[^>]*>'
     REMEMBER_COOKIE_MAX_AGE: int = 30 * 24 * 3600
 

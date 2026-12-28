@@ -13,16 +13,6 @@
     background: rgba(5, 7, 11, .45);
 }
 
-/* 未登录时隐藏向导卡片,只保留登录卡片与渐变背景。 */
-body.logged-out .config-mask {
-    display: none;
-}
-
-#loginModal .login-error {
-    grid-column: 1 / -1;
-    margin-top: -10px;
-}
-
 .config-card {
     width: min(520px, 100%);
     max-height: none;
