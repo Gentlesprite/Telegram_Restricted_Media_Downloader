@@ -1385,8 +1385,8 @@ msgstr "通过git获取commit hash：{commit_hash}。"
 msgid "Failed to get commit hash due to \"{error}\""
 msgstr "无法获取commit hash，原因：“{error}”"
 
-msgid "Original config file backed up to \"{backup_path}\""
-msgstr "原来的配置文件已备份至“{backup_path}”"
+msgid "Original config file backed up to \"{backup_path}\"."
+msgstr "原来的配置文件已备份至“{backup_path}”。"
 
 msgid "Invalid or corrupted global config file detected. A new template has been generated due to \"{error}\""
 msgstr "检测到无效或损坏的全局配置文件。已生成新的模板文件，原因：“{error}”"

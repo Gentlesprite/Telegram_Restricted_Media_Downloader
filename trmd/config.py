@@ -349,7 +349,7 @@ class UserConfig(BaseConfig):
                 absolute_backup_dir=UserConfig.ABSOLUTE_BACKUP_DIRECTORY,
                 error_config=error_config
             )
-            console.log(_('Original config file backed up to "{backup_path}"').format(
+            console.log(_('Original config file backed up to "{backup_path}".').format(
                 backup_path=backup_path
             ), style='#B1DB74')
         else:

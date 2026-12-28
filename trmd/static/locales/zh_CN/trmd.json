@@ -458,7 +458,7 @@
   "Build time from environment variable TRMD_BUILD_TIME: {build_time}.": "通过环境变量TRMD_BUILD_TIME获取build time：{build_time}。",
   "Commit hash from git: {commit_hash}.": "通过git获取commit hash：{commit_hash}。",
   "Failed to get commit hash due to \"{error}\"": "无法获取commit hash，原因：“{error}”",
-  "Original config file backed up to \"{backup_path}\"": "原来的配置文件已备份至“{backup_path}”",
+  "Original config file backed up to \"{backup_path}\".": "原来的配置文件已备份至“{backup_path}”。",
   "Invalid or corrupted global config file detected. A new template has been generated due to \"{error}\"": "检测到无效或损坏的全局配置文件。已生成新的模板文件，原因：“{error}”",
   "Failed to save the global config file due to \"{error}\"": "保存全局配置文件失败，原因：“{error}”",
   "An encoding error occurred while reading the config file due to \"{error}\", possibly because the save_directory contains special characters, a new template has been generated.": "由于“{error}”导致读取配置文件遇到编码错误，可能保存路径中包含特殊字符的文件夹，已生成新的模板文件。",
