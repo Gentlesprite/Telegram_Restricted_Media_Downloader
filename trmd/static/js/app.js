@@ -2649,6 +2649,17 @@ async function submitLogin() {
             // 隐私模式下存储不可用,仅影响本次会话。
         }
         closeLogin();
+        if (data.telegram_authorized === false) {
+            // 网页面板账号认证已通过但Telegram尚未授权:进入Telegram登录覆盖层。
+            document.body.removeAttribute('data-password-only');
+            try {
+                sessionStorage.removeItem('tg.password.only');
+            } catch (e) {
+                // 隐私模式下存储不可用,仅影响本次会话。
+            }
+            openLogin();
+            return;
+        }
         if (data.first_login) {
             openSupport();
         }
@@ -2979,7 +2990,13 @@ function tgTick() {
 
 async function tgPoll() {
     try {
-        var res = await fetch(TG_LOGIN_URL, {cache: 'no-store'});
+        var res = await fetch(TG_LOGIN_URL, {cache: 'no-store', headers: authHeaders()});
+        if (res.status === 401) {
+            setSessionToken('');
+            tgStop();
+            showPasswordLogin();
+            return;
+        }
         if (!res.ok) {
             return;
         }
@@ -3017,9 +3034,15 @@ async function tgPost(payload) {
         method: 'POST',
         cache: 'no-store',
         signal: AbortSignal.timeout(70000),
-        headers: {'Content-Type': 'application/json'},
+        headers: Object.assign({'Content-Type': 'application/json'}, authHeaders()),
         body: JSON.stringify(payload)
     });
+    if (res.status === 401) {
+        setSessionToken('');
+        tgStop();
+        showPasswordLogin();
+        throw new Error('login_failed');
+    }
     var data = await res.json();
     if (!res.ok || !data.status) {
         throw new Error((data && data.error) || 'login_failed');

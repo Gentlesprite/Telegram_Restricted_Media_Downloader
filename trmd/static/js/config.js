@@ -180,6 +180,7 @@ function wzInit() {
     wzBindErrorClear();
     WZ_INITIAL_SNAPSHOT = wzSnapshot();
     window.addEventListener('beforeunload', wzBeforeUnload);
+    wzStartStatePolling();
 }
 
 function wzToggleLinksOptional() {
@@ -465,7 +466,7 @@ function wzBeforeUnload(event) {
 }
 
 function wzEnterPanelFromOther() {
-    if (WZ_CLOSED_HANDLED) {
+    if (WZ_CLOSED_HANDLED || document.body.classList.contains('logged-out')) {
         return;
     }
     WZ_CLOSED_HANDLED = true;
@@ -489,6 +490,10 @@ function wzEnterPanelFromOther() {
 function wzWaitPanel() {
     fetch('/api/telegram/state', {cache: 'no-store'})
         .then(function (res) {
+            if (res.status === 401) {
+                location.reload();
+                return;
+            }
             if (res.ok) {
                 location.reload();
                 return;
@@ -501,11 +506,16 @@ function wzWaitPanel() {
 }
 
 async function wzPollState() {
-    if (WZ_CLOSED_HANDLED || WZ_SUBMITTING || document.hidden) {
+    if (WZ_CLOSED_HANDLED || WZ_SUBMITTING || document.hidden
+        || document.body.classList.contains('logged-out')) {
         return;
     }
     try {
         var res = await fetch('/api/config/state', {cache: 'no-store'});
+        if (res.status === 401) {
+            location.reload();
+            return;
+        }
         if (!res.ok) {
             return;
         }
@@ -538,6 +548,10 @@ async function wzSubmit(event) {
         var state = null;
         try {
             var stateRes = await fetch('/api/config/state', {cache: 'no-store'});
+            if (stateRes.status === 401) {
+                location.reload();
+                return;
+            }
             if (stateRes.ok) {
                 state = await stateRes.json();
             }
@@ -630,5 +644,4 @@ loadI18n(function () {
     } else {
         wzInit();
     }
-    wzStartStatePolling();
 }, wzRefreshI18n);

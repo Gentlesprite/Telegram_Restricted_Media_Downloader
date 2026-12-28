@@ -132,9 +132,13 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_login_link()
             return
         if urlparse(self.path).path == '/api/telegram/state':
+            if self.__check_credential() is False:  # noqa.
+                return
             self.__response_telegram_state()
             return
         if urlparse(self.path).path == '/api/config/state':
+            if self.__check_credential() is False:  # noqa.
+                return
             self.__response_config_state(closed=True)
             return
         if urlparse(self.path).path == '/api/config/edit':
@@ -167,7 +171,7 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_login()  # 登录接口本身不能被认证拦截。
             return
         if self.path.startswith('/api/logout'):
-            self.__response_logout()  # 退出登录同样不能被认证拦截。
+            self.__response_logout()  # 退出登录校验面板凭据,不要求Telegram已授权。
             return
         if urlparse(self.path).path == '/api/telegram/login':
             self.__response_telegram_login()
@@ -207,6 +211,8 @@ class WebHandler(BaseHTTPRequestHandler):
             self.__response_config_page(web)
             return
         if path == '/api/config/state':
+            if self.__check_credential() is False:  # noqa.
+                return
             self.__response_config_state(closed=False)
             return
         if path == '/api/config/proxy':
@@ -309,14 +315,11 @@ class WebHandler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args) -> None:
         """屏蔽默认的请求日志,避免污染终端输出。"""
 
-    def __check_auth(self) -> bool:
-        """校验认证:必须先完成Telegram授权,再校验Cookie、临时令牌或Basic认证。"""
+    def __check_credential(self) -> bool:
+        """校验网页面板账号凭据(Cookie、临时令牌或Basic认证),不要求Telegram已授权。"""
         self.remember_session = False
         self.first_login = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
-        if web is not None and web.state is not None and not web.state.authorized:
-            self.__response_unauthorized()  # Telegram未授权时拒绝一切面板数据接口与一键登录链接。
-            return False
         if web is None or not web.username:
             return True
         if web.check_session(self.__get_cookie()):
@@ -341,6 +344,16 @@ class WebHandler(BaseHTTPRequestHandler):
         self.first_login = True  # 走到这里说明请求未携带有效Cookie,即本次为首次登录。
         return True
 
+    def __check_auth(self) -> bool:
+        """校验认证:必须先完成Telegram授权,再校验Cookie、临时令牌或Basic认证。"""
+        self.remember_session = False
+        self.first_login = False
+        web: Union[Web, None] = getattr(self.server, 'web', None)
+        if web is not None and web.state is not None and not web.state.authorized:
+            self.__response_unauthorized()  # Telegram未授权时拒绝一切面板数据接口与一键登录链接。
+            return False
+        return self.__check_credential()
+
     def __get_cookie(self) -> str:
         """读取请求头中指定名称的Cookie。"""
         for item in self.headers.get('Cookie', '').split(';'):
@@ -363,14 +376,6 @@ class WebHandler(BaseHTTPRequestHandler):
         改为把令牌返回给前端存放在sessionStorage,关闭标签页即需重新登录。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         payload: dict = self.__read_json()
-        if web is not None and web.state is not None and not web.state.authorized:
-            self.__response_body(
-                body=json.dumps({'status': False, 'error': 'telegram_unauthorized'}, ensure_ascii=False).encode(
-                    'UTF-8'),
-                content_type='application/json; charset=utf-8',
-                status=401
-            )  # 未授权Telegram时禁止账号密码入口下发面板令牌。
-            return
         ok: bool = False
         if web is not None:
             if not web.username:  # 未设置账号密码时直接放行。
@@ -388,6 +393,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 {
                     'status': ok,
                     'first_login': bool(ok and web and web.username),
+                    'telegram_authorized': bool(web and web.state is not None and web.state.authorized),
                     'token': web.token if (ok and web is not None) else ''
                 },
                 ensure_ascii=False
@@ -397,19 +403,16 @@ class WebHandler(BaseHTTPRequestHandler):
         )
 
     def __response_telegram_state(self) -> None:
-        """返回Telegram登录状态快照,登录卡片在获得面板会话前轮询此接口。"""
+        """返回Telegram登录状态快照(需面板账号凭据),供Telegram登录覆盖层轮询。"""
         web: Union[Web, None] = getattr(self.server, 'web', None)
         login: Union[Web, None] = web if web and web.state is not None else None
         state: dict = login.login_snapshot() if login else {WebLoginKey.PHASE: WebLoginPhase.CHECKING}
-        if login is not None and state.get(WebLoginKey.PHASE) == WebLoginPhase.CONNECTED:
-            if login.state.granted:
-                self.remember_session = True
-            else:
-                # Telegram已授权但面板会话已退出:不下发Cookie,并告知前端改走账号密码登录,避免卡在checking。
-                state = {
-                    WebLoginKey.PHASE: WebLoginPhase.CHECKING,
-                    WebLoginKey.PASSWORD_REQUIRED: True
-                }
+        if login is not None and state.get(WebLoginKey.PHASE) == WebLoginPhase.CONNECTED and not login.state.granted:
+            # Telegram已授权但面板会话已退出:告知前端改走账号密码登录,避免卡在checking。
+            state = {
+                WebLoginKey.PHASE: WebLoginPhase.CHECKING,
+                WebLoginKey.PASSWORD_REQUIRED: True
+            }
         self.__response_body(
             body=json.dumps(state, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
@@ -417,6 +420,8 @@ class WebHandler(BaseHTTPRequestHandler):
 
     def __response_telegram_login(self) -> None:
         """处理Telegram登录动作,授权成功后下发网页面板会话Cookie。"""
+        if self.__check_credential() is False:  # noqa.
+            return
         web: Union[Web, None] = getattr(self.server, 'web', None)
         try:
             if web is None or web.state is None:
@@ -451,12 +456,8 @@ class WebHandler(BaseHTTPRequestHandler):
         web: Union[Web, None] = getattr(self.server, 'web', None)
         query: dict = parse_qs(urlparse(self.path).query)
         token: str = (query.get('token') or [''])[0]
-        if (
-                web is not None
-                and web.check_session(token)
-                and (web.config_guide is not None or (web.state is not None and web.state.authorized))
-        ):
-            self.remember_session = True  # 配置向导或Telegram已授权时允许一键登录链接下发面板会话。
+        if web is not None and web.check_session(token):
+            self.remember_session = True  # 有效令牌即视为有效面板凭据,允许下发会话Cookie。
         self.send_response(302)
         self.send_header('Location', '/')
         self.send_header('Content-Length', '0')
@@ -483,6 +484,9 @@ class WebHandler(BaseHTTPRequestHandler):
 
     def __response_logout(self) -> None:
         """退出登录:轮换令牌使所有已下发的Cookie失效,并清除本浏览器的Cookie。"""
+        if self.__check_credential() is False:  # noqa.
+            return
+        self.remember_session = False
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is not None:
             web.logout()
@@ -679,14 +683,12 @@ class WebHandler(BaseHTTPRequestHandler):
             session_ok = bool(not web or not web.username or web.check_session(self.__get_cookie()))
             if self.first_login and tg_authorized:
                 page = WebHandler.replace_body_tag(page, WebHandler.FIRST_LOGIN_BODY)
-            elif web and (not tg_authorized or not session_ok):
-                # Telegram已授权但面板已退出时只走账号密码卡片;未授权时走Telegram登录覆盖层。
-                body_tag = (
-                    WebHandler.PASSWORD_LOGIN_BODY
-                    if tg_authorized and web.state is not None and not web.state.granted
-                    else WebHandler.LOGIN_BODY
-                )
-                page = WebHandler.replace_body_tag(page, body_tag)
+            elif web and not session_ok:
+                # 未通过网页面板账号认证时一律先展示账号密码卡片,避免未授权访问Telegram登录覆盖层。
+                page = WebHandler.replace_body_tag(page, WebHandler.PASSWORD_LOGIN_BODY)
+            elif web and not tg_authorized:
+                # 账号认证通过但Telegram尚未授权:进入Telegram登录覆盖层。
+                page = WebHandler.replace_body_tag(page, WebHandler.LOGIN_BODY)
             page = page.replace(
                 WebHandler.VERSION_PLACEHOLDER,
                 f'{VERSION_WITH_COMMIT}'.encode('UTF-8')
@@ -908,7 +910,7 @@ class Web:
         """退出登录:重新生成令牌并持久化,使所有已下发的Cookie失效。"""
         self.token = reset_web_session()
         if self.state is not None:
-            self.state.granted = False  # 防止退出后轮询登录状态又自动下发新Cookie。
+            self.state.granted = False  # 标记面板会话已退出,状态快照返回 passwordRequired。
 
     @staticmethod
     def get_outer_links() -> dict:
