@@ -737,7 +737,7 @@ function wzRuntimeConflicts(cur) {
                 if (label && label.textContent) {
                     parts.push(label.textContent);
                 } else if (path === 'download_type') {
-                    parts.push(_('Download types'));
+                    parts.push(_('Download type'));
                 } else {
                     parts.push(path);
                 }

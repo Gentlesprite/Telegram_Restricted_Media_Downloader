@@ -497,7 +497,7 @@ class StatisticalTable:
                  ]
             ]
             download_type_table = PanelTable(
-                title=_('Download types'),
+                title=_('Download type'),
                 header=(_('Type'), _('Download or not')),
                 data=data
             )

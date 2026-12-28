@@ -653,7 +653,7 @@ msgstr "代理配置"
 msgid "Link content"
 msgstr "链接内容"
 
-msgid "Download types"
+msgid "Download type"
 msgstr "下载类型"
 
 msgid "Runtime environment"
@@ -2699,7 +2699,7 @@ msgstr "电报API"
 msgid "Links"
 msgstr "链接"
 
-msgid "Directories"
+msgid "Directory"
 msgstr "目录"
 
 msgid "Shutdown"
