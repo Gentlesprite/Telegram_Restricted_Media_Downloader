@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-i18n-lang="__I18N_LANG__">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="darkreader-lock">
-    <base href="/">
-    <title>TRMD</title>
-    <link rel="icon" type="image/x-icon" href="img/favicon.ico">
-    <link rel="stylesheet" href="css/style.css">
+    __HEAD_COMMON__
 </head>
 <body class="login-body">
-<canvas class="bg-gradient" id="bgGradient" width="100" height="100"
-        data-colors="#4f5bd5,#962fbf,#dd6cb9,#fec496"></canvas>
+__BG_CANVAS__
 <div class="modal-mask login-shell">
     <div class="modal-card login-card">
         <div class="modal-head">
@@ -39,7 +32,7 @@
     <div class="modal-card alert-card">
         <div class="modal-head">
             <span class="modal-title"></span>
-            <button class="modal-close" id="loginAlertClose" type="button">✖</button>
+            <button class="modal-close" id="loginAlertClose" type="button" title="">✖</button>
         </div>
         <div class="modal-body" id="loginAlertText"></div>
         <div class="modal-foot">
@@ -47,12 +40,7 @@
         </div>
     </div>
 </div>
-<script src="js/i18n/i18next.min.js"></script>
-<script src="js/i18n/i18nextChainedBackend.min.js"></script>
-<script src="js/i18n/i18nextHttpBackend.min.js"></script>
-<script src="js/i18n/i18nextLocalStorageBackend.min.js"></script>
-<script src="js/i18n/i18n.js"></script>
-<script src="js/background.js"></script>
+__COMMON_SCRIPTS__
 <script src="js/login.js"></script>
 </body>
 </html>

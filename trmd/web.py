@@ -123,8 +123,13 @@ class WebHandler(BaseHTTPRequestHandler):
     HAS_BOT_PLACEHOLDER: bytes = b'__HAS_BOT__'  # 是否配置了机器人(bot_token),前端据此隐藏上传与监听侧边栏。
     HAS_STORAGE_PLACEHOLDER: bytes = b'__HAS_STORAGE__'  # 记录数据库是否可用,前端据此展示记录侧边栏。
     CONFIG_LOGIN_BODY: bytes = b'<body class="config-body logged-out">'  # 配置向导未登录时标记前端展示登录卡片。
-    CONFIRM_MODAL_PLACEHOLDER: bytes = b'__CONFIRM_MODAL__'  # 公共确认弹窗片段占位符,主面板与配置页共用唯一来源。
-    CONFIRM_MODAL_FILE: str = os.path.join('partials', '_confirm_modal.html')
+    # 公共HTML片段占位符 -> partials下的片段文件;所有页面共用唯一来源,避免各页手写重复导致样式分叉。
+    PARTIAL_FILES: dict = {
+        b'__HEAD_COMMON__': os.path.join('partials', '_head.html'),
+        b'__BG_CANVAS__': os.path.join('partials', '_bg.html'),
+        b'__COMMON_SCRIPTS__': os.path.join('partials', '_scripts.html'),
+        b'__CONFIRM_MODAL__': os.path.join('partials', '_confirm_modal.html')
+    }
 
     def do_GET(self) -> None:  # noqa.
         web: Union[Web, None] = getattr(self.server, 'web', None)
@@ -207,11 +212,13 @@ class WebHandler(BaseHTTPRequestHandler):
         return re.sub(WebMeta.BODY_TAG_PATTERN, tag, body, count=1)
 
     @staticmethod
-    def inject_confirm_modal(body: bytes, template_directory: str) -> bytes:
-        """注入公共确认弹窗片段,主面板与配置页共用唯一来源避免外观分叉。"""
-        with open(file=os.path.join(template_directory, WebHandler.CONFIRM_MODAL_FILE), mode='rb') as f:
-            modal: bytes = f.read()
-        return body.replace(WebHandler.CONFIRM_MODAL_PLACEHOLDER, modal)
+    def inject_partials(body: bytes, template_directory: str) -> bytes:
+        """按页面中实际出现的占位符注入对应公共HTML片段(仅替换用到的片段,未用到的不读取文件)。"""
+        for placeholder, relative_path in WebHandler.PARTIAL_FILES.items():
+            if placeholder in body:
+                with open(file=os.path.join(template_directory, relative_path), mode='rb') as f:
+                    body = body.replace(placeholder, f.read())
+        return body
 
     def __config_do_get(self, web: 'Web') -> None:
         """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
@@ -325,7 +332,7 @@ class WebHandler(BaseHTTPRequestHandler):
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
         body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
-        body = WebHandler.inject_confirm_modal(body, web.template_directory)
+        body = WebHandler.inject_partials(body, web.template_directory)
         self.__response_body(body=body, content_type='text/html; charset=utf-8')
 
     def __response_runtime_config_page(self, web: 'Web') -> None:
@@ -351,7 +358,7 @@ class WebHandler(BaseHTTPRequestHandler):
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
         body = body.replace(b'__CONFIG_DATA__', payload.encode('UTF-8'))
         body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
-        body = WebHandler.inject_confirm_modal(body, web.template_directory)
+        body = WebHandler.inject_partials(body, web.template_directory)
         self.__response_body(body=body, content_type='text/html; charset=utf-8')
 
     def __response_config_current(self, web: 'Web') -> None:
@@ -562,6 +569,7 @@ class WebHandler(BaseHTTPRequestHandler):
         with open(file=os.path.join(web.template_directory, WebMeta.LOGIN_FILE), mode='rb') as f:
             body: bytes = f.read()
         body = body.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
+        body = WebHandler.inject_partials(body, web.template_directory)
         self.__response_body(body=body, content_type='text/html; charset=utf-8')
 
     def __response_login_link(self) -> None:
@@ -798,7 +806,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 b'1' if (web and web.has_storage) else b'0'
             )
             page = page.replace(b'__I18N_LANG__', lang.language.encode('UTF-8'))
-            page = WebHandler.inject_confirm_modal(page, web.template_directory)
+            page = WebHandler.inject_partials(page, web.template_directory)
             body = page
         content_type: str = mimetypes.guess_type(file_path)[0] or 'application/octet-stream'
         if content_type.startswith('text/'):
