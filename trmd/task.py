@@ -416,10 +416,12 @@ class DownloadTask:
         self.fail_id.clear()
 
     def clear_file_name(self) -> None:
-        """按当前仍为下载成功(SUCCESS)状态的成员重建file_name与complete_num,排除已重排为PENDING或已跳过的成员。"""
+        """按当前完成态成员重建file_name与complete_num:含SUCCESS及文件已存在的SKIP(无note),排除已重排成员与不支持类型SKIP(有note)。"""
         self.file_name = {
             member.get('name') for member in self.member_info.values()
-            if member.get('state') == DownloadStatus.SUCCESS and member.get('name')
+            if (member.get('state') == DownloadStatus.SUCCESS or (
+                    member.get('state') == DownloadStatus.SKIP and not member.get('note')
+            )) and member.get('name')
         }
         self.complete_num = len(self.file_name)
 
