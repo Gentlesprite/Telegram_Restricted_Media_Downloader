@@ -100,7 +100,7 @@ function wzApplyI18n() {
     document.getElementById('configSubmit').textContent = _('Save and continue');
     document.getElementById('configDone').textContent = WZ_CLOSED_HANDLED
         ? _('Configuration saved by another device, entering the web panel.')
-        : _('Configuration saved, starting…');
+        : _('Configuration saved, starting.');
     document.getElementById('detectProxy').textContent = _('Detect system proxy');
     var tags = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < tags.length; i++) {
