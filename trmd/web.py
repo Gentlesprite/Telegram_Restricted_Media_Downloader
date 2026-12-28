@@ -1978,6 +1978,8 @@ class Web:
             # 立即同步目标方式与required阶段,让所有设备下一次轮询即可切换;底层尝试清理由drive串行完成后回包。
             state.mode = method
             state.error = None
+            state.qr_svg = ''  # 同步清掉旧码展示字段,防止切向扫码页的窗口期闪现上一次二维码。
+            state.token = ''
             state.phase = WebLoginPhase.REQUIRED
             future = self.loop.create_future()
             self.inputs.put_nowait((WebLoginAction.MODE, method, future))
