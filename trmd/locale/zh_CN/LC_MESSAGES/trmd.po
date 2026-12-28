@@ -2711,8 +2711,8 @@ msgstr "下载完成后自动关机"
 msgid "Optional"
 msgstr "可选"
 
-msgid "(supports wildcards)"
-msgstr "（支持通配符）"
+msgid "supports wildcards"
+msgstr "支持通配符"
 
 msgid "Wildcard description"
 msgstr "通配符说明"

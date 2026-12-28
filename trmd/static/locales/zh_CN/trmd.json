@@ -900,7 +900,7 @@
   "Shutdown": "关机",
   "Shut down automatically after download": "下载完成后自动关机",
   "Optional": "可选",
-  "(supports wildcards)": "（支持通配符）",
+  "supports wildcards": "支持通配符",
   "Wildcard description": "通配符说明",
   "Wildcard": "通配符",
   "Meaning": "意义",

@@ -37,6 +37,26 @@
     font-weight: 400;
 }
 
+/* 保存目录通配符说明卡片:独立样式表,尺寸与其他卡片完全一致,点击展开通配符说明。 */
+.cfg-wildcard-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(168, 230, 163, .45);
+    color: #a8e6a3;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+    vertical-align: middle;
+    opacity: .85;
+    cursor: pointer;
+}
+
+.cfg-wildcard-tag:hover {
+    opacity: 1;
+}
+
 /* 覆盖.modal-mask的固定定位与.modal-card的内部滚动,改由网页自身滚动。 */
 .config-mask {
     position: static;
@@ -141,16 +161,6 @@
 .config-card .trmd-input {
     flex: none;
     height: 36px;
-}
-
-/* 信息符号,内联在标签文字末尾,点击弹出通配符说明。 */
-.config-help {
-    margin-left: 4px;
-    cursor: pointer;
-}
-
-.config-help:hover {
-    color: var(--accent);
 }
 
 .cfg-prefix {
