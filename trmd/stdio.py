@@ -731,7 +731,7 @@ class MetaData:
                 )
                 console.print(_('USDT TRC20:'), justify='center')
                 console.print(MetaData.USDT_TRC20, justify='center')
-                console.print(_('Alipay, WeChat:'), justify='center')
+                console.print(_('WeChat:'), justify='center')
                 console.print(
                     MetaData.qr_terminal_str(MetaData.WECHAT_PAY_URL),  # noqa.
                     justify='center'

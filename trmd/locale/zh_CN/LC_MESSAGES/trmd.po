@@ -209,6 +209,9 @@ msgstr "💰支持作者"
 msgid "USDT TRC20:"
 msgstr "USDT TRC20:"
 
+msgid "WeChat:"
+msgstr "微信:"
+
 msgid "Alipay, WeChat:"
 msgstr "支付宝、微信:"
 
