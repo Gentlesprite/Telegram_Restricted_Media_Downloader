@@ -332,6 +332,8 @@ class UserConfig(BaseConfig):
                 self.re_config = True
                 log.warning(_('Empty config file detected. A new template has been generated.'))
                 config: dict = UserConfig.TEMPLATE.copy()
+            if isinstance(config, dict):
+                config['max_tasks'] = self.__check_max_tasks(config.get('max_tasks'))  # 统一在加载出口收敛,不参与re_config判定。
         return config
 
     def backup_config(
@@ -352,6 +354,24 @@ class UserConfig(BaseConfig):
             ), style='#B1DB74')
         else:
             log.info(_('The config is identical to the template, no backup needed.'))
+
+    @staticmethod
+    def __check_max_tasks(tasks) -> dict:
+        """校验并限定max_tasks在1~10整数范围内,无效值回退默认3并记录告警日志。"""
+        tasks = tasks if isinstance(tasks, dict) else {}
+        result: dict = {}
+        for field in ('download', 'upload'):
+            value = tasks.get(field)
+            fixed: int = min(10, max(1, value)) if isinstance(value, int) else 3
+            result[field] = fixed
+            if not isinstance(value, int) or value != fixed:
+                log.warning(
+                    _('{name} must be an integer between 1 and 10. Reset value to "{fixed}".').format(
+                        name=f'max_tasks.{field}',
+                        fixed=fixed
+                    )
+                )
+        return result
 
     def config_guide(self) -> None:
         """默认以网页方式引导用户配置并保存配置文件。"""
