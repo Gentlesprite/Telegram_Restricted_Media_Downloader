@@ -120,6 +120,7 @@ function wzApplyI18n() {
     }
     if (document.getElementById('confirmModal')) {
         document.getElementById('confirmTitle').textContent = _('Edit configuration');
+        document.getElementById('confirmClose').title = _('Cancel');
         document.getElementById('confirmCancel').textContent = _('Cancel');
         document.getElementById('confirmOk').textContent = _('OK');
     }
@@ -764,6 +765,9 @@ function wzBindConfirmModal() {
     });
     document.getElementById('confirmOk').addEventListener('click', function () {
         wzCloseConfirm(true);
+    });
+    document.getElementById('confirmClose').addEventListener('click', function () {
+        wzCloseConfirm(false);
     });
     modal.addEventListener('click', function (event) {
         if (event.target === modal) {
