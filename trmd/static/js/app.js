@@ -2697,7 +2697,7 @@ function tgHtmlQrStage(state) {
         + '<li><span>' + tgEsc(_('Go to Settings > Devices > Link Device')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Point your phone at this screen to confirm login')) + '</span></li>'
         + '</ol>'
-        + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || tgWaitSeconds(state) > 0 ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
+        + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || tgWaitSeconds(state) > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
@@ -2830,6 +2830,11 @@ function tgSyncButtons(state) {
     var passwordSubmit = document.getElementById('tgPasswordSubmit');
     if (passwordSubmit) {
         passwordSubmit.disabled = tgBusy || !tgPassword;
+    }
+    var retryBtn = document.querySelector('#tgAuth [data-tg-act="retry"]');
+    if (retryBtn) {
+        retryBtn.disabled = tgBusy || tgWaitSeconds(state) > 0
+            || (state.phase !== 'unavailable' && (state.phase !== 'required' || !!state.attempt));
     }
 }
 
