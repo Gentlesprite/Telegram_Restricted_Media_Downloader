@@ -910,7 +910,7 @@
   "Filled with the actual message ID as the specified path (≥v2.1.1); a media group uses the min-max range of member IDs (for example 123-129).": "以实际消息ID作为指定路径填充（≥v2.1.1）；媒体组使用成员ID最小-最大区间（如123-129）。",
   "Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk (≥v2.1.1).": "同%MESSAGE_ID%填充规则，并额外将消息文本与格式化实体序列化为json文件（{区间或ID}_entities.json）落盘（≥v2.1.1）。",
   "Save and continue": "保存并继续",
-  "Configuration saved, starting…": "配置已保存，正在启动…",
+  "Configuration saved, starting.": "配置已保存，正在启动。",
   "Save failed. Please check your input and try again.": "保存失败，请检查输入后重试。",
   "Configuration saved by another device, entering the web panel.": "配置已由其他设备保存，正在进入网页面板。",
   "Proxy": "代理",

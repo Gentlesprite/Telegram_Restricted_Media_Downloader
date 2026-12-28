@@ -2741,8 +2741,8 @@ msgstr "同%MESSAGE_ID%填充规则，并额外将消息文本与格式化实体
 msgid "Save and continue"
 msgstr "保存并继续"
 
-msgid "Configuration saved, starting…"
-msgstr "配置已保存，正在启动…"
+msgid "Configuration saved, starting."
+msgstr "配置已保存，正在启动。"
 
 msgid "Save failed. Please check your input and try again."
 msgstr "保存失败，请检查输入后重试。"
