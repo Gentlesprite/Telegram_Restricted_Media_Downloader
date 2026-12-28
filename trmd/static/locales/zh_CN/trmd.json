@@ -910,6 +910,7 @@
   "Save and continue": "保存并继续",
   "Configuration saved, starting…": "配置已保存,正在启动…",
   "Save failed. Please check your input and try again.": "保存失败,请检查输入后重试。",
+  "Configuration saved by another device, entering the web panel.": "配置已由其他设备保存,正在进入网页面板。",
   "Proxy": "代理",
   "Enable proxy": "启用代理",
   "Proxy source": "代理来源",

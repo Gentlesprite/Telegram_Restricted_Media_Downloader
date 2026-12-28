@@ -134,6 +134,15 @@ class WebHandler(BaseHTTPRequestHandler):
         if urlparse(self.path).path == '/api/telegram/state':
             self.__response_telegram_state()
             return
+        if urlparse(self.path).path == '/api/config/state':
+            self.__response_config_state(closed=True)
+            return
+        if urlparse(self.path).path == '/api/config/edit':
+            self.send_response(302)
+            self.send_header('Location', '/')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
             if self.__check_auth() is False:  # noqa.
@@ -165,7 +174,7 @@ class WebHandler(BaseHTTPRequestHandler):
             return
         if self.__check_auth() is False:  # noqa.
             return
-        if urlparse(self.path).path == '/api/config/submit':
+        if urlparse(self.path).path == '/api/config/save':
             self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
         elif self.path.startswith('/api/listener/remove'):
             self.__response_remove_listener()
@@ -194,8 +203,11 @@ class WebHandler(BaseHTTPRequestHandler):
         if path == '/login':
             self.__response_login_link()
             return
-        if path in ('/', '/index.html', '/config.html'):
+        if path in ('/', '/index.html', '/config.html', '/api/config/edit'):
             self.__response_config_page(web)
+            return
+        if path == '/api/config/state':
+            self.__response_config_state(closed=False)
             return
         if path == '/api/config/proxy':
             if self.__check_auth() is False:  # noqa.
@@ -225,7 +237,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if self.__check_auth() is False:  # noqa.
             return
         payload: dict = self.__read_json()
-        if path == '/api/config/submit':
+        if path == '/api/config/save':
             guide = web.config_guide
             if guide is None:
                 self.__response_config_submit(status=False, e_code=_('Config file saved.'), http_status=409)
@@ -245,13 +257,20 @@ class WebHandler(BaseHTTPRequestHandler):
             return
         self.send_error(404)
 
+    def __response_config_state(self, closed: bool) -> None:
+        """返回配置向导状态:closed为True表示已由其他端提交或已结束。"""
+        self.__response_body(
+            body=json.dumps({'closed': closed}, ensure_ascii=False).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
     def __response_config_submit(
             self, status: bool,
             errors: Union[dict, None] = None,
             e_code: str = '',
             http_status: int = 200
     ) -> None:
-        """统一/api/config/submit的返回结构,所有分支都包含status、errors、e_code。"""
+        """统一/api/config/save的返回结构,所有分支都包含status、errors、e_code。"""
         self.__response_body(
             body=json.dumps({
                 'status': status,

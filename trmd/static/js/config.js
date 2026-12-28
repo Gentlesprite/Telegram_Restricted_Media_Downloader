@@ -16,6 +16,10 @@ var WZ_PROXY_SOURCE = 'manual';
 var WZ_SYS_PROXY = null;
 var WZ_PROXY_TIP_TIMER = null;
 var WZ_INITIAL_SNAPSHOT = null;
+var WZ_STATE_TIMER = null;
+var WZ_STATE_POLL_INTERVAL_MS = 1000;
+var WZ_CLOSED_HANDLED = false;
+var WZ_SUBMITTING = false;
 
 function wzSyncSchemeDisplay() {
     var sel = document.getElementById('proxyScheme');
@@ -94,7 +98,9 @@ function wzBuildPrefixTable() {
 function wzApplyI18n() {
     document.getElementById('configTitle').textContent = _('Setup Guide');
     document.getElementById('configSubmit').textContent = _('Save and continue');
-    document.getElementById('configDone').textContent = _('Configuration saved, starting…');
+    document.getElementById('configDone').textContent = WZ_CLOSED_HANDLED
+        ? _('Configuration saved by another device, entering the web panel.')
+        : _('Configuration saved, starting…');
     document.getElementById('detectProxy').textContent = _('Detect system proxy');
     var tags = document.querySelectorAll('[data-i18n]');
     for (var i = 0; i < tags.length; i++) {
@@ -458,6 +464,28 @@ function wzBeforeUnload(event) {
     event.returnValue = '';
 }
 
+function wzEnterPanelFromOther() {
+    if (WZ_CLOSED_HANDLED) {
+        return;
+    }
+    WZ_CLOSED_HANDLED = true;
+    if (WZ_STATE_TIMER) {
+        clearInterval(WZ_STATE_TIMER);
+        WZ_STATE_TIMER = null;
+    }
+    WZ_INITIAL_SNAPSHOT = wzSnapshot();
+    var done = document.getElementById('configDone');
+    if (done) {
+        done.textContent = _('Configuration saved by another device, entering the web panel.');
+        done.hidden = false;
+    }
+    var button = document.getElementById('configSubmit');
+    if (button) {
+        button.disabled = true;
+    }
+    setTimeout(wzWaitPanel, 600);
+}
+
 function wzWaitPanel() {
     fetch('/api/telegram/state', {cache: 'no-store'})
         .then(function (res) {
@@ -472,23 +500,64 @@ function wzWaitPanel() {
         });
 }
 
+async function wzPollState() {
+    if (WZ_CLOSED_HANDLED || WZ_SUBMITTING || document.hidden) {
+        return;
+    }
+    try {
+        var res = await fetch('/api/config/state', {cache: 'no-store'});
+        if (!res.ok) {
+            return;
+        }
+        var state = await res.json();
+        if (state && state.closed) {
+            wzEnterPanelFromOther();
+        }
+    } catch (e) {
+    }
+}
+
+function wzStartStatePolling() {
+    if (WZ_STATE_TIMER) {
+        return;
+    }
+    wzPollState();
+    WZ_STATE_TIMER = setInterval(wzPollState, WZ_STATE_POLL_INTERVAL_MS);
+}
+
 async function wzSubmit(event) {
     event.preventDefault();
     wzClearErrors();
     var button = document.getElementById('configSubmit');
     button.disabled = true;
+    WZ_SUBMITTING = true;
     try {
-        var res = await fetch('/api/config/submit', {
+        var state = null;
+        try {
+            var stateRes = await fetch('/api/config/state', {cache: 'no-store'});
+            if (stateRes.ok) {
+                state = await stateRes.json();
+            }
+        } catch (e) {
+            state = null;
+        }
+        if (state && state.closed) {
+            // 先查状态再提交,避免看门狗轮询间隙内误提示本端保存成功。
+            wzEnterPanelFromOther();
+            return;
+        }
+        var res = await fetch('/api/config/save', {
             method: 'POST',
             cache: 'no-store',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(wzCollect())
         });
         if (res.status === 409) {
-            // 配置向导已结束(已由其他端提交),配置已保存,直接进入网页面板。
-            WZ_INITIAL_SNAPSHOT = wzSnapshot();
-            document.getElementById('configDone').hidden = false;
-            setTimeout(wzWaitPanel, 600);
+            wzEnterPanelFromOther();
+            return;
+        }
+        if (res.status === 401) {
+            location.reload();
             return;
         }
         var data = await res.json();
@@ -498,6 +567,7 @@ async function wzSubmit(event) {
                 document.getElementById('configGlobal').textContent = data.e_code || _('Save failed. Please check your input and try again.');
             }
             button.disabled = false;
+            WZ_SUBMITTING = false;
             return;
         }
         WZ_INITIAL_SNAPSHOT = wzSnapshot();
@@ -506,6 +576,7 @@ async function wzSubmit(event) {
     } catch (e) {
         document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');
         button.disabled = false;
+        WZ_SUBMITTING = false;
     }
 }
 
@@ -556,4 +627,5 @@ loadI18n(function () {
     } else {
         wzInit();
     }
+    wzStartStatePolling();
 }, wzRefreshI18n);
