@@ -2579,6 +2579,7 @@ var TG_LOGIN_URL = '/api/telegram/state';  // Telegram登录状态轮询接口�
 var TG_LOGIN_POST = '/api/telegram/login';  // Telegram登录动作提交接口。
 var tgState = null;
 var tgMode = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') ? 'phone' : 'qr';
+var tgSwitchTarget = '';  // 模式切换进行中乐观展示的目标方式,切换结束清空后回到服务端state.mode。
 var tgPhone = '';
 var tgCode = '';
 var tgPassword = '';
@@ -2635,6 +2636,9 @@ function tgWaitSeconds(state) {
 }
 
 function tgEffectiveMode(state) {
+    if (tgSwitchTarget) {
+        return tgSwitchTarget;
+    }
     var m = state && state.mode;
     // 后端state.mode为多端共享的唯一登录方式;本地tgMode仅在首帧快照返回前兜底。
     return (m === 'qr' || m === 'phone') ? m : tgMode;
@@ -2659,6 +2663,9 @@ function tgRenderKeyOf(state) {
 }
 
 function tgStageOf(state) {
+    if (tgSwitchTarget) {
+        return tgSwitchTarget;  // 乐观切换期间直接展示目标登录页,不等后端取消当前生成任务。
+    }
     var phase = state.phase || 'checking';
     var mode = tgEffectiveMode(state);
     if (phase === 'required' || phase === 'qr' || (phase === 'starting' && mode === 'qr')) {
@@ -2955,26 +2962,43 @@ async function tgAct(payload, silentRace) {
 
 var tgDesiredSwitch = '';
 
-/* 串行协调模式切换:连续点击收敛到最后一次意图,通过后端mode动作原子取消旧尝试并同步方式。 */
+/* 串行协调模式切换:点击立即展示目标页,后端在后台取消当前尝试并切换方式;连续点击收敛到最后一次意图。 */
 async function tgSwitchMode(targetMethod) {
     tgDesiredSwitch = targetMethod;
+    tgSwitchTarget = targetMethod;
+    tgError = '';
+    tgRender(tgState || {});  // 点击瞬间即重绘目标页,用户可立即输入。
     if (tgSwitching) {
         return;
     }
     tgSwitching = true;
     tgAutoPending = false;
+    var lastMethod = targetMethod;
     try {
         while (tgDesiredSwitch) {
             var want = tgDesiredSwitch;
             tgDesiredSwitch = '';
+            tgSwitchTarget = want;
+            lastMethod = want;
+            // 前一次请求仍在途时短暂等待,避免tgAct因tgBusy直接丢弃本次意图。
+            var waitCount = 0;
+            while (tgBusy && waitCount < 60) {
+                await new Promise(function (resolve) {
+                    setTimeout(resolve, 50);
+                });
+                waitCount += 1;
+            }
             await tgAct({action: 'mode', method: want}, true);
         }
     } finally {
         tgSwitching = false;
+        tgSwitchTarget = '';
+        tgRender(tgState || {});
+        tgSyncButtons(tgState || {});
     }
     // 用户明确选择扫码时立即生成二维码;并发busy/stale由tgAct静默对齐。
     var state = tgState || {};
-    if (targetMethod === 'qr' && state.phase === 'required' && !state.attempt
+    if (lastMethod === 'qr' && state.phase === 'required' && !state.attempt
         && tgEffectiveMode(state) === 'qr' && !tgBusy) {
         await tgAct({action: 'start', method: 'qr'}, true);
     }
