@@ -22,6 +22,11 @@
     border-color: rgba(143, 211, 255, .45);
 }
 
+.cfg-tag[data-mode="optional"] {
+    color: var(--muted);
+    border-color: var(--border);
+}
+
 .cfg-tag[data-mode="restart"] {
     color: #d5b8ff;
     border-color: rgba(213, 184, 255, .45);

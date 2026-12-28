@@ -127,7 +127,8 @@ function wzApplyI18n() {
     for (var i = 0; i < tags.length; i++) {
         tags[i].textContent = _(tags[i].getAttribute('data-i18n'));
     }
-    var modeTags = document.querySelectorAll('.cfg-tag');
+    // 只处理生效方式标签的显隐与文本,可选标签的数据由data-i18n与linksOptional联动各自控制。
+    var modeTags = document.querySelectorAll('.cfg-tag[data-mode="live"], .cfg-tag[data-mode="restart"]');
     for (var m = 0; m < modeTags.length; m++) {
         modeTags[m].hidden = !WZ_RUNTIME;
         if (modeTags[m].getAttribute('data-mode') === 'live') {

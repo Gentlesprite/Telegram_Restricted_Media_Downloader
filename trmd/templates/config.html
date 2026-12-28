@@ -37,7 +37,8 @@
                         </div>
                     </div>
                     <div class="cfg-item cfg-full">
-                        <label class="login-label" for="botToken">Bot Token <em data-i18n="(optional)"></em></label>
+                        <label class="login-label" for="botToken">Bot Token<span class="cfg-tag" data-mode="optional"
+                                                                                 data-i18n="Optional"></span></label>
                         <input class="trmd-input" id="botToken" name="bot_token" type="text">
                         <span class="config-error" data-err="bot_token"></span>
                     </div>
@@ -48,7 +49,9 @@
                                                                                       data-mode="restart" hidden></span>
                     </div>
                     <div class="cfg-item cfg-full">
-                        <label class="login-label" for="links"><em id="linksOptional" data-i18n="(optional)"></em></label>
+                        <label class="login-label" for="links"><span id="linksOptional" class="cfg-tag"
+                                                                     data-mode="optional"
+                                                                     data-i18n="Optional"></span></label>
                         <input class="trmd-input" id="links" name="links" type="text" required>
                         <span class="config-error" data-err="links"></span>
                     </div>
@@ -57,7 +60,7 @@
                 <div class="cfg-block">
                     <div class="cfg-block-title" data-i18n="Directories"></div>
                     <div class="cfg-item cfg-full cfg-prefix">
-                        <label class="login-label" for="saveDirectory"><span data-i18n="Save directory"></span> <em
+                        <label class="login-label" for="saveDirectory"><span data-i18n="Save directory"></span><em
                                 data-i18n="(supports wildcards)"></em><span class="config-help" id="prefixHelp"
                                                                             role="button" tabindex="0">ⓘ</span><span
                                 class="cfg-tag" data-mode="live" hidden></span></label>
@@ -69,14 +72,17 @@
                         </div>
                     </div>
                     <div class="cfg-item cfg-full">
-                        <label class="login-label" for="sessionDirectory"><span data-i18n="Session directory"></span>
-                            <em data-i18n="(optional)"></em><span class="cfg-tag" data-mode="restart"
+                        <label class="login-label" for="sessionDirectory"><span
+                                data-i18n="Session directory"></span><span class="cfg-tag" data-mode="optional"
+                                                                           data-i18n="Optional"></span><span
+                                class="cfg-tag" data-mode="restart"
                                                                   hidden></span></label>
                         <input class="trmd-input" id="sessionDirectory" name="session_directory" type="text">
                     </div>
                     <div class="cfg-item cfg-full">
-                        <label class="login-label" for="tempDirectory"><span data-i18n="Temp directory"></span> <em
-                                data-i18n="(optional)"></em><span class="cfg-tag" data-mode="restart"
+                        <label class="login-label" for="tempDirectory"><span data-i18n="Temp directory"></span><span
+                                class="cfg-tag" data-mode="optional" data-i18n="Optional"></span><span class="cfg-tag"
+                                                                                                       data-mode="restart"
                                                                   hidden></span></label>
                         <input class="trmd-input" id="tempDirectory" name="temp_directory" type="text">
                     </div>
@@ -200,13 +206,13 @@
                                 <span class="config-error" data-err="proxy.port"></span>
                             </div>
                             <div class="cfg-item">
-                                <label class="login-label" for="proxyUsername"><span data-i18n="Username"></span> <em
-                                        data-i18n="(optional)"></em></label>
+                                <label class="login-label" for="proxyUsername"><span data-i18n="Username"></span><span
+                                        class="cfg-tag" data-mode="optional" data-i18n="Optional"></span></label>
                                 <input class="trmd-input" id="proxyUsername" type="text">
                             </div>
                             <div class="cfg-item">
-                                <label class="login-label" for="proxyPassword"><span data-i18n="Password"></span> <em
-                                        data-i18n="(optional)"></em></label>
+                                <label class="login-label" for="proxyPassword"><span data-i18n="Password"></span><span
+                                        class="cfg-tag" data-mode="optional" data-i18n="Optional"></span></label>
                                 <input class="trmd-input" id="proxyPassword" type="password">
                             </div>
                         </div>

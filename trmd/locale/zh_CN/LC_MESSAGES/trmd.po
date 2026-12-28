@@ -2708,8 +2708,8 @@ msgstr "关机"
 msgid "Shut down automatically after download"
 msgstr "下载完成后自动关机"
 
-msgid "(optional)"
-msgstr "（可选）"
+msgid "Optional"
+msgstr "可选"
 
 msgid "(supports wildcards)"
 msgstr "（支持通配符）"
