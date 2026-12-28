@@ -127,7 +127,7 @@ class WebHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa.
         web: Union[Web, None] = getattr(self.server, 'web', None)
         path: str = urlparse(self.path).path
-        if web is not None and path in ('/login', '/login.html'):
+        if web is not None and path == '/login':
             self.__response_login_entry(web)
             return
         if web is not None and web.config_guide is not None:
@@ -143,7 +143,7 @@ class WebHandler(BaseHTTPRequestHandler):
                 return
             self.__response_config_state(closed=True)
             return
-        if web is not None and path == '/config.html':
+        if web is not None and path == '/config':
             if self.__has_web_credential():
                 self.__response_runtime_config_page(web)
             else:
@@ -207,7 +207,7 @@ class WebHandler(BaseHTTPRequestHandler):
     def __config_do_get(self, web: 'Web') -> None:
         """处理配置向导模式的GET请求,复用主面板的认证、静态资源与翻译机制。"""
         path: str = urlparse(self.path).path
-        if path in ('/', '/index.html', '/config.html'):
+        if path in ('/', '/index.html', '/config'):
             if self.__has_web_credential():
                 self.__response_config_page(web)
             else:

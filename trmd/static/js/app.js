@@ -3848,7 +3848,7 @@ function initSettings() {
     var btn = document.getElementById('btnSettings');
     if (btn) {
         btn.onclick = function () {
-            window.location.href = '/config.html';
+            window.location.href = '/config';
         };
     }
 }
