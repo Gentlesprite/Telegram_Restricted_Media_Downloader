@@ -80,8 +80,11 @@
 }
 .config-card .cfg-block-title {
     position: relative;
+    display: flex;
+    align-items: center;
+    height: 20px;
     padding-left: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     font-size: 13px;
     font-weight: 600;
     color: var(--muted);
