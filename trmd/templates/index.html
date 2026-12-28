@@ -284,51 +284,6 @@
     <main class="tg-auth" id="tgAuth"></main>
 </div>
 
-<div class="modal-mask" id="settingsModal" hidden>
-    <div class="modal-card">
-        <div class="modal-head">
-            <span class="modal-title"></span>
-            <button class="modal-close" id="settingsClose" type="button" title="">✖</button>
-        </div>
-        <div class="modal-body">
-            <div class="cfg-block">
-                <div class="cfg-block-title"></div>
-                <input class="login-input trmd-input" id="saveDirInput" type="text" placeholder="" autocomplete="off">
-            </div>
-            <div class="cfg-block">
-                <div class="cfg-block-title"></div>
-                <div class="cfg-grid">
-                    <div class="cfg-item">
-                        <label class="login-label" for="maxDownload"></label>
-                        <input class="login-input trmd-input" id="maxDownload" type="number" min="1" max="10" step="1">
-                    </div>
-                    <div class="cfg-item">
-                        <label class="login-label" for="maxUpload"></label>
-                        <input class="login-input trmd-input" id="maxUpload" type="number" min="1" max="10" step="1">
-                    </div>
-                </div>
-            </div>
-            <div class="cfg-block">
-                <div class="cfg-block-title"></div>
-                <div class="cfg-grid">
-                    <div class="cfg-item">
-                        <label class="login-label" for="maxRetryDownload"></label>
-                        <input class="login-input trmd-input" id="maxRetryDownload" type="number" min="1" step="1">
-                    </div>
-                    <div class="cfg-item">
-                        <label class="login-label" for="maxRetryUpload"></label>
-                        <input class="login-input trmd-input" id="maxRetryUpload" type="number" min="1" step="1">
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-foot">
-            <button class="modal-btn" id="openFullConfigBtn" type="button" style="margin-right:auto"></button>
-            <button class="modal-btn danger" id="saveDirCancel" type="button"></button>
-            <button class="modal-btn" id="saveDirApply" type="button"></button>
-        </div>
-    </div>
-</div>
 <script src="js/i18n/i18next.min.js"></script>
 <script src="js/i18n/i18nextChainedBackend.min.js"></script>
 <script src="js/i18n/i18nextHttpBackend.min.js"></script>

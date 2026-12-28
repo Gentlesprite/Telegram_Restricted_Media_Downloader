@@ -361,7 +361,7 @@ class WebHandler(BaseHTTPRequestHandler):
         )
 
     def __response_runtime_config_save(self) -> None:
-        """运行中完整配置保存:复用WebConfig.validate校验并原子落盘,不触发向导finish,重启后生效。"""
+        """运行中完整配置保存:复用WebConfig.validate校验并原子落盘,不触发向导finish;实时项热应用,其余重启生效。"""
         from trmd.config import WebConfig  # 局部导入避免与trmd.config的顶层Web导入循环。
         web: Union[Web, None] = getattr(self.server, 'web', None)
         if web is None or web.downloader is None or web.downloader.app is None:
@@ -376,8 +376,8 @@ class WebHandler(BaseHTTPRequestHandler):
         if not user_config.save_config(config):
             self.__response_config_submit(status=False, e_code=_('Config file save failed, please retry later.'))
             return
-        # 与set_config一致只同步配置字典,不改运行中max_download_task等属性,重启后才生效;避免后续热改从旧字典覆盖新配置。
         user_config.config = copy.deepcopy(config)
+        web.apply_runtime_fields(config)
         self.__response_config_submit(status=True)
 
     def log_message(self, fmt, *args) -> None:
@@ -1632,6 +1632,18 @@ class Web:
             log.warning(_('Failed to wake up queued upload tasks due to "{error}"').format(
                 error=e
             ))
+
+    def apply_runtime_fields(self, config: dict) -> None:
+        """将保存目录、并发、重试与下载类型热应用到运行内存与客户端信号量,其余字段重启后生效。"""
+        user_config = self.downloader.app.user_config
+        user_config.save_directory = config['save_directory']
+        user_config.max_download_task = config['max_tasks']['download']
+        user_config.max_upload_task = config['max_tasks']['upload']
+        user_config.max_download_retries = config['max_retries']['download']
+        user_config.max_upload_retries = config['max_retries']['upload']
+        user_config.download_type = user_config.config['download_type']
+        self.__adjust_client_semaphores(config['max_tasks']['download'], config['max_tasks']['upload'])
+        self.__wake_upload_waiters()
 
     def set_config(self, directory=None, max_tasks=None, max_retries=None, confirm_directory: bool = False) -> dict:
         """按网页面板的请求一次性修改多项配置。

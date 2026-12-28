@@ -4,6 +4,29 @@
     padding: 0;
 }
 
+/* 运行模式字段的生效方式标签:实时生效与重启生效。 */
+.cfg-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+    vertical-align: middle;
+    border: 1px solid var(--border);
+    opacity: .85;
+}
+
+.cfg-tag[data-mode="live"] {
+    color: #8fd3ff;
+    border-color: rgba(143, 211, 255, .45);
+}
+
+.cfg-tag[data-mode="restart"] {
+    color: #d5b8ff;
+    border-color: rgba(213, 184, 255, .45);
+}
+
 /* 覆盖.modal-mask的固定定位与.modal-card的内部滚动,改由网页自身滚动。 */
 .config-mask {
     position: static;

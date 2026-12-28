@@ -127,6 +127,15 @@ function wzApplyI18n() {
     for (var i = 0; i < tags.length; i++) {
         tags[i].textContent = _(tags[i].getAttribute('data-i18n'));
     }
+    var modeTags = document.querySelectorAll('.cfg-tag');
+    for (var m = 0; m < modeTags.length; m++) {
+        modeTags[m].hidden = !WZ_RUNTIME;
+        if (modeTags[m].getAttribute('data-mode') === 'live') {
+            modeTags[m].textContent = _('Effective immediately');
+        } else {
+            modeTags[m].textContent = _('Requires restart');
+        }
+    }
     wzBuildPrefixTable();
 }
 
@@ -615,6 +624,7 @@ async function wzSubmit(event) {
 }
 
 var WZ_RUNTIME_LABEL_IDS = {
+    download_type: 'dtypeChecks',
     api_id: 'apiId',
     api_hash: 'apiHash',
     bot_token: 'botToken',
@@ -714,7 +724,13 @@ function wzRuntimeConflicts(cur) {
             if (!wzSameValue(curVal, originVal) && !wzSameValue(liveVal, originVal)) {
                 var input = document.getElementById(WZ_RUNTIME_LABEL_IDS[path]);
                 var label = input ? document.querySelector('label[for="' + WZ_RUNTIME_LABEL_IDS[path] + '"]') : null;
-                parts.push(label && label.textContent ? label.textContent : path);
+                if (label && label.textContent) {
+                    parts.push(label.textContent);
+                } else if (path === 'download_type') {
+                    parts.push(_('Download types'));
+                } else {
+                    parts.push(path);
+                }
             }
         }
     }
@@ -787,7 +803,8 @@ async function wzSubmitRuntime() {
             return;
         }
         WZ_RUNTIME_LIVE = wzConfigToValues(CONFIG_DATA, liveData.config);
-        var conflictParts = wzRuntimeConflicts(wzCollect());
+        var curPayload = wzCollect();
+        var conflictParts = wzRuntimeConflicts(curPayload);
         if (conflictParts.length) {
             var goon = await wzAskConfirm(
                 _('{fields} were modified elsewhere. Applying your changes will overwrite them. Continue?')
@@ -807,7 +824,7 @@ async function wzSubmitRuntime() {
             method: 'POST',
             cache: 'no-store',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(wzCollect())
+            body: JSON.stringify(curPayload)
         });
         if (res.status === 401) {
             window.location.replace('/login');
@@ -825,8 +842,23 @@ async function wzSubmitRuntime() {
         }
         WZ_INITIAL_SNAPSHOT = wzSnapshot();
         WZ_RUNTIME_SAVED = true;
+        var livePaths = [
+            'save_directory', 'max_tasks.download', 'max_tasks.upload',
+            'max_retries.download', 'max_retries.upload', 'download_type'
+        ];
+        var restartChanged = false;
+        for (var rp in WZ_RUNTIME_LABEL_IDS) {
+            if (Object.prototype.hasOwnProperty.call(WZ_RUNTIME_LABEL_IDS, rp) && livePaths.indexOf(rp) === -1
+                && !wzSameValue(wzValueAt(curPayload, rp), wzValueAt(WZ_RUNTIME_ORIGIN, rp))) {
+                restartChanged = true;
+            }
+        }
         var done = document.getElementById('configDone');
-        done.textContent = _('Configuration saved. Restart the software for changes to take effect.');
+        if (restartChanged) {
+            done.textContent = _('Configuration saved. Restart-required changes take effect after restart.');
+        } else {
+            done.textContent = _('Configuration saved and applied immediately.');
+        }
         done.hidden = false;
         wzApplyI18n();
         button.disabled = false;
