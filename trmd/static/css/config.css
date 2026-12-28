@@ -189,17 +189,32 @@
 
 .config-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
     font-size: 11px;
     line-height: 1.5;
 }
 
 .config-table th,
 .config-table td {
-    border: 1px solid var(--border);
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     padding: 5px 8px;
     text-align: left;
     vertical-align: top;
+}
+
+.config-table th:last-child,
+.config-table td:last-child {
+    border-right: 0;
+}
+
+.config-table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .config-table th {
