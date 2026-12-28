@@ -15,6 +15,7 @@ import yaml
 from trmd.language import _
 from rich.console import Console
 from rich.logging import RichHandler
+from rich.highlighter import ReprHighlighter
 
 
 def via_log_level(log_level: str, param_name: str, default_level: int = logging.INFO) -> bool:
@@ -117,14 +118,25 @@ class TestLevel:
                 yield value
 
 
+class FullWidthReprHighlighter(ReprHighlighter):
+    """为全角标点复用ReprHighlighter的样式。"""
+
+    highlights = [
+        *ReprHighlighter.highlights,
+        r'(?P<brace>[（）【】「」『』《》〈〉〔〕〖〗［］｛｝])',
+        r'(?P<str>“[^”]*”|‘[^’]*’)',
+    ]
+
+
 LOG_TIME_FORMAT = '[%Y-%m-%d %H:%M:%S]'
-console = Console(log_path=False, log_time_format=LOG_TIME_FORMAT)
+full_width_highlighter = FullWidthReprHighlighter()
+console = Console(log_path=False, log_time_format=LOG_TIME_FORMAT, highlighter=full_width_highlighter)
 DOWNLOAD_TIMEOUT = 120
 FORWARD_LIMIT = 33  # 每分钟允许的最大转发次数。
 AUTHOR = 'Gentlesprite'
 __version__ = '2.2.5'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2026-12-28 20:05:46'
+__update_date__ = '2026-12-28 20:10:45'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author=AUTHOR)  # @formatter:off
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)
 SOFTWARE_FULL_NAME = 'Telegram Restricted Media Downloader'
@@ -183,6 +195,7 @@ file_handler.addFilter(CallerFilter())
 console_handler = RichHandler(
     level=CONSOLE_LOG_LEVEL,  # 控制台只显示WARNING及以上级别。
     console=console,
+    highlighter=full_width_highlighter,
     rich_tracebacks=True,
     show_path=False,
     omit_repeated_times=True,
