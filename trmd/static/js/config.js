@@ -510,6 +510,9 @@ async function wzPollState() {
             return;
         }
         var state = await res.json();
+        if (WZ_CLOSED_HANDLED || WZ_SUBMITTING) {
+            return;
+        }
         if (state && state.closed) {
             wzEnterPanelFromOther();
         }
