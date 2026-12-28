@@ -1928,8 +1928,8 @@ msgstr "⚠️上传大小超过限制（{format_file_size}）\n`{file_path}`\n�
 msgid "❌{error}\n⬇️Syntax below\n`/listen_forward listen_channel forward_channel`\n⬇️Use\n`/listen_forward https://t.me/A https://t.me/B`\n"
 msgstr "❌{error}\n⬇️语法如下\n`/listen_forward 监听频道 转发频道`\n⬇️请使用\n`/listen_forward https://t.me/A https://t.me/B`\n"
 
-msgid "🤖「Bot」started successfully ({bot_notice_state})."
-msgstr "🤖「机器人」启动成功 （{bot_notice_state}）。"
+msgid "🤖「Bot」started successfully({bot_notice_state})."
+msgstr "🤖「机器人」启动成功（{bot_notice_state}）。"
 
 msgid "Step value: {adjust_step}"
 msgstr "步进值：{adjust_step}"

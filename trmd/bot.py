@@ -2196,7 +2196,7 @@ class Bot:
             )
             self.is_bot_running: bool = True
             None if getattr(PARSE_ARGS, 'test', False) and is_production_environment() else await self.send_message_to_bot(text='/start')  # @formatter:off
-            return _('🤖「Bot」started successfully ({bot_notice_state}).').format(
+            return _('🤖「Bot」started successfully({bot_notice_state}).').format(
                 bot_notice_state=BotButton.CLOSE_NOTICE if self.gc.config.get(
                     BotCallbackText.NOTICE) else BotButton.OPEN_NOTICE
             )

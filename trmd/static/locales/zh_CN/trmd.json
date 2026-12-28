@@ -639,7 +639,7 @@
   "❌Command error\n{error}\nUse `/forward https://t.me/A https://t.me/B 1 100`": "❌命令错误\n{error}\n请使用`/forward https://t.me/A https://t.me/B 1 100`",
   "⚠️Upload size exceeds the limit ({format_file_size})\n`{file_path}`\n(2000MiB for regular users, 4000MiB for premium users)": "⚠️上传大小超过限制（{format_file_size}）\n`{file_path}`\n（普通用户2000MiB，会员用户4000MiB）",
   "❌{error}\n⬇️Syntax below\n`/listen_forward listen_channel forward_channel`\n⬇️Use\n`/listen_forward https://t.me/A https://t.me/B`\n": "❌{error}\n⬇️语法如下\n`/listen_forward 监听频道 转发频道`\n⬇️请使用\n`/listen_forward https://t.me/A https://t.me/B`\n",
-  "🤖「Bot」started successfully ({bot_notice_state}).": "🤖「机器人」启动成功 （{bot_notice_state}）。",
+  "🤖「Bot」started successfully({bot_notice_state}).": "🤖「机器人」启动成功（{bot_notice_state}）。",
   "Step value: {adjust_step}": "步进值：{adjust_step}",
   "Startup notice {n_s}.": "启动提示已{n_s}。",
   "Shut down on exit {s_s}.": "退出后关机已{s_s}。",
