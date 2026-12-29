@@ -208,9 +208,11 @@ function wzFillForm(data, config) {
 
     var proxy = config.proxy || {};
     WZ_SYS_PROXY = data.proxy || null;
-    // 初始固定为manual展示config.proxy参数,避免system分支覆盖输入框使初值偏离后台配置。
-    WZ_PROXY_SOURCE = 'manual';
-    document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy);
+    // 初始固定为manual展示config.proxy参数,避免system分支覆盖输入框使初值偏离后台配置;
+    // 仅向导模式在配置未启用而检测到系统代理时自动启用并把来源切到系统,运行时配置页不代用户做主。
+    var autoEnable = Boolean(WZ_SYS_PROXY) && !WZ_RUNTIME;
+    WZ_PROXY_SOURCE = (!proxy.enable_proxy && autoEnable) ? 'system' : 'manual';
+    document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy) || autoEnable;
     wzFill('proxyScheme', proxy.scheme || (WZ_SYS_PROXY && WZ_SYS_PROXY.scheme) || 'http');
     wzFill('proxyHostname', proxy.hostname || (WZ_SYS_PROXY && WZ_SYS_PROXY.hostname) || '');
     wzFill('proxyPort', proxy.port || (WZ_SYS_PROXY && WZ_SYS_PROXY.port) || '');
@@ -375,6 +377,8 @@ async function wzDetectProxy() {
         wzFill('proxyPort', data.port || '');
         wzFill('proxyUsername', data.username || '');
         wzFill('proxyPassword', data.password || '');
+        document.getElementById('enableProxy').checked = true;  // 检测到系统代理自动启用代理开关。
+        WZ_PROXY_SOURCE = 'system';  // 检测到系统代理自动切换来源为系统。
         wzApplyProxySource();
         wzSetProxyTip(_('System proxy filled in.'));
     } catch (e) {
