@@ -2756,6 +2756,9 @@ msgstr "代理"
 msgid "Enable proxy"
 msgstr "启用代理"
 
+msgid "Proxy switch"
+msgstr "代理开关"
+
 msgid "Proxy source"
 msgstr "代理来源"
 
@@ -2773,6 +2776,15 @@ msgstr "代理协议"
 
 msgid "Hostname"
 msgstr "代理服务器"
+
+msgid "Proxy port"
+msgstr "代理端口"
+
+msgid "Proxy username"
+msgstr "代理账号"
+
+msgid "Proxy password"
+msgstr "代理密码"
 
 msgid "No system proxy detected."
 msgstr "未检测到系统代理。"
@@ -2819,8 +2831,20 @@ msgstr "支持通配符"
 msgid "Max tasks"
 msgstr "最大任务数"
 
+msgid "Max download tasks"
+msgstr "最大下载任务数"
+
+msgid "Max upload tasks"
+msgstr "最大上传任务数"
+
 msgid "Max retries"
 msgstr "最大重试数"
+
+msgid "Max download retries"
+msgstr "最大下载重试数"
+
+msgid "Max upload retries"
+msgstr "最大上传重试数"
 
 msgid "Apply"
 msgstr "应用"
@@ -2921,7 +2945,7 @@ msgstr "上传重试次数必须大于0。"
 msgid "No changes were made."
 msgstr "未做任何修改。"
 
-msgid "{fields} were modified elsewhere. Applying your changes will overwrite them. Continue?"
+msgid "Other changes were made to {fields}. Applying your changes will overwrite them. Continue?"
 msgstr "{fields}已在别处被修改，应用将覆盖该改动，是否继续？"
 
 msgid "Configuration applied."

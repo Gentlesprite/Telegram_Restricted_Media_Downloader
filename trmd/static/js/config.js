@@ -641,25 +641,26 @@ async function wzSubmit(event) {
     }
 }
 
-var WZ_RUNTIME_LABEL_IDS = {
-    download_type: 'dtypeChecks',
-    api_id: 'apiId',
-    api_hash: 'apiHash',
-    bot_token: 'botToken',
-    links: 'links',
-    save_directory: 'saveDirectory',
-    session_directory: 'sessionDirectory',
-    temp_directory: 'tempDirectory',
-    'max_tasks.download': 'maxTaskDownload',
-    'max_tasks.upload': 'maxTaskUpload',
-    'max_retries.download': 'maxRetryDownload',
-    'max_retries.upload': 'maxRetryUpload',
-    'proxy.enable_proxy': 'enableProxy',
-    'proxy.scheme': 'proxyScheme',
-    'proxy.hostname': 'proxyHostname',
-    'proxy.port': 'proxyPort',
-    'proxy.username': 'proxyUsername',
-    'proxy.password': 'proxyPassword'
+// 冲突提示使用的字段文案映射,key为配置字段路径,value为msgid或英文专名原文。
+var WZ_RUNTIME_LABEL_MSGIDS = {
+    download_type: 'Download type',
+    api_id: 'API ID',
+    api_hash: 'API Hash',
+    bot_token: 'Bot Token',
+    links: 'Links',
+    save_directory: 'Save directory',
+    session_directory: 'Session directory',
+    temp_directory: 'Temp directory',
+    'max_tasks.download': 'Max download tasks',
+    'max_tasks.upload': 'Max upload tasks',
+    'max_retries.download': 'Max download retries',
+    'max_retries.upload': 'Max upload retries',
+    'proxy.enable_proxy': 'Proxy switch',
+    'proxy.scheme': 'Scheme',
+    'proxy.hostname': 'Hostname',
+    'proxy.port': 'Proxy port',
+    'proxy.username': 'Proxy username',
+    'proxy.password': 'Proxy password'
 };
 
 function wzValueAt(obj, path) {
@@ -734,21 +735,13 @@ function wzSameValue(a, b) {
 function wzRuntimeConflicts(cur) {
     var origin = WZ_RUNTIME_ORIGIN || {};
     var parts = [];
-    for (var path in WZ_RUNTIME_LABEL_IDS) {
-        if (Object.prototype.hasOwnProperty.call(WZ_RUNTIME_LABEL_IDS, path)) {
+    for (var path in WZ_RUNTIME_LABEL_MSGIDS) {
+        if (Object.prototype.hasOwnProperty.call(WZ_RUNTIME_LABEL_MSGIDS, path)) {
             var curVal = wzValueAt(cur, path);
             var originVal = wzValueAt(origin, path);
             var liveVal = wzValueAt(WZ_RUNTIME_LIVE, path);
             if (!wzSameValue(curVal, originVal) && !wzSameValue(liveVal, originVal)) {
-                var input = document.getElementById(WZ_RUNTIME_LABEL_IDS[path]);
-                var label = input ? document.querySelector('label[for="' + WZ_RUNTIME_LABEL_IDS[path] + '"]') : null;
-                if (label && label.textContent) {
-                    parts.push(label.textContent);
-                } else if (path === 'download_type') {
-                    parts.push(_('Download type'));
-                } else {
-                    parts.push(path);
-                }
+                parts.push(_(WZ_RUNTIME_LABEL_MSGIDS[path]));
             }
         }
     }
@@ -830,7 +823,7 @@ async function wzSubmitRuntime() {
         var conflictParts = wzRuntimeConflicts(curPayload);
         if (conflictParts.length) {
             var goon = await wzAskConfirm(
-                _('{fields} were modified elsewhere. Applying your changes will overwrite them. Continue?')
+                _('Other changes were made to {fields}. Applying your changes will overwrite them. Continue?')
                     .replace('{fields}', conflictParts.join(', '))
             );
             if (!goon) {
