@@ -833,6 +833,8 @@ class LoginError(Exception):
 
 
 class WebSession:
+    EPHEMERAL_SESSION: dict = {}  # 非持久会话令牌->0,仅驻留内存不写盘,与持久会话分开管理。
+
     @staticmethod
     def gen_random_credential() -> dict:
         return {
@@ -1087,18 +1089,20 @@ class Web:
         ).print_meta()
 
     def create_session(self, remember: bool = False) -> str:
-        """签发独立的浏览器会话令牌;remember为True时持久化30天,否则仅驻留内存随浏览器会话结束而失效。
-        同时在线会话数不超过MAX_SESSIONS,超出按字典插入顺序挤掉最早进入的会话并同步落盘。"""
+        """签发独立的浏览器会话令牌;remember为True时持久化30天并受上限约束,否则仅驻留内存不写盘。"""
         token: str = secrets.token_hex(32)
-        expires_at: float = (time.time() + WebMeta.REMEMBER_COOKIE_MAX_AGE) if remember else 0.0
         with self.session_lock:
             self.prune_sessions()
-            self.sessions[token] = expires_at
-            WebSession.save_web_session(self.sessions, self.token, persist=remember)  # 始终按上限截断内存,仅勾记住我时落盘。
+            if remember:
+                self.sessions[token] = time.time() + WebMeta.REMEMBER_COOKIE_MAX_AGE
+                WebSession.save_web_session(self.sessions, self.token)  # 上限截断并落盘。
+            else:
+                WebSession.EPHEMERAL_SESSION[token] = 0.0
+                WebSession.save_web_session(WebSession.EPHEMERAL_SESSION, '', persist=False)  # 仅按上限截断内存,不写盘。
         return token
 
     def prune_sessions(self) -> None:
-        """清理已过期的会话项(调用方需持有session_lock)。"""
+        """清理已过期的持久会话项(调用方需持有session_lock)。"""
         now: float = time.time()
         for token, exp in list(self.sessions.items()):
             if exp and exp <= now:
@@ -1111,7 +1115,7 @@ class Web:
         with self.session_lock:
             exp: float = self.sessions.get(token, -1.0)
             if exp < 0:
-                return False
+                return token in WebSession.EPHEMERAL_SESSION
             if exp and exp <= time.time():
                 self.sessions.pop(token, None)
                 return False
@@ -1124,12 +1128,14 @@ class Web:
         with self.session_lock:
             if self.sessions.pop(token, None) is not None:
                 WebSession.save_web_session(self.sessions, self.token)
+            WebSession.EPHEMERAL_SESSION.pop(token, None)
 
     def logout(self) -> None:
         """退出全部会话:重置免密主令牌并清空所有已签发的浏览器会话。"""
         self.token = WebSession.reset_web_session()
         with self.session_lock:
             self.sessions.clear()
+            WebSession.EPHEMERAL_SESSION.clear()
 
     @staticmethod
     def get_outer_links() -> dict:
