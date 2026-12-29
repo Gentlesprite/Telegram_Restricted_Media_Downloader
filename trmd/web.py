@@ -1682,13 +1682,20 @@ class Web:
 
     @staticmethod
     async def __restart_proxy_sessions(clients: list, proxy) -> None:
-        """在事件循环线程内重设各客户端代理并重启其全部存活会话。"""
+        """在事件循环线程内重设各客户端代理并重启其全部存活会话。
+
+        先统一设置全部客户端代理再逐个重启:若串行"设置A、等A重启完、再设置B",
+        自动重连循环会在等待期间继续用B的旧代理空转,拖慢整体切换速度。
+        """
         for client in clients:
             client.proxy = proxy
+        for client in clients:
             sessions = [client.session] if client.session is not None else []
             sessions.extend(client.sessions.values())
             sessions.extend(client.media_sessions.values())
             for session in sessions:
+                if session.connection is not None and session.connection.proxy == proxy:
+                    continue  # 自动重连已用新代理建好连接,跳过重启,避免多断一次。
                 try:
                     await session.restart()
                 except Exception as e:
