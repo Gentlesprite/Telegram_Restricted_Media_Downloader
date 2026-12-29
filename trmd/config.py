@@ -714,7 +714,14 @@ class WebConfig:
                 errors['proxy.port'] = 'invalid_proxy_port'
             else:
                 config['proxy']['port'] = port
-            if proxy.get('username'):
-                config['proxy']['username'] = str(proxy.get('username')).strip()
-                config['proxy']['password'] = str(proxy.get('password') or '')
+            # 凭据必须成对:填了账号密码必填,填了密码账号必填,都未填保持可选,避免半份凭据落盘。
+            username: str = str(proxy.get('username') or '').strip()
+            password: str = str(proxy.get('password') or '')
+            if username and not password:
+                errors['proxy.password'] = 'proxy_password_required'
+            elif password and not username:
+                errors['proxy.username'] = 'proxy_username_required'
+            if username and password:
+                config['proxy']['username'] = username
+                config['proxy']['password'] = password
         return config, errors

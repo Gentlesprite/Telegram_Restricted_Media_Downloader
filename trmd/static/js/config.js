@@ -9,7 +9,9 @@ var WZ_ERROR_KEYS = {
     invalid_download_type: 'Select at least one download type.',
     invalid_proxy_scheme: 'Select a valid proxy scheme.',
     invalid_proxy_hostname: 'hostname must be an IPv4 address.',
-    invalid_proxy_port: 'port must be between 1 and 65535.'
+    invalid_proxy_port: 'port must be between 1 and 65535.',
+    proxy_password_required: 'password is required when username is provided.',
+    proxy_username_required: 'username is required when password is provided.'
 };
 
 var WZ_PROXY_SOURCE = 'manual';
@@ -159,6 +161,8 @@ function wzInit() {
     }
     document.getElementById('enableProxy').addEventListener('change', wzToggleProxy);
     document.getElementById('detectProxy').addEventListener('click', wzDetectProxy);
+    document.getElementById('proxyUsername').addEventListener('input', wzToggleProxyCredential);
+    document.getElementById('proxyPassword').addEventListener('input', wzToggleProxyCredential);
     document.getElementById('botToken').addEventListener('input', wzToggleLinksOptional);
     document.getElementById('configForm').addEventListener('submit', wzSubmit);
     document.getElementById('configCancel').addEventListener('click', function () {
@@ -219,6 +223,7 @@ function wzFillForm(data, config) {
     wzFill('proxyUsername', proxy.username || '');
     wzFill('proxyPassword', proxy.password || '');
     wzToggleProxy();
+    wzToggleProxyCredential();
 }
 
 function wzToggleLinksOptional() {
@@ -313,9 +318,20 @@ function wzToggleProxy() {
         wzSetProxyTip('');
     }
     wzApplyProxySource();
+    wzToggleProxyCredential();
     if (enabled && WZ_PROXY_SOURCE === 'system') {
         wzDetectProxy();
     }
+}
+
+/* 代理凭据成对联动:填了账号则密码必填,填了密码则账号必填,均未填保持可选,与2.2.4终端向导逻辑一致。
+   仅在代理开关启用时生效,避免面板隐藏时残留凭据触发required拦截提交。 */
+function wzToggleProxyCredential() {
+    var enabled = document.getElementById('enableProxy').checked;
+    var username = document.getElementById('proxyUsername').value.trim();
+    var password = document.getElementById('proxyPassword').value;
+    document.getElementById('proxyPassword').required = enabled && Boolean(username);
+    document.getElementById('proxyUsername').required = enabled && Boolean(password) && !username;
 }
 
 function wzSyncProxySource() {
@@ -403,7 +419,9 @@ var WZ_FIELD_CONTROL = {
     download_type: '#dtypeChecks input[name="dtype"]',
     'proxy.scheme': '#proxyScheme',
     'proxy.hostname': '#proxyHostname',
-    'proxy.port': '#proxyPort'
+    'proxy.port': '#proxyPort',
+    'proxy.username': '#proxyUsername',
+    'proxy.password': '#proxyPassword'
 };
 
 function wzFieldControl(field) {

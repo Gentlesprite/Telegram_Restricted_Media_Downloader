@@ -941,6 +941,8 @@
   "Select at least one download type.": "请至少选择一种下载类型。",
   "Select a valid proxy scheme.": "请选择代理协议。",
   "hostname must be an IPv4 address.": "hostname须为IPv4地址。",
+  "password is required when username is provided.": "填写账号后密码必填。",
+  "username is required when password is provided.": "填写密码后账号必填。",
   "port must be between 1 and 65535.": "port须在1~65535之间。",
   "Wildcards supported": "支持通配符",
   "Max tasks": "最大任务数",

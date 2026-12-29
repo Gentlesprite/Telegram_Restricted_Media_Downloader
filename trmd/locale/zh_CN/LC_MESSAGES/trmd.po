@@ -2834,6 +2834,12 @@ msgstr "请选择代理协议。"
 msgid "hostname must be an IPv4 address."
 msgstr "hostname须为IPv4地址。"
 
+msgid "password is required when username is provided."
+msgstr "填写账号后密码必填。"
+
+msgid "username is required when password is provided."
+msgstr "填写密码后账号必填。"
+
 msgid "port must be between 1 and 65535."
 msgstr "port须在1~65535之间。"
 
