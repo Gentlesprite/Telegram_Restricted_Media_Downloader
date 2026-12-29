@@ -2705,7 +2705,7 @@ msgstr "目录"
 msgid "Shutdown"
 msgstr "关机"
 
-msgid "Shut down automatically after download"
+msgid "Automatic shutdown after download"
 msgstr "下载完成后自动关机"
 
 msgid "Optional"
