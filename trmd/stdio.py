@@ -532,7 +532,8 @@ class StatisticalTable:
                 work_directory=user_config.work_directory,
                 temp_directory=user_config.temp_directory
             ))
-        log.info(_('Use system proxy: "{enable_proxy}".').format(enable_proxy=user_config.enable_proxy))
+        log.info(_('Enable proxy: "{enable_proxy}".').format(
+            enable_proxy=_('True') if user_config.enable_proxy else _('False')))
         PanelTable(
             title=_('Runtime environment'),
             header=(_('Name'), _('Value')),
@@ -546,7 +547,7 @@ class StatisticalTable:
                 [_('Save directory'), user_config.save_directory],
                 [_('Session directory'), user_config.work_directory],
                 [_('Temp directory'), user_config.temp_directory],
-                [_('Use system proxy'), user_config.enable_proxy]
+                [_('Enable proxy'), _('True') if user_config.enable_proxy else _('False')]
             ],
             show_lines=True
         ).print_meta()

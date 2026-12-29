@@ -644,9 +644,6 @@ msgstr "会话目录"
 msgid "Temp directory"
 msgstr "缓存目录"
 
-msgid "Use system proxy"
-msgstr "使用系统代理"
-
 msgid "Proxy configuration"
 msgstr "代理配置"
 
@@ -1598,8 +1595,8 @@ msgstr "平台：“{platform}”，Python版本：“{python_version}”，最�
 msgid "User config file: \"{config_path}\", save directory: \"{save_directory}\", session directory: \"{work_directory}\", cache directory: \"{temp_directory}\"."
 msgstr "用户配置文件：“{config_path}”，保存目录：“{save_directory}”，会话目录：“{work_directory}”，缓存目录：“{temp_directory}”。"
 
-msgid "Use system proxy: \"{enable_proxy}\"."
-msgstr "使用系统代理：“{enable_proxy}”。"
+msgid "Enable proxy: \"{enable_proxy}\"."
+msgstr "启用代理：“{enable_proxy}”。"
 
 msgid "Failed to output the count table due to \"invalid table data\""
 msgstr "无法输出计数表格，原因：“表格数据非法”"
