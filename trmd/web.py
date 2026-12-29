@@ -159,6 +159,11 @@ class WebHandler(BaseHTTPRequestHandler):
                 return
             self.__response_config_current(web)
             return
+        if web is not None and path == '/api/config/proxy':
+            if self.__check_credential() is False:  # noqa.
+                return
+            self.__response_system_proxy()
+            return
         if self.path.startswith('/api/'):
             # 接口需要认证;页面与静态资源放行,否则登录卡片自身无法加载。
             if self.__check_auth() is False:  # noqa.
@@ -235,19 +240,7 @@ class WebHandler(BaseHTTPRequestHandler):
         if path == '/api/config/proxy':
             if self.__check_auth() is False:  # noqa.
                 return
-            proxy = web.config_guide.get_system_proxy()
-            body: dict = proxy if proxy else {
-                'enable_proxy': False,
-                'scheme': None,
-                'hostname': None,
-                'port': None,
-                'username': None,
-                'password': None
-            }
-            self.__response_body(
-                body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
-                content_type='application/json; charset=utf-8'
-            )
+            self.__response_system_proxy()
             return
         self.__response_static()
 
@@ -366,6 +359,23 @@ class WebHandler(BaseHTTPRequestHandler):
                 {'status': True, 'config': copy.deepcopy(web.downloader.app.user_config.config)},
                 ensure_ascii=False
             ).encode('UTF-8'),
+            content_type='application/json; charset=utf-8'
+        )
+
+    def __response_system_proxy(self) -> None:
+        """返回当前系统代理设置,无系统代理时返回enable_proxy为False的空结构。"""
+        from trmd.config import WebConfig  # 局部导入避免与trmd.config的顶层Web导入循环。
+        proxy = WebConfig.get_system_proxy()
+        body: dict = proxy if proxy else {
+            'enable_proxy': False,
+            'scheme': None,
+            'hostname': None,
+            'port': None,
+            'username': None,
+            'password': None
+        }
+        self.__response_body(
+            body=json.dumps(body, ensure_ascii=False).encode('UTF-8'),
             content_type='application/json; charset=utf-8'
         )
 
