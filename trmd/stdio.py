@@ -218,7 +218,7 @@ class StatisticalTable:
                 else:
                     for fn in error_msg.keys():
                         file_names.add(fn)
-                    error_info = '\n'.join([f'{fn}: {err}' for fn, err in error_msg.items()])
+                    error_info = '\n'.join([f'{fn}{_(": ")}{err}' for fn, err in error_msg.items()])
                 file_names = '\n'.join(sorted(file_names))
                 data.append([index, link, file_names, complete_rate, error_info])
 
