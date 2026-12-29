@@ -80,7 +80,6 @@ from trmd.utils import (
     is_docker,
     get_local_ip,
     parse_chat_id,
-    get_web_session,
     normalize_msgid,
     get_message_dtype,
     reset_web_session,
@@ -866,9 +865,8 @@ class Web:
         self.port: int = self.get_free_port(PARSE_ARGS.port)
         self.username: str = self.credential.get(WebMeta.USERNAME)
         self.password: str = self.credential.get(WebMeta.PASSWORD)
-        self.token: str = get_web_session()  # 免密主令牌,用于一键登录链接。
+        self.token, self.sessions = load_web_session()  # 免密主令牌与已签发会话令牌->过期时间(只读一次盘)。
         self.session_lock: threading.Lock = threading.Lock()
-        self.sessions: dict = load_web_session()  # 已签发的独立会话令牌->过期时间(0表示浏览器会话期内有效)。
         self.template_directory, self.static_directory = self.get_web_directory()
         self.server: Union[ThreadingHTTPServer, None] = None
         self.thread: Union[threading.Thread, None] = None

@@ -908,30 +908,23 @@ def check_web_session() -> dict:
     return data
 
 
-def load_web_session() -> dict:
-    """从TRMD_WEB_SESSION读取有效的30天免登录会话;非持久会话只驻留内存。
+def load_web_session() -> tuple:
+    """读取主令牌与有效的30天免登录会话(只读一次盘);主令牌不存在时生成并清空持久化会话。
     超过MAX_SESSIONS时按插入顺序裁掉最早会话并同步落盘,避免文件被塞入超限会话后绕过上限。"""
     data: dict = check_web_session()
-    if not data:
-        return {}
+    token: str = data.get('token', '')
+    if not token:
+        log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
+        return reset_web_session(), {}
     now: float = time.time()
     sessions: dict = {
-        token: float(exp)
-        for token, exp in data['sessions'].items()
-        if isinstance(token, str) and token and isinstance(exp, (int, float)) and float(exp) > now
+        item: float(exp)
+        for item, exp in data['sessions'].items()
+        if isinstance(item, str) and item and isinstance(exp, (int, float)) and float(exp) > now
     }
     if len(sessions) > WebMeta.MAX_SESSIONS:  # 超限时由save_web_session统一截断并落盘,未超限不写盘。
-        save_web_session(sessions, data['token'])
-    return sessions
-
-
-def get_web_session() -> str:
-    """从TRMD_WEB_SESSION读取主令牌,不存在或不是新格式时生成新主令牌并以新格式持久化。"""
-    token: str = check_web_session().get('token', '')
-    if token:
-        return token
-    log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
-    return reset_web_session()
+        save_web_session(sessions, token)
+    return token, sessions
 
 
 def is_nuitka() -> bool:
