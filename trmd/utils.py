@@ -846,9 +846,6 @@ async def js_referral(
         return False
 
 
-
-
-
 def is_nuitka() -> bool:
     """检查是否处于Nuitka编译环境。"""
     return '__compiled__' in globals()

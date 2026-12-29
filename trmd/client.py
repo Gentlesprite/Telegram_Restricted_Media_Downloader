@@ -690,7 +690,8 @@ class TRMDSession(Session):
                             query_name=query_name,
                             error=e
                         ))
-                    message = _('[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
+                    message = _(
+                        '[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
                         client_name=self.client.name,
                         query_name=query_name,
                         error=e
@@ -702,7 +703,8 @@ class TRMDSession(Session):
                         query_name=query_name,
                         error=str(e) or repr(e)
                     ))
-                    message = _('[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
+                    message = _(
+                        '[{client_name}] Unable to call "{query_name}" due to "{error}", attempting to reconnect.').format(
                         client_name=self.client.name,
                         error=str(e) or repr(e),
                         query_name=query_name
