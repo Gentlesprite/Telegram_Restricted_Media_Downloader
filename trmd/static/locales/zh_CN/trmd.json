@@ -899,6 +899,7 @@
   "Directory": "目录",
   "Shutdown": "关机",
   "Automatic shutdown after download": "下载完成后自动关机",
+  ", ": "，",
   "Optional": "可选",
   "supports wildcards": "支持通配符",
   "Wildcard description": "通配符说明",

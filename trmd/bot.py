@@ -830,7 +830,7 @@ class Bot:
         }
         self.download_chat_active[message.from_user.id] = chat_id
         log.info(_('"{chat_id}" added to: "{filter}".').format(chat_id=chat_id, filter=self.download_chat_filter))
-        format_dtype = ','.join([_(normalize_msgid(str(i))) for i in DownloadType()])
+        format_dtype = _(', ').join([_(normalize_msgid(str(i))) for i in DownloadType()])
         include_comment = self.download_chat_filter[chat_id]['comment']
         comment: str = _('On') if include_comment else _('Off')
         topic_prompt: str = format_limited_text(
@@ -4916,7 +4916,7 @@ class DownloadChatHandler(CallbackHandler):
     def __get_format_dtype(downloader, chat_id):
         dtype_filter = downloader.download_chat_filter[chat_id]['download_type']
         download_type = [dtype for dtype in DownloadType() if getattr(dtype_filter, dtype)]
-        return ','.join([_(normalize_msgid(str(i))) for i in download_type])
+        return _(', ').join([_(normalize_msgid(str(i))) for i in download_type])
 
     @staticmethod
     def __get_format_keywords(downloader, chat_id):
@@ -4952,7 +4952,7 @@ class DownloadChatHandler(CallbackHandler):
         keyword_config = downloader.download_chat_filter[chat_id]['keyword']
         scope_line = ''
         if keyword_config.keyword:
-            scope = ','.join([
+            scope = _(', ').join([
                 _('Caption included in matching') if keyword_config.match_caption else _(
                     'Caption not included in matching'),
                 _('File name included in matching') if keyword_config.match_file_name else _(

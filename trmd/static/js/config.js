@@ -825,7 +825,7 @@ async function wzSubmitRuntime() {
         if (conflictParts.length) {
             var goon = await wzAskConfirm(
                 _('Other changes were made to {fields}. Applying your changes will overwrite them. Continue?')
-                    .replace('{fields}', conflictParts.join(', '))
+                    .replace('{fields}', conflictParts.join(_(', ')))
             );
             if (!goon) {
                 // 取消时用后台最新配置回填表单并刷新基准,用户可直接基于最新值重填。

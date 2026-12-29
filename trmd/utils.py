@@ -1158,7 +1158,7 @@ def format_limited_text(
         items: Any,
         limit: int = 200,
         unit: str = _('Item'),
-        separator: str = ','
+        separator: str = _(', ')
 ) -> str:
     """把任意字符串序列拼接成提示文本,超长时截断并标注总数。
 

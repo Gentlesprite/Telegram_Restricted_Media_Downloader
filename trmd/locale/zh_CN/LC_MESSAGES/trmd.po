@@ -2708,6 +2708,9 @@ msgstr "关机"
 msgid "Automatic shutdown after download"
 msgstr "下载完成后自动关机"
 
+msgid ", "
+msgstr "，"
+
 msgid "Optional"
 msgstr "可选"
 

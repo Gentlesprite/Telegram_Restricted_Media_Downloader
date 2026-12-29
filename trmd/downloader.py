@@ -536,7 +536,7 @@ class TRMDDownloader(Bot):
                         )
                         await asyncio.sleep(amount)
                         ConnectionStatus.leave_flood()
-            p_message_id = ','.join(map(str, media_group)) if media_group else message_id
+            p_message_id = _(', ').join(map(str, media_group)) if media_group else message_id
             console.log(
                 _('[Channel]:"{origin_chat_id}",[Message ID]:"{message_id}" ➡️ [Channel]:"{target_chat_id}",[Status]:Forward success.').format(
                     origin_chat_id=origin_chat_id,
