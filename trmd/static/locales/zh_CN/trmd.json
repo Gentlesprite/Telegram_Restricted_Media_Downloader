@@ -614,6 +614,8 @@
   "{name} must be an integer.": "{name}必须是整数。",
   "Directory invalid or cannot be created due to \"{error}\"": "目录无效或无法创建，原因：“{error}”",
   "Failed to update the concurrency semaphore at runtime due to \"{error}\"": "实时更新并发信号量失败，原因：“{error}”",
+  "Failed to parse the proxy configuration at runtime due to \"{error}\"": "实时解析代理配置失败，原因：“{error}”",
+  "Failed to restart the client connection at runtime due to \"{error}\"": "实时重启客户端连接失败，原因：“{error}”",
   "Failed to wake up queued upload tasks due to \"{error}\"": "唤醒排队上传任务失败，原因：“{error}”",
   "Error getting upload tasks due to \"{error}\"": "获取上传任务时出错，原因：“{error}”",
   "Error generating progress data due to \"{error}\"": "生成进度数据时出错，原因：“{error}”",

@@ -39,6 +39,7 @@ from http.server import (
 import pyrogram
 
 from pyrogram import __version__ as pyrogram_version  # noqa.
+from pyrogram.connection.proxy import normalize_proxy
 from pyrogram.qrlogin import QRLogin
 from pyrogram.errors import (
     FloodWait,
@@ -1644,7 +1645,7 @@ class Web:
             ))
 
     def apply_runtime_fields(self, config: dict) -> None:
-        """将保存目录、并发、重试与下载类型热应用到运行内存与客户端信号量,其余字段重启后生效。"""
+        """将保存目录、并发、重试、下载类型与代理热应用到运行内存与客户端,其余字段重启后生效。"""
         user_config = self.downloader.app.user_config
         user_config.save_directory = config['save_directory']
         user_config.max_download_task = config['max_tasks']['download']
@@ -1652,8 +1653,44 @@ class Web:
         user_config.max_download_retries = config['max_retries']['download']
         user_config.max_upload_retries = config['max_retries']['upload']
         user_config.download_type = user_config.config['download_type']
+        user_config.proxy = config['proxy']
+        user_config.enable_proxy = bool(config['proxy'].get('enable_proxy'))
         self.__adjust_client_semaphores(config['max_tasks']['download'], config['max_tasks']['upload'])
         self.__wake_upload_waiters()
+        self.__apply_runtime_proxy()
+
+    def __apply_runtime_proxy(self) -> None:
+        """运行中代理实际变化时,重设客户端代理并重启存活会话,使新连接经新代理拨号。"""
+        user_config = self.downloader.app.user_config
+        try:
+            proxy = normalize_proxy(user_config.proxy if user_config.enable_proxy else None)
+        except (TypeError, ValueError) as e:
+            log.warning(_('Failed to parse the proxy configuration at runtime due to "{error}"').format(error=e))
+            return
+        clients = [
+            client for client in (getattr(self.downloader.app, 'client', None), getattr(self.downloader, 'bot', None))
+            if client is not None
+        ]
+        if all(client.proxy == proxy for client in clients):
+            return
+        loop = getattr(self.downloader, 'loop', None)
+        if loop is None or not loop.is_running():
+            return
+        asyncio.run_coroutine_threadsafe(self.__restart_proxy_sessions(clients, proxy), loop)
+
+    @staticmethod
+    async def __restart_proxy_sessions(clients: list, proxy) -> None:
+        """在事件循环线程内重设各客户端代理并重启其全部存活会话。"""
+        for client in clients:
+            client.proxy = proxy
+            sessions = [client.session] if client.session is not None else []
+            sessions.extend(client.sessions.values())
+            sessions.extend(client.media_sessions.values())
+            for session in sessions:
+                try:
+                    await session.restart()
+                except Exception as e:
+                    log.warning(_('Failed to restart the client connection at runtime due to "{error}"').format(error=e))
 
     def get_upload_tasks(self, tasks: Union[list, None] = None) -> list:
         """获取上传任务的概要信息,并按进度条任务ID补全上传进度。"""
