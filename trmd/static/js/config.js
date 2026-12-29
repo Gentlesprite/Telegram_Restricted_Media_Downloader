@@ -358,6 +358,7 @@ function wzApplyProxySource() {
         wzFill('proxyUsername', '');
         wzFill('proxyPassword', '');
     }
+    wzToggleProxyCredential();  // 来源切换/检测回填后按新值重算required,避免隐藏必填字段拦截提交。
 }
 
 function wzSelectProxySource(event) {
