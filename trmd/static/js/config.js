@@ -178,7 +178,8 @@ function wzInit() {
     WZ_INITIAL_SNAPSHOT = wzSnapshot();
     window.addEventListener('beforeunload', wzBeforeUnload);
     if (WZ_RUNTIME) {
-        WZ_RUNTIME_ORIGIN = wzCollect();
+        // 基准与提交前live值同用wzConfigToValues转换,保证后台未变时两者恒一致。
+        WZ_RUNTIME_ORIGIN = wzConfigToValues(data, config);
         wzBindConfirmModal();
     } else {
         wzStartStatePolling();
@@ -207,8 +208,9 @@ function wzFillForm(data, config) {
 
     var proxy = config.proxy || {};
     WZ_SYS_PROXY = data.proxy || null;
-    WZ_PROXY_SOURCE = WZ_SYS_PROXY ? 'system' : 'manual';
-    document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy) || Boolean(WZ_SYS_PROXY);
+    // 初始固定为manual展示config.proxy参数,避免system分支覆盖输入框使初值偏离后台配置。
+    WZ_PROXY_SOURCE = 'manual';
+    document.getElementById('enableProxy').checked = Boolean(proxy.enable_proxy);
     wzFill('proxyScheme', proxy.scheme || (WZ_SYS_PROXY && WZ_SYS_PROXY.scheme) || 'http');
     wzFill('proxyHostname', proxy.hostname || (WZ_SYS_PROXY && WZ_SYS_PROXY.hostname) || '');
     wzFill('proxyPort', proxy.port || (WZ_SYS_PROXY && WZ_SYS_PROXY.port) || '');
@@ -711,7 +713,7 @@ function wzConfigToValues(data, config) {
         download_type: Array.isArray(config.download_type) ? config.download_type : [],
         is_shutdown: Boolean(config.is_shutdown),
         proxy: {
-            enable_proxy: Boolean(proxy.enable_proxy) || Boolean(sysProxy),
+            enable_proxy: Boolean(proxy.enable_proxy),
             scheme: proxyScheme,
             hostname: String(proxyHost).trim(),
             port: String(proxyPort).trim(),
