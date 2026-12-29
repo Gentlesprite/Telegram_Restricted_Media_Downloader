@@ -957,7 +957,8 @@ class Web:
         self.cache_size_stamp: float = 0.0  # 上次统计缓存目录大小的时刻,用于节流。
         self.cache_size_value: int = 0  # 上次统计出的缓存目录字节数。
         self.filled_chat_ids: set = set()  # 已补全过标题的频道ID,避免重复扫描与重复回写。
-        self.has_bot = bool(downloader and getattr(downloader.app.user_config, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。  # @formatter:off
+        # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。
+        self.has_bot = bool(downloader and getattr(downloader.app.user_config, 'bot_token', None))
         self.credential: dict = WebSession.gen_random_credential()
         self.port: int = self.get_free_port(PARSE_ARGS.port)
         self.username: str = self.credential.get(WebMeta.USERNAME)
@@ -1094,7 +1095,8 @@ class Web:
                 [_('Username'), self.username],
                 [_('Password'), self.password],
                 [_('Link'), f'{WebMeta.PROTOCOL}://{Web.LOCAL_IP}:{self.port}'],
-                [_('Passwordless login link'), f'{WebMeta.PROTOCOL}://{Web.LOCAL_IP}:{self.port}/login?token={self.token}']
+                [_('Passwordless login link'),
+                 f'{WebMeta.PROTOCOL}://{Web.LOCAL_IP}:{self.port}/login?token={self.token}']
             ],
             show_lines=True
         ).print_meta()
@@ -1690,7 +1692,8 @@ class Web:
                 try:
                     await session.restart()
                 except Exception as e:
-                    log.warning(_('Failed to restart the client connection at runtime due to "{error}"').format(error=e))
+                    log.warning(
+                        _('Failed to restart the client connection at runtime due to "{error}"').format(error=e))
 
     def get_upload_tasks(self, tasks: Union[list, None] = None) -> list:
         """获取上传任务的概要信息,并按进度条任务ID补全上传进度。"""
