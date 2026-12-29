@@ -2807,20 +2807,20 @@ msgstr "检测失败，请手动填写。"
 msgid "System proxy filled in."
 msgstr "已填入系统代理。"
 
-msgid "api_id must be digits and less than 32 characters."
-msgstr "api_id须为纯数字且少于32位。"
+msgid "API ID must be digits and less than 32 characters."
+msgstr "API ID须为纯数字且少于32位。"
 
-msgid "api_hash must be 32 characters."
-msgstr "api_hash须为32位字符串。"
+msgid "API Hash must be 32 characters."
+msgstr "API Hash须为32位字符串。"
 
-msgid "bot_token must contain \":\"."
-msgstr "bot_token须包含“:”。"
+msgid "Bot Token must contain \":\"."
+msgstr "Bot Token须包含“:”。"
 
-msgid "links must be an existing .txt file."
-msgstr "links须为已存在的.txt文件。"
+msgid "Links must be an existing .txt file."
+msgstr "链接须为已存在的.txt文件。"
 
-msgid "save_directory is invalid or cannot be created."
-msgstr "save_directory无效或无法创建目录。"
+msgid "Save directory is invalid or cannot be created."
+msgstr "保存目录无效或无法创建目录。"
 
 msgid "Must be a positive integer."
 msgstr "须为正整数。"
@@ -2831,17 +2831,17 @@ msgstr "请至少选择一种下载类型。"
 msgid "Select a valid proxy scheme."
 msgstr "请选择代理协议。"
 
-msgid "hostname must be an IPv4 address."
-msgstr "hostname须为IPv4地址。"
+msgid "The proxy hostname must be an IPv4 address."
+msgstr "代理服务器须为IPv4地址。"
 
-msgid "password is required when username is provided."
-msgstr "填写账号后密码必填。"
+msgid "The proxy password must be provided together with the proxy username."
+msgstr "代理密码须与代理账号同时填写。"
 
-msgid "username is required when password is provided."
-msgstr "填写密码后账号必填。"
+msgid "The proxy username must be provided together with the proxy password."
+msgstr "代理账号须与代理密码同时填写。"
 
-msgid "port must be between 1 and 65535."
-msgstr "port须在1~65535之间。"
+msgid "The proxy port must be between 1 and 65535."
+msgstr "代理端口须在1~65535之间。"
 
 msgid "Wildcards supported"
 msgstr "支持通配符"

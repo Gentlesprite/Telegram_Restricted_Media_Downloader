@@ -1,17 +1,17 @@
 /* 配置向导前端逻辑:与主面板共用 i18next 翻译机制(i18n.js)。 */
 var WZ_ERROR_KEYS = {
-    invalid_api_id: 'api_id must be digits and less than 32 characters.',
-    invalid_api_hash: 'api_hash must be 32 characters.',
-    invalid_bot_token: 'bot_token must contain ":".',
-    invalid_links: 'links must be an existing .txt file.',
-    invalid_save_directory: 'save_directory is invalid or cannot be created.',
+    invalid_api_id: 'API ID must be digits and less than 32 characters.',
+    invalid_api_hash: 'API Hash must be 32 characters.',
+    invalid_bot_token: 'Bot Token must contain ":".',
+    invalid_links: 'Links must be an existing .txt file.',
+    invalid_save_directory: 'Save directory is invalid or cannot be created.',
     invalid_positive: 'Must be a positive integer.',
     invalid_download_type: 'Select at least one download type.',
     invalid_proxy_scheme: 'Select a valid proxy scheme.',
-    invalid_proxy_hostname: 'hostname must be an IPv4 address.',
-    invalid_proxy_port: 'port must be between 1 and 65535.',
-    proxy_password_required: 'password is required when username is provided.',
-    proxy_username_required: 'username is required when password is provided.'
+    invalid_proxy_hostname: 'The proxy hostname must be an IPv4 address.',
+    invalid_proxy_port: 'The proxy port must be between 1 and 65535.',
+    proxy_password_required: 'The proxy password must be provided together with the proxy username.',
+    proxy_username_required: 'The proxy username must be provided together with the proxy password.'
 };
 
 var WZ_PROXY_SOURCE = 'manual';
