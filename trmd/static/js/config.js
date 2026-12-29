@@ -362,6 +362,9 @@ async function wzDetectProxy() {
         if (!data.enable_proxy) {
             WZ_SYS_PROXY = null;
             wzSetProxyTip(_('No system proxy detected.'));
+            if (WZ_PROXY_SOURCE === 'system') {
+                WZ_PROXY_SOURCE = 'manual';  // 实时检测未发现系统代理时退回手动来源,避免停留在清空的系统分支。
+            }
             wzApplyProxySource();
             return;
         }
