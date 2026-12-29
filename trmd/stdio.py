@@ -477,28 +477,28 @@ class StatisticalTable:
             _dtype: list = user_config.download_type.copy()  # 浅拷贝赋值给_dtype,避免传入函数后改变原数据。
             data: list = [
                 [_('Video'),
-                 ProcessConfig.get_dtype(_dtype).get('video', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('video', False) else _('False')
                  ],
                 [_('Photo'),
-                 ProcessConfig.get_dtype(_dtype).get('photo', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('photo', False) else _('False')
                  ],
                 [_('Document'),
-                 ProcessConfig.get_dtype(_dtype).get('document', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('document', False) else _('False')
                  ],
                 [_('Audio'),
-                 ProcessConfig.get_dtype(_dtype).get('audio', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('audio', False) else _('False')
                  ],
                 [_('Voice'),
-                 ProcessConfig.get_dtype(_dtype).get('voice', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('voice', False) else _('False')
                  ],
                 [_('Animation'),
-                 ProcessConfig.get_dtype(_dtype).get('animation', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('animation', False) else _('False')
                  ],
                 [_('Video note'),
-                 ProcessConfig.get_dtype(_dtype).get('video_note', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('video_note', False) else _('False')
                  ],
                 [_('Live photo'),
-                 ProcessConfig.get_dtype(_dtype).get('live_photo', False)
+                 _('True') if ProcessConfig.get_dtype(_dtype).get('live_photo', False) else _('False')
                  ]
             ]
             download_type_table = PanelTable(

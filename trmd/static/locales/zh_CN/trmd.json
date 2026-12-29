@@ -190,6 +190,8 @@
   "Global config reloaded: \"{config}\".": "全局配置文件已重新加载：“{config}”。",
   "Yes": "是",
   "No": "否",
+  "True": "是",
+  "False": "否",
   "Total": "合计",
   "Total size": "总大小",
   "Average size": "平均大小",

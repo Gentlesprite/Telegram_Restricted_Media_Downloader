@@ -581,6 +581,12 @@ msgstr "是"
 msgid "No"
 msgstr "否"
 
+msgid "True"
+msgstr "是"
+
+msgid "False"
+msgstr "否"
+
 msgid "Total"
 msgstr "合计"
 
