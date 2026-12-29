@@ -60,7 +60,8 @@ from trmd.enums import (
     DownloadType,
     BotCallbackText,
     BotCallbackPrefix,
-    SaveDirectoryPrefix
+    SaveDirectoryPrefix,
+    WebMeta
 )
 from trmd.parser import PARSE_ARGS
 from trmd.path_tool import safe_delete
@@ -849,12 +850,9 @@ async def js_referral(
 
 
 def gen_random_credential() -> dict:
-    chars = string.ascii_letters + string.digits
-    username = ''.join(random.choices(chars, k=8))
-    password = ''.join(random.choices(chars, k=12))
     return {
-        'username': username,
-        'password': password
+        'username': gen_random_token(8),
+        'password': gen_random_token(12)
     }
 
 
@@ -867,12 +865,16 @@ def gen_random_token(length: int = 32) -> str:
 def reset_web_session() -> str:
     """重新生成并持久化网页面板主令牌,同时清空持久化的会话列表。"""
     token: str = gen_random_token()
-    write_web_session_store(token, {})
+    save_web_session({}, token)
     return token
 
 
-def write_web_session_store(token: str, sessions: dict) -> None:
-    """在原有TRMD_WEB_SESSION文件中原子写入主令牌与30天会话,不生成额外持久文件或残留临时文件。"""
+def save_web_session(sessions: dict, token: str, max_sessions: int = WebMeta.MAX_SESSIONS) -> None:
+    """按上限截断会话(原地修改sessions)并原子写回TRMD_WEB_SESSION文件,不生成额外持久文件或残留临时文件。"""
+    if not token:
+        return
+    while len(sessions) > max_sessions:  # 按插入顺序原地淘汰最早会话。
+        sessions.pop(next(iter(sessions)), None)
     now: float = time.time()
     persistent: dict = {
         item: float(exp)
@@ -893,8 +895,8 @@ def write_web_session_store(token: str, sessions: dict) -> None:
             pass
 
 
-def read_web_session_store() -> dict:
-    """读取TRMD_WEB_SESSION中的{token,sessions}结构;不存在或不是新格式时返回空字典。"""
+def check_web_session() -> dict:
+    """校验TRMD_WEB_SESSION中的{token,sessions}结构;不存在或格式无效时返回空字典。"""
     try:
         with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
             data = json.load(f)
@@ -906,34 +908,30 @@ def read_web_session_store() -> dict:
     return data
 
 
-def load_web_sessions() -> dict:
-    """从TRMD_WEB_SESSION读取有效的30天免登录会话;非持久会话只驻留内存。"""
-    data: dict = read_web_session_store()
+def load_web_session() -> dict:
+    """从TRMD_WEB_SESSION读取有效的30天免登录会话;非持久会话只驻留内存。
+    超过MAX_SESSIONS时按插入顺序裁掉最早会话并同步落盘,避免文件被塞入超限会话后绕过上限。"""
+    data: dict = check_web_session()
     if not data:
         return {}
     now: float = time.time()
-    return {
+    sessions: dict = {
         token: float(exp)
         for token, exp in data['sessions'].items()
         if isinstance(token, str) and token and isinstance(exp, (int, float)) and float(exp) > now
     }
-
-
-def save_web_sessions(sessions: dict, token: str) -> None:
-    """把30天会话写回TRMD_WEB_SESSION文件并保留主令牌,不新增持久文件。"""
-    if token:
-        write_web_session_store(token, sessions)
+    if len(sessions) > WebMeta.MAX_SESSIONS:  # 超限时由save_web_session统一截断并落盘,未超限不写盘。
+        save_web_session(sessions, data['token'])
+    return sessions
 
 
 def get_web_session() -> str:
     """从TRMD_WEB_SESSION读取主令牌,不存在或不是新格式时生成新主令牌并以新格式持久化。"""
-    token: str = read_web_session_store().get('token', '')
+    token: str = check_web_session().get('token', '')
     if token:
         return token
-    token = gen_random_token()
-    write_web_session_store(token, {})
     log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
-    return token
+    return reset_web_session()
 
 
 def is_nuitka() -> bool:

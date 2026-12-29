@@ -149,6 +149,7 @@ class WebMeta:
     LOGIN_FILE: str = 'login.html'
     BODY_TAG_PATTERN: bytes = rb'<body\b[^>]*>'
     REMEMBER_COOKIE_MAX_AGE: int = 30 * 24 * 3600
+    MAX_SESSIONS: int = 20  # 同时在线会话数上限,第21个会话进来时挤掉最早进入字典的会话。
 
 
 class WebConfigSaveResult:

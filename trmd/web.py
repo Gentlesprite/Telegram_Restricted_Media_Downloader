@@ -84,8 +84,8 @@ from trmd.utils import (
     normalize_msgid,
     get_message_dtype,
     reset_web_session,
-    load_web_sessions,
-    save_web_sessions,
+    load_web_session,
+    save_web_session,
     gen_random_credential
 )
 from trmd.enums import (
@@ -868,7 +868,7 @@ class Web:
         self.password: str = self.credential.get(WebMeta.PASSWORD)
         self.token: str = get_web_session()  # 免密主令牌,用于一键登录链接。
         self.session_lock: threading.Lock = threading.Lock()
-        self.sessions: dict = load_web_sessions()  # 已签发的独立会话令牌->过期时间(0表示浏览器会话期内有效)。
+        self.sessions: dict = load_web_session()  # 已签发的独立会话令牌->过期时间(0表示浏览器会话期内有效)。
         self.template_directory, self.static_directory = self.get_web_directory()
         self.server: Union[ThreadingHTTPServer, None] = None
         self.thread: Union[threading.Thread, None] = None
@@ -1005,14 +1005,14 @@ class Web:
         ).print_meta()
 
     def create_session(self, remember: bool = False) -> str:
-        """签发独立的浏览器会话令牌;remember为True时持久化30天,否则仅驻留内存随浏览器会话结束而失效。"""
+        """签发独立的浏览器会话令牌;remember为True时持久化30天,否则仅驻留内存随浏览器会话结束而失效。
+        同时在线会话数不超过MAX_SESSIONS,超出按字典插入顺序挤掉最早进入的会话并同步落盘。"""
         token: str = secrets.token_hex(32)
         expires_at: float = (time.time() + WebMeta.REMEMBER_COOKIE_MAX_AGE) if remember else 0.0
         with self.session_lock:
             self.__prune_sessions()
             self.sessions[token] = expires_at
-            if remember:
-                save_web_sessions(self.sessions, self.token)
+            save_web_session(self.sessions, self.token)  # 内部按上限截断(原地修改self.sessions)并落盘;exp=0非持久会话不落盘。
         return token
 
     def __prune_sessions(self) -> None:
@@ -1041,7 +1041,7 @@ class Web:
             return
         with self.session_lock:
             if self.sessions.pop(token, None) is not None:
-                save_web_sessions(self.sessions, self.token)
+                save_web_session(self.sessions, self.token)
 
     def logout(self) -> None:
         """退出全部会话:重置免密主令牌并清空所有已签发的浏览器会话。"""
