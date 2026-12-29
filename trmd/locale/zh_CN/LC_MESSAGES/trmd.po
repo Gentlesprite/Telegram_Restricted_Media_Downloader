@@ -2783,10 +2783,10 @@ msgstr "手动"
 msgid "Detect system proxy"
 msgstr "检测系统代理"
 
-msgid "Scheme"
+msgid "Proxy scheme"
 msgstr "代理协议"
 
-msgid "Hostname"
+msgid "Proxy hostname"
 msgstr "代理服务器"
 
 msgid "Proxy port"

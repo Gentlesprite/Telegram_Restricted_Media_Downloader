@@ -425,10 +425,15 @@ class StatisticalTable:
             if user_config.enable_proxy:
                 proxy_key: list = []
                 proxy_value: list = []
+                proxy_header: dict = {
+                    'scheme': _('Proxy scheme'),
+                    'hostname': _('Proxy hostname'),
+                    'port': _('Proxy port')
+                }
                 for i in user_config.proxy.items():
                     if i[0] not in ['enable_proxy', 'username', 'password']:
                         key, value = i
-                        proxy_key.append(key)
+                        proxy_key.append(proxy_header.get(key, key))
                         proxy_value.append(value)
                 proxy_table = PanelTable(title=_('Proxy configuration'), header=tuple(proxy_key), data=[proxy_value])
                 proxy_table.print_meta()

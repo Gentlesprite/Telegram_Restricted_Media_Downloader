@@ -682,8 +682,8 @@ var WZ_RUNTIME_LABEL_MSGIDS = {
     'max_retries.download': 'Max download retries',
     'max_retries.upload': 'Max upload retries',
     'proxy.enable_proxy': 'Proxy switch',
-    'proxy.scheme': 'Scheme',
-    'proxy.hostname': 'Hostname',
+    'proxy.scheme': 'Proxy scheme',
+    'proxy.hostname': 'Proxy hostname',
     'proxy.port': 'Proxy port',
     'proxy.username': 'Proxy username',
     'proxy.password': 'Proxy password'
