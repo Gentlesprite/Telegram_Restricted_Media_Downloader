@@ -438,6 +438,14 @@
     margin-bottom: 0;
 }
 
+/* 手动代理各项标签统一行高,避免「可选」徽标撑高标签导致同排输入框错位。 */
+.config-proxy .login-label {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    line-height: 1.5;
+}
+
 /* 代理 scheme 自定义下拉:复用主站 .pager-select 全套玻璃与交互样式,
    此处仅对齐 .trmd-input 的宽高与字号,使下拉按钮与同排输入框一致。 */
 .config-select {
