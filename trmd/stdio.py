@@ -301,7 +301,7 @@ class StatisticalTable:
                 status = _(normalize_msgid(str(task.status.value)))
             else:
                 status = _(normalize_msgid(str(task.status)))
-            delete = _('Yes') if getattr(task, 'with_delete', False) else _('No')
+            delete = _('True') if getattr(task, 'with_delete', False) else _('False')
             error_msg = getattr(task, 'error_msg', False) or ''
             row = [
                 index,
