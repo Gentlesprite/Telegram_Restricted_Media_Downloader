@@ -1684,8 +1684,13 @@ class Web:
     async def __restart_proxy_sessions(clients: list, proxy) -> None:
         """在事件循环线程内重设各客户端代理并重启其全部存活会话。
 
-        先统一设置全部客户端代理再逐个重启:若串行"设置A、等A重启完、再设置B",
-        自动重连循环会在等待期间继续用B的旧代理空转,拖慢整体切换速度。
+        先统一设置全部客户端代理再逐个重启：若串行“设置A、等A重启完、再设置B”，
+        自动重连循环会在等待期间继续用B的旧代理空转，拖慢整体切换速度。
+
+        此处实现完全依赖kurigram的client.proxy setter、session.connection.proxy与session.restart()，
+        2.2.28起的后续提交均未改动这些契约，故热切不会因升级失效；但restart()在_stop()后引入了_transport_error_count退避休眠，可能使错误代理切回正确代理的收敛略慢（不报错）。
+
+        *升级kurigram时需重点复核Session.restart()签名与Connection.proxy属性。
         """
         for client in clients:
             client.proxy = proxy
