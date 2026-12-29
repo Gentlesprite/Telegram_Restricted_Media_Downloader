@@ -9,8 +9,6 @@ import sys
 import time
 import json
 import socket
-import string
-import random
 import sqlite3
 import asyncio
 import logging
@@ -49,7 +47,6 @@ from trmd import (
     FILE_LOG_LEVEL,
     CONSOLE_LOG_LEVEL,
     VERSION_SEMVER,
-    TRMD_WEB_SESSION,
     SOFTWARE_SHORT_NAME,
     REFERRAL_RECORD_PATH,
     REQUIRE_KURIGRAM_VERSION
@@ -849,87 +846,7 @@ async def js_referral(
         return False
 
 
-def gen_random_credential() -> dict:
-    return {
-        'username': gen_random_token(8),
-        'password': gen_random_token(12)
-    }
 
-
-def gen_random_token(length: int = 32) -> str:
-    """生成指定长度的随机令牌。"""
-    chars: str = string.ascii_letters + string.digits
-    return ''.join(random.choices(chars, k=length))
-
-
-def reset_web_session() -> str:
-    """重新生成并持久化网页面板主令牌,同时清空持久化的会话列表。"""
-    token: str = gen_random_token()
-    save_web_session({}, token)
-    return token
-
-
-def save_web_session(
-        sessions: dict,
-        token: str,
-        max_sessions: int = WebMeta.MAX_SESSIONS,
-        persist: bool = True
-) -> None:
-    """按上限截断会话(原地修改sessions);persist为True时原子写回TRMD_WEB_SESSION文件。"""
-    while len(sessions) > max_sessions:  # 按插入顺序原地淘汰最早会话。
-        sessions.pop(next(iter(sessions)), None)
-    if not token or not persist:
-        return
-    now: float = time.time()
-    persistent: dict = {
-        item: float(exp)
-        for item, exp in sessions.items()
-        if isinstance(item, str) and item and exp and float(exp) > now
-    }
-    tmp_path: str = f'{TRMD_WEB_SESSION}.tmp'
-    try:
-        with open(file=tmp_path, mode='w', encoding='UTF-8') as f:
-            json.dump({'token': token, 'sessions': persistent}, f)
-        os.replace(tmp_path, TRMD_WEB_SESSION)
-    except OSError as e:
-        log.warning(_('Failed to save the web panel token due to "{error}"').format(error=e))
-        try:
-            if os.path.isfile(tmp_path):
-                os.remove(tmp_path)
-        except OSError:
-            pass
-
-
-def check_web_session() -> dict:
-    """校验TRMD_WEB_SESSION中的{token,sessions}结构;不存在或格式无效时返回空字典。"""
-    try:
-        with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    if (not isinstance(data, dict) or not isinstance(data.get('token'), str)
-            or not isinstance(data.get('sessions'), dict)):
-        return {}
-    return data
-
-
-def load_web_session() -> tuple:
-    """读取主令牌与有效的30天免登录会话(只读一次盘);主令牌不存在时生成并清空持久化会话。
-    超过MAX_SESSIONS时按插入顺序裁掉最早会话并同步落盘,避免文件被塞入超限会话后绕过上限。"""
-    data: dict = check_web_session()
-    token: str = data.get('token', '')
-    if not token:
-        log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
-        return reset_web_session(), {}
-    now: float = time.time()
-    sessions: dict = {
-        item: float(exp)
-        for item, exp in data['sessions'].items()
-        if isinstance(item, str) and item and isinstance(exp, (int, float)) and float(exp) > now
-    }
-    if len(sessions) > WebMeta.MAX_SESSIONS:  # 超限时由save_web_session统一截断并落盘,未超限不写盘。
-        save_web_session(sessions, token)
-    return token, sessions
 
 
 def is_nuitka() -> bool:

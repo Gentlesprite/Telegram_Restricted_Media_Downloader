@@ -11,6 +11,8 @@ import json
 import time
 import math
 import copy
+import string
+import random
 import base64
 import shutil
 import socket
@@ -52,6 +54,7 @@ from pyrogram.errors import (
 from trmd import (
     log,
     console,
+    TRMD_WEB_SESSION,
     VERSION_WITH_COMMIT
 )
 from trmd.remote import rc
@@ -81,11 +84,7 @@ from trmd.utils import (
     get_local_ip,
     parse_chat_id,
     normalize_msgid,
-    get_message_dtype,
-    reset_web_session,
-    load_web_session,
-    save_web_session,
-    gen_random_credential
+    get_message_dtype
 )
 from trmd.enums import (
     Issues,
@@ -833,6 +832,91 @@ class LoginError(Exception):
         super().__init__(code)
 
 
+class WebSession:
+    @staticmethod
+    def gen_random_credential() -> dict:
+        return {
+            'username': WebSession.gen_random_token(8),
+            'password': WebSession.gen_random_token(12)
+        }
+
+    @staticmethod
+    def gen_random_token(length: int = 32) -> str:
+        """生成指定长度的随机令牌。"""
+        chars: str = string.ascii_letters + string.digits
+        return ''.join(random.choices(chars, k=length))
+
+    @staticmethod
+    def reset_web_session() -> str:
+        """重新生成并持久化网页面板主令牌,同时清空持久化的会话列表。"""
+        token: str = WebSession.gen_random_token()
+        WebSession.save_web_session({}, token)
+        return token
+
+    @staticmethod
+    def save_web_session(
+            sessions: dict,
+            token: str,
+            max_sessions: int = WebMeta.MAX_SESSIONS,
+            persist: bool = True
+    ) -> None:
+        """按上限截断会话(原地修改sessions);persist为True时原子写回TRMD_WEB_SESSION文件。"""
+        while len(sessions) > max_sessions:  # 按插入顺序原地淘汰最早会话。
+            sessions.pop(next(iter(sessions)), None)
+        if not token or not persist:
+            return
+        now: float = time.time()
+        persistent: dict = {
+            item: float(exp)
+            for item, exp in sessions.items()
+            if isinstance(item, str) and item and exp and float(exp) > now
+        }
+        tmp_path: str = f'{TRMD_WEB_SESSION}.tmp'
+        try:
+            with open(file=tmp_path, mode='w', encoding='UTF-8') as f:
+                json.dump({'token': token, 'sessions': persistent}, f)
+            os.replace(tmp_path, TRMD_WEB_SESSION)
+        except OSError as e:
+            log.warning(_('Failed to save the web panel token due to "{error}"').format(error=e))
+            try:
+                if os.path.isfile(tmp_path):
+                    os.remove(tmp_path)
+            except OSError:
+                pass
+
+    @staticmethod
+    def check_web_session() -> dict:
+        """校验TRMD_WEB_SESSION中的{token,sessions}结构;不存在或格式无效时返回空字典。"""
+        try:
+            with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return {}
+        if (not isinstance(data, dict) or not isinstance(data.get('token'), str)
+                or not isinstance(data.get('sessions'), dict)):
+            return {}
+        return data
+
+    @staticmethod
+    def load_web_session() -> tuple:
+        """读取主令牌与有效的30天免登录会话(只读一次盘);主令牌不存在时生成并清空持久化会话。
+        超过MAX_SESSIONS时按插入顺序裁掉最早会话并同步落盘,避免文件被塞入超限会话后绕过上限。"""
+        data: dict = WebSession.check_web_session()
+        token: str = data.get('token', '')
+        if not token:
+            log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
+            return WebSession.reset_web_session(), {}
+        now: float = time.time()
+        sessions: dict = {
+            item: float(exp)
+            for item, exp in data['sessions'].items()
+            if isinstance(item, str) and item and isinstance(exp, (int, float)) and float(exp) > now
+        }
+        if len(sessions) > WebMeta.MAX_SESSIONS:  # 超限时由save_web_session统一截断并落盘,未超限不写盘。
+            WebSession.save_web_session(sessions, token)
+        return token, sessions
+
+
 class Web:
     # 网页面板资源的目录约定。
     # templates:存放HTML页面,新增页面时需在此登记模板名称以便路由。
@@ -861,11 +945,11 @@ class Web:
         self.cache_size_value: int = 0  # 上次统计出的缓存目录字节数。
         self.filled_chat_ids: set = set()  # 已补全过标题的频道ID,避免重复扫描与重复回写。
         self.has_bot = bool(downloader and getattr(downloader.app.user_config, 'bot_token', None))  # 是否配置了机器人,决定前端是否展示上传与监听侧边栏(无机器人时只有下载可用)。  # @formatter:off
-        self.credential: dict = gen_random_credential()
+        self.credential: dict = WebSession.gen_random_credential()
         self.port: int = self.get_free_port(PARSE_ARGS.port)
         self.username: str = self.credential.get(WebMeta.USERNAME)
         self.password: str = self.credential.get(WebMeta.PASSWORD)
-        self.token, self.sessions = load_web_session()  # 免密主令牌与已签发会话令牌->过期时间(只读一次盘)。
+        self.token, self.sessions = WebSession.load_web_session()  # 免密主令牌与已签发会话令牌->过期时间(只读一次盘)。
         self.session_lock: threading.Lock = threading.Lock()
         self.template_directory, self.static_directory = self.get_web_directory()
         self.server: Union[ThreadingHTTPServer, None] = None
@@ -1008,12 +1092,12 @@ class Web:
         token: str = secrets.token_hex(32)
         expires_at: float = (time.time() + WebMeta.REMEMBER_COOKIE_MAX_AGE) if remember else 0.0
         with self.session_lock:
-            self.__prune_sessions()
+            self.prune_sessions()
             self.sessions[token] = expires_at
-            save_web_session(self.sessions, self.token, persist=remember)  # 始终按上限截断内存,仅勾记住我时落盘。
+            WebSession.save_web_session(self.sessions, self.token, persist=remember)  # 始终按上限截断内存,仅勾记住我时落盘。
         return token
 
-    def __prune_sessions(self) -> None:
+    def prune_sessions(self) -> None:
         """清理已过期的会话项(调用方需持有session_lock)。"""
         now: float = time.time()
         for token, exp in list(self.sessions.items()):
@@ -1039,11 +1123,11 @@ class Web:
             return
         with self.session_lock:
             if self.sessions.pop(token, None) is not None:
-                save_web_session(self.sessions, self.token)
+                WebSession.save_web_session(self.sessions, self.token)
 
     def logout(self) -> None:
         """退出全部会话:重置免密主令牌并清空所有已签发的浏览器会话。"""
-        self.token = reset_web_session()
+        self.token = WebSession.reset_web_session()
         with self.session_lock:
             self.sessions.clear()
 
