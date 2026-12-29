@@ -869,12 +869,17 @@ def reset_web_session() -> str:
     return token
 
 
-def save_web_session(sessions: dict, token: str, max_sessions: int = WebMeta.MAX_SESSIONS) -> None:
-    """按上限截断会话(原地修改sessions)并原子写回TRMD_WEB_SESSION文件,不生成额外持久文件或残留临时文件。"""
-    if not token:
-        return
+def save_web_session(
+        sessions: dict,
+        token: str,
+        max_sessions: int = WebMeta.MAX_SESSIONS,
+        persist: bool = True
+) -> None:
+    """按上限截断会话(原地修改sessions);persist为True时原子写回TRMD_WEB_SESSION文件。"""
     while len(sessions) > max_sessions:  # 按插入顺序原地淘汰最早会话。
         sessions.pop(next(iter(sessions)), None)
+    if not token or not persist:
+        return
     now: float = time.time()
     persistent: dict = {
         item: float(exp)

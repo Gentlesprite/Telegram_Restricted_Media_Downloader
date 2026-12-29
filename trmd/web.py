@@ -1010,7 +1010,7 @@ class Web:
         with self.session_lock:
             self.__prune_sessions()
             self.sessions[token] = expires_at
-            save_web_session(self.sessions, self.token)  # 内部按上限截断(原地修改self.sessions)并落盘;exp=0非持久会话不落盘。
+            save_web_session(self.sessions, self.token, persist=remember)  # 始终按上限截断内存,仅勾记住我时落盘。
         return token
 
     def __prune_sessions(self) -> None:
