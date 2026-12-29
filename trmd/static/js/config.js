@@ -332,6 +332,10 @@ function wzToggleProxyCredential() {
     var password = document.getElementById('proxyPassword').value;
     document.getElementById('proxyPassword').required = enabled && Boolean(username);
     document.getElementById('proxyUsername').required = enabled && Boolean(password) && !username;
+    // 任一凭据已填则两者均不再可选(另一项已转必填),填入后隐藏「可选」标签。
+    var showOptional = !username && !password;
+    document.getElementById('proxyUsernameOptional').hidden = !showOptional;
+    document.getElementById('proxyPasswordOptional').hidden = !showOptional;
 }
 
 function wzSyncProxySource() {
