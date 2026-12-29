@@ -381,8 +381,7 @@ async function wzDetectProxy() {
         wzFill('proxyUsername', data.username || '');
         wzFill('proxyPassword', data.password || '');
         document.getElementById('enableProxy').checked = true;  // 检测到系统代理自动启用代理开关。
-        WZ_PROXY_SOURCE = 'system';  // 检测到系统代理自动切换来源为系统。
-        wzApplyProxySource();
+        wzApplyProxySource();  // 保持当前来源回填:手动页不跳系统,system页用检测值刷新。
         wzSetProxyTip(_('System proxy filled in.'));
     } catch (e) {
         wzSetProxyTip(_('Detection failed. Please fill in manually.'));
