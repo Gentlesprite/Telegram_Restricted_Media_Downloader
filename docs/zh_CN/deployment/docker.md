@@ -55,30 +55,7 @@ temp_directory: /app/temp
   docker pull gentlesprite/telegram_restricted_media_downloader:latest
   ```
 
-- 首次使用时需要进入容器配置文件：
-
-  ```bash
-  docker run -it --rm \
-    --name trmd \
-    -v ./config:/app/TRMD \
-    -v ./sessions:/app/sessions \
-    -v ./downloads:/app/downloads \
-    -v ./temp:/app/temp \
-    -v ./form:/app/form \
-    -p 2921:2921 \
-    -e TZ=Asia/Shanghai \
-    -e LANG=zh_CN.UTF-8 \
-    gentlesprite/telegram_restricted_media_downloader:latest \
-    python -m trmd --config /app/TRMD/config.yaml --port 2921
-  ```
-
-- 如果是通过`Windows`使用`wsl2`运行`docker`：
-
-  ```bash
-  docker run -it --rm --name trmd -v ./config:/app/TRMD -v ./sessions:/app/sessions -v ./downloads:/app/downloads -v ./temp:/app/temp -v ./form:/app/form -p 2921:2921 -e TZ=Asia/Shanghai -e LANG=zh_CN.UTF-8 gentlesprite/telegram_restricted_media_downloader:latest python -m trmd --config /app/TRMD/config.yaml --port 2921
-  ```
-
-- 如果已配置完成的情况下，直接创建并启动容器：
+- 创建并启动容器：
 
   ```bash
   docker run -it -d \
@@ -117,13 +94,7 @@ temp_directory: /app/temp
   cd Telegram_Restricted_Media_Downloader
   ```
 
-- 首次使用时需要进入容器配置文件：
-
-  ```bash
-  docker-compose run --rm --service-ports trmd
-  ```
-
-- 如果已配置完成的情况下，直接创建并启动容器：
+- 创建并启动容器：
 
   ```bash
   docker-compose up -d
@@ -153,14 +124,83 @@ _`账号`、`密码`由系统`随机`生成，使用`浏览器`打开[http://127
 
 其他命令：
 
-- 如需查看运行日志：
+- 查看运行日志：
 
   ```bash
   docker logs trmd
   ```
 
-- **不再使用**时，停止并删除容器：
+- 下次使用时，启动已停止的容器：
+
+  ```bash
+  docker start trmd
+  ```
+
+  _*`trmd`为创建容器时`--name trmd`或`container_name: trmd`指定的容器名。_
+
+- 停止容器：
+
+  ```bash
+  docker stop trmd
+  ```
+
+- 删除容器：
+
+  ```bash
+  docker rm trmd
+  ```
+
+  _*删除容器后下次需重新执行上方方式1或方式2的创建命令；配置文件、下载与会话数据保存在挂载目录中，不会随容器删除而丢失。_
+
+- 更新镜像：
+
+  方式1：
+
+  _*如果旧容器存在，先停止并删除：_
 
   ```bash
   docker stop trmd && docker rm trmd
+  ```
+
+  _拉取最新镜像：_
+
+  ```bash
+  docker pull gentlesprite/telegram_restricted_media_downloader:latest
+  ```
+
+  _创建并启动容器：_
+
+  ```bash
+  docker run -it -d \
+    --name trmd \
+    -v ./config:/app/TRMD \
+    -v ./sessions:/app/sessions \
+    -v ./downloads:/app/downloads \
+    -v ./temp:/app/temp \
+    -v ./form:/app/form \
+    -p 2921:2921 \
+    -e TZ=Asia/Shanghai \
+    -e LANG=zh_CN.UTF-8 \
+    gentlesprite/telegram_restricted_media_downloader:latest \
+    python -m trmd --config /app/TRMD/config.yaml --port 2921
+  ```
+
+  方式2：
+
+  _*同步仓库（推荐）：_
+
+  ```bash
+  git pull
+  ```
+
+  _拉取最新镜像：_
+
+  ```bash
+  docker-compose pull
+  ```
+
+  _创建并启动容器：_
+
+  ```bash
+  docker-compose up -d
   ```
