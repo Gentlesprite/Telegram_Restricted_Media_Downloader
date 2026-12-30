@@ -2,7 +2,7 @@
 
 !!! warning
     **申请电报API对IP纯净度要求极高，针对无法申请的情况：  
-    可直接使用[YouTube视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)或[B站视频](https://www.bilibili.com/video/BV1hyHJ68EcQ)简介下提供的`api`，随后`申请电报API`可省略。**
+    可直接使用[YouTube视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)或[B站视频](https://www.bilibili.com/video/BV1hyHJ68EcQ)简介下提供的`电报API`，随后`申请电报API`可省略。**
 
 ## 访问my.telegram.org
 
