@@ -4,29 +4,38 @@
     **申请电报API对IP纯净度要求极高，针对无法申请的情况：  
     可直接使用[YouTube视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)或[B站视频](https://www.bilibili.com/video/BV1hyHJ68EcQ)简介下提供的`api`，随后`申请电报API`可省略。**
 
+## 访问my.telegram.org
 
-1. 前往网站：**https://my.telegram.org/auth**
+访问网站：[https://my.telegram.org/auth](https://my.telegram.org/auth)，填写**绑定`Telegram`的手机号**（需带地区代码，例如`+8615000000000`），然后点击`Next`，如图所示：
 
-    
+![image](../../img/getting_started_api_phone.png)
 
-2. 填写**自己绑定**`Telegram`电报的**手机号**注意手机号格式先要+地区再写入电话号码例如`+8615000000000`，`+86`为地区，`15000000000`为你绑定`Telegram`的**手机号**，填写后点击`Next`。
+## 获取验证码
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_1.png)
+打开`Telegram`客户端，会收到来自`Telegram`的登录验证码消息，如图所示：
 
-    
+![image](../../img/getting_started_api_code.png)
 
-3. 打开你的`Telegram`客户端，此时会收到来自`Telegram`账号的消息，将上面的验证码填入`Confirmation code`框中，然后点击`Sign in`。
+## 登录
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_2.png)
+将收到的验证码填入`Confirmation code`框中，然后点击`Sign in`，如图所示：
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_3.png)
+![image](../../img/getting_started_api_sign_in.png)
 
-    
+## 打开API开发工具
 
-4. 点击`API development tools`按照提示填入即可。
+点击`API development tools`（或`Development Tools`），如图所示：
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_4.png)
+![image](../../img/getting_started_api_tools.png)
 
-    
+## 创建应用
 
-5. 申请成功会得到一个`api_hash`和`api_id`保存下载，**切记不要泄露给任何人！**
+按提示填写应用信息，然后点击`Create application`，如图所示：
+
+![image](../../img/getting_started_api_form.png)
+
+## 获得API ID与API Hash
+
+申请成功后会显示`api_id`和`api_hash`，保存下来，**不要泄露给任何人**，如图所示：
+
+![image](../../img/getting_started_api_done.png)

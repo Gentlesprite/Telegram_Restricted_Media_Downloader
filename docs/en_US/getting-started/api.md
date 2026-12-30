@@ -4,29 +4,38 @@
     **Applying for a Telegram API requires a very clean IP. If you cannot apply:  
     You can directly use the `api` provided in the description of the [YouTube video tutorial](https://www.youtube.com/watch?v=ucwKJu-MrBw) or the [Bilibili video](https://www.bilibili.com/video/BV1hyHJ68EcQ), then skip `Apply for Telegram API`.**
 
+## Visit my.telegram.org
 
-1. Go to the website: **https://my.telegram.org/auth**
+Go to the website: [https://my.telegram.org/auth](https://my.telegram.org/auth), enter the **phone number bound to your `Telegram` account** (with the region code, for example `+12223334455`), then click `Next`, as shown below:
 
-    
+![image](../../img/getting_started_api_phone.png)
 
-2. Enter the **phone number bound to** your `Telegram` account. Note the phone number format: first the region code, then the phone number, for example `+12223334455`, where `+1` is the region code and `222333445` is your `Telegram` **phone number**. After entering, click `Next`.
+## Get the verification code
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_1.png)
+Open your `Telegram` client. You will receive a login verification code message from `Telegram`, as shown below:
 
-    
+![image](../../img/getting_started_api_code.png)
 
-3. Open your `Telegram` client. You will receive a message from your `Telegram` account. Enter the verification code above in the `Confirmation code` field, then click `Sign in`.
+## Sign in
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_2.png)
+Enter the received verification code in the `Confirmation code` field, then click `Sign in`, as shown below:
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_3.png)
+![image](../../img/getting_started_api_sign_in.png)
 
-    
+## Open API development tools
 
-4. Click `API development tools` and fill in the form as prompted.
+Click `API development tools` (or `Development Tools`), as shown below:
 
-    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_1_4.png)
+![image](../../img/getting_started_api_tools.png)
 
-    
+## Create the application
 
-5. After a successful application, you will receive an `api_hash` and `api_id`. Save them, and **never share them with anyone!**
+Fill in the application information as prompted, then click `Create application`, as shown below:
+
+![image](../../img/getting_started_api_form.png)
+
+## Get the API ID and API Hash
+
+After a successful application, your `api_id` and `api_hash` are displayed. Save them and **never share them with anyone**, as shown below:
+
+![image](../../img/getting_started_api_done.png)
