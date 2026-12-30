@@ -66,3 +66,15 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 | --- | --- |
 | Enable proxy | Toggle whether to enable the proxy. |
 | Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
+
+## Log in
+
+After configuration, the login screen appears. You can log in with a `QR code` or a `phone number`.
+
+Log in with a QR code:
+
+![image](../../img/usage_login_qr.png)
+
+Log in with a phone number:
+
+![image](../../img/usage_login_phone.png)
