@@ -2,7 +2,7 @@
 
 ## Run
 
-After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it. The terminal prints the `Web config`; click the `passwordless login link` to open the web panel.
+After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it. The terminal prints the `Web config`; click the `passwordless login link` to open the web panel:
 
 ![image](../../img/usage_web_config.png)
 

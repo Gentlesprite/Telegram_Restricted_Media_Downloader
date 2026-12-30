@@ -156,7 +156,7 @@ This parameter is used to show version information.
 
 #### -s, --session
 
-> **⚠️ Version change notes**:
+**Version change notes**:
 
 | Version | Description |
 | --- | --- |
@@ -214,7 +214,7 @@ This parameter is used to show version information.
 
 #### -t, --temp
 
-> **⚠️ Version change notes**:
+**Version change notes**:
 
 | Version | Description |
 | --- | --- |
