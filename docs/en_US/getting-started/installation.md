@@ -1,3 +1,5 @@
+# Download
+
 |  Platform  |  Download  |  Notes  |
 | :------------: | :----------------------------------------------------------: | :--------: |
 | Github | [Click here](https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader/releases) | &ndash; |

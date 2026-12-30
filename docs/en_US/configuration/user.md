@@ -1,3 +1,5 @@
+# User config
+
 ### User configuration file
 
 !!! note

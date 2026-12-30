@@ -1,3 +1,5 @@
+# Bot setup
+
 !!! note
     Most usage needs can be met by configuring the bot:   
     For example, to download an entire channel or to monitor and forward a channel, see the corresponding bot command for your actual needs.   

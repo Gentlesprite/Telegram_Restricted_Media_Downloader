@@ -1,4 +1,4 @@
-# 🌟 Q&A: Common Issues and Solutions
+# Q&A
 
 ---
 
