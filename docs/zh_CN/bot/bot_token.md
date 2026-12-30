@@ -36,7 +36,7 @@
 
 ![image](../../img/bot_token_username_taken.png)
 
-如果结果如**上图**所示，则就代表名字**重复**，需要**重新设置**。
+_*如果结果如**上图**所示，则就代表名字**重复**，需要**重新设置**。_
 
 ## 获得Bot Token
 
@@ -44,4 +44,10 @@
 
 ![image](../../img/bot_token_done.png)
 
-此时代表`Bot Token`申请成功了，图中的`9282938790:AAElEkkFeJREOHxT9o2xGJoUKlQEVPZ0AuM`即`Bot Token`，**不要泄露给任何人。**
+Bot Token申请成功：
+
+| Bot Token |
+| --- |
+| `9282938790:AAElEkkFeJREOHxT9o2xGJoUKlQEVPZ0AuM` |
+
+_*不要泄露给任何人。_

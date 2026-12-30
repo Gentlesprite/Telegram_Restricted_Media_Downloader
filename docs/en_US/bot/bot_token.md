@@ -36,7 +36,7 @@ Set the bot's **unique name**. The string must end with `bot`, for example: `trm
 
 ![image](../../img/bot_token_username_taken.png)
 
-If the result is as shown in the **image above**, the name is **duplicated** and you need to **set a new one**.
+_*If the result is as shown in the **image above**, the name is **duplicated** and you need to **set a new one**._
 
 ## Get the Bot Token
 
@@ -44,4 +44,10 @@ Continue until it prompts `"Done! Congratulations on your new bot. . ."`, as sho
 
 ![image](../../img/bot_token_done.png)
 
-The `Bot Token` is then successfully applied for. The `9282938790:AAElEkkFeJREOHxT9o2xGJoUKlQEVPZ0AuM` in the image is the `Bot Token`. **Never share it with anyone.**
+Bot Token successfully applied for:
+
+| Bot Token |
+| --- |
+| `9282938790:AAElEkkFeJREOHxT9o2xGJoUKlQEVPZ0AuM` |
+
+_*Never share it with anyone._
