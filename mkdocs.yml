@@ -57,6 +57,7 @@ plugins:
             入门: Getting started
             下载地址: Download
             申请电报API: Telegram API
+            使用: Usage
             机器人: Bot
             机器人配置: Bot setup
             机器人命令: Bot commands
@@ -99,6 +100,7 @@ nav:
   - 入门:
       - 申请电报API: getting-started/api.md
       - 下载地址: getting-started/installation.md
+      - 使用: getting-started/usage.md
   - 机器人:
       - 机器人配置: bot/setup.md
       - 机器人命令: bot/commands.md

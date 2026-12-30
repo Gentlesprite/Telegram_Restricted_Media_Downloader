@@ -1,0 +1,60 @@
+1. After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it.
+
+2. On first run, the `Setup Guide` opens. Fill in the parameters as prompted and save:
+
+   ![image](../../img/usage_setup_guide.png)
+
+   **Telegram API**
+
+   | Parameter | Description |
+       | --- | --- |
+   | `API ID` | The `api_id` obtained from [Telegram API](api.md). |
+   | `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
+   | `Bot Token` | Optional; see [Bot setup](../bot/setup.md) to obtain one if you need the bot feature. |
+
+   **Links**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Links | Path to an existing `.txt` file, one link per line. |
+
+   **Directory**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard-description). |
+   | Session directory | Where sessions are saved; optional. |
+   | Temp directory | Where temporary files are saved; optional. |
+
+   **Max tasks**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Download | Maximum concurrent download tasks, default `3` (`1`–`10`). |
+   | Upload | Maximum concurrent upload tasks, default `3` (`1`–`10`). |
+
+   **Max retries**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Download | Retry count for failed downloads, default `5`. |
+   | Upload | Retry count for failed uploads, default `3`. |
+
+   **Download type**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Download type | Media types to download; select as needed (Video, Photo, Document, Audio, Voice, Animation, Video note, Live photo). |
+
+   **Shutdown**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Automatic shutdown on exit | Shut down on exit when checked; only applies on exit while the bot is running. |
+
+   **Proxy**
+
+   | Parameter | Description |
+       | --- | --- |
+   | Enable proxy | Toggle whether to enable the proxy. |
+   | Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
