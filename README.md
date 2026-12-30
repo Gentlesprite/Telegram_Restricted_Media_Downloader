@@ -71,7 +71,7 @@ Email: Gentlesprites@outlook.com
 
 - Alipay, WeChat:
 
-  ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png)
+  ![image](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/img/support.png)
 
 - Afdian:
 

@@ -71,7 +71,7 @@
 
 - 支付宝、微信：
 
-  ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png)
+  ![image](https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/zh_CN/img/support.png)
 
 - 爱发电：
 
