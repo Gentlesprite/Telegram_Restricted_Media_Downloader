@@ -97,8 +97,8 @@ markdown_extensions:
 nav:
   - 介绍: index.md
   - 入门:
-      - 下载地址: getting-started/installation.md
       - 申请电报API: getting-started/api.md
+      - 下载地址: getting-started/installation.md
   - 机器人:
       - 机器人配置: bot/setup.md
       - 机器人命令: bot/commands.md
