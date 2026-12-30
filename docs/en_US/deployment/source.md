@@ -70,7 +70,9 @@ _Open a terminal in the **project directory** and use the following command to p
 git pull
 ```
 
-_Since a new version may use **new dependencies**, after pulling with `git pull`, it is best to update the dependencies (if using a **virtual environment**, activate it first and then run the following)._
+_*If conflicts occur during the process, resolve them yourself._
+
+_**Recommended** to update dependencies to match the new version (activate the **virtual environment** first if used):_
 
 ```shell
 pip3 install -r requirements.txt

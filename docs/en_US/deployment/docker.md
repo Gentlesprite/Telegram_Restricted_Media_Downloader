@@ -194,6 +194,8 @@ Other commands:
   git pull
   ```
 
+  _*If conflicts occur during the process, resolve them yourself._
+
   _Pull the latest image:_
 
   ```bash
