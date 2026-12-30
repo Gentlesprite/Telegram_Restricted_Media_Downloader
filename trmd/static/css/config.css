@@ -37,17 +37,23 @@
     font-weight: 400;
 }
 
-/* 保存目录通配符说明卡片:独立样式表,尺寸与其他卡片完全一致,点击展开通配符说明。 */
+/* 淡绿色提示字体:通配符卡片、点开说明文案与表格内通配符占位符共用同一套。 */
+.cfg-wildcard-tag,
+.config-hint-text,
+.config-table code {
+    color: #a8e6a3;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* 保存目录通配符说明卡片:尺寸与其他卡片完全一致,点击展开通配符说明。 */
 .cfg-wildcard-tag {
     display: inline-block;
     margin-left: 8px;
     padding: 1px 7px;
     border-radius: 6px;
     border: 1px solid rgba(168, 230, 163, .45);
-    color: #a8e6a3;
-    font-size: 11px;
-    font-weight: 400;
-    line-height: 1.5;
     vertical-align: middle;
     opacity: .85;
     cursor: pointer;
@@ -187,6 +193,12 @@
     text-align: center;
 }
 
+/* 纯文字提示卡片:宽度随文案自适应,字体复用上方淡绿提示字体声明。 */
+.config-popover-hint {
+    width: max-content;
+    max-width: min(460px, calc(100vw - 64px));
+}
+
 .config-table {
     width: 100%;
     border-collapse: separate;
@@ -233,7 +245,6 @@
 }
 
 .config-table code {
-    color: #8fd3ff;
     font-family: inherit;
 }
 

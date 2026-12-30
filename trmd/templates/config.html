@@ -39,11 +39,17 @@ __BG_CANVAS__
                 </div>
 
                 <div class="cfg-block">
-                    <div class="cfg-block-title"><span data-i18n="Links"></span><span id="linksOptional"
+                    <div class="cfg-block-title"><span data-i18n="Links"></span><span
+                            class="cfg-wildcard-tag" role="button" tabindex="0" data-popover="linksHint"
+                            data-i18n="Instructions"></span><span id="linksOptional"
                                                                                       class="cfg-tag"
                                                                                       data-mode="optional"
                                                                                       data-i18n="Optional"></span><span
-                            class="cfg-tag" data-mode="restart" hidden></span></div>
+                            class="cfg-tag" data-mode="restart" hidden></span>
+                        <div class="config-popover config-popover-hint" id="linksHint" hidden>
+                            <div class="config-hint-text" data-i18n="Links must be an existing .txt file."></div>
+                        </div>
+                    </div>
                     <div class="cfg-item cfg-full">
                         <input class="trmd-input" id="links" name="links" type="text" required>
                         <span class="config-error" data-err="links"></span>
@@ -55,7 +61,7 @@ __BG_CANVAS__
                     <div class="cfg-item cfg-full cfg-prefix">
                         <label class="login-label" for="saveDirectory"><span data-i18n="Save directory"></span><span
                                 class="cfg-wildcard-tag" id="prefixHelp" role="button" tabindex="0"
-                                data-i18n="supports wildcards"></span><span
+                                data-popover="prefixPopover" data-i18n="supports wildcards"></span><span
                                 class="cfg-tag" data-mode="live" hidden></span></label>
                         <input class="trmd-input" id="saveDirectory" name="save_directory" type="text" required>
                         <span class="config-error" data-err="save_directory"></span>
@@ -126,9 +132,16 @@ __BG_CANVAS__
                 </div>
 
                 <div class="cfg-block">
-                    <div class="cfg-block-title"><span data-i18n="Shutdown"></span><span class="cfg-tag"
+                    <div class="cfg-block-title"><span data-i18n="Shutdown"></span><span
+                            class="cfg-wildcard-tag" role="button" tabindex="0" data-popover="shutdownHint"
+                            data-i18n="Instructions"></span><span class="cfg-tag"
                                                                                          data-mode="live"
-                                                                                         hidden></span></div>
+                                                                  hidden></span>
+                        <div class="config-popover config-popover-hint" id="shutdownHint" hidden>
+                            <div class="config-hint-text"
+                                 data-i18n="Shutdown only applies on exit while the bot is running."></div>
+                        </div>
+                    </div>
                     <label class="config-toggle">
                         <input id="isShutdown" type="checkbox">
                         <span data-i18n="Automatic shutdown on exit"></span>

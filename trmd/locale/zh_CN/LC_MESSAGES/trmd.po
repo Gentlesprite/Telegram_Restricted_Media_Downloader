@@ -2711,6 +2711,9 @@ msgstr "关机"
 msgid "Automatic shutdown on exit"
 msgstr "退出后自动关机"
 
+msgid "Shutdown only applies on exit while the bot is running."
+msgstr "机器人运行时仅会在退出后执行关机。"
+
 msgid ", "
 msgstr "，"
 
@@ -2719,6 +2722,9 @@ msgstr "："
 
 msgid "Optional"
 msgstr "可选"
+
+msgid "Instructions"
+msgstr "说明"
 
 msgid "supports wildcards"
 msgstr "支持通配符"

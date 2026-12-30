@@ -171,8 +171,11 @@ function wzInit() {
     });
     document.getElementById('configForm').addEventListener('input', wzAdvanceBackground);
     document.getElementById('configForm').addEventListener('change', wzAdvanceBackground);
-    document.getElementById('prefixHelp').addEventListener('click', wzTogglePrefix);
-    document.addEventListener('click', wzClosePrefix);
+    var hintTags = document.querySelectorAll('.cfg-wildcard-tag');
+    for (var h = 0; h < hintTags.length; h++) {
+        hintTags[h].addEventListener('click', wzToggleHint);
+    }
+    document.addEventListener('click', wzCloseHints);
     wzBindSchemeSelect();
     wzBindErrorClear();
     var cfgTags = document.querySelectorAll('.cfg-tag');
@@ -244,20 +247,29 @@ function wzPreventTagFocus(event) {
     event.preventDefault();
 }
 
-function wzTogglePrefix(event) {
+function wzToggleHint(event) {
     event.preventDefault();
-    var pop = document.getElementById('prefixPopover');
+    var pop = document.getElementById(event.currentTarget.getAttribute('data-popover'));
+    if (!pop) {
+        return;
+    }
     pop.hidden = !pop.hidden;
     wzAdvanceBackground();
 }
 
-function wzClosePrefix(event) {
-    var pop = document.getElementById('prefixPopover');
-    var help = document.getElementById('prefixHelp');
-    if (pop.hidden || pop.contains(event.target) || help.contains(event.target)) {
-        return;
+function wzCloseHints(event) {
+    var pops = document.querySelectorAll('.config-popover');
+    for (var i = 0; i < pops.length; i++) {
+        var pop = pops[i];
+        if (pop.hidden || pop.contains(event.target)) {
+            continue;
+        }
+        var help = document.querySelector('.cfg-wildcard-tag[data-popover="' + pop.id + '"]');
+        if (help && help.contains(event.target)) {
+            continue;
+        }
+        pop.hidden = true;
     }
-    pop.hidden = true;
 }
 
 /* 代理 scheme 自定义下拉:交互与主站 .pager-select 一致,值仍存于隐藏 select,
