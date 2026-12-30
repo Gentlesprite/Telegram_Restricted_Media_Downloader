@@ -318,7 +318,6 @@ class WebHandler(BaseHTTPRequestHandler):
                 'session_directory': web.config_guide.user_config.WORK_DIRECTORY,
                 'temp_directory': web.config_guide.user_config.TEMP_DIRECTORY
             },
-            'version': VERSION_WITH_COMMIT,
             'proxy': web.config_guide.get_system_proxy()
         }
         payload: str = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
@@ -343,7 +342,6 @@ class WebHandler(BaseHTTPRequestHandler):
                 'session_directory': user_config.WORK_DIRECTORY,
                 'temp_directory': user_config.TEMP_DIRECTORY
             },
-            'version': VERSION_WITH_COMMIT,
             'proxy': WebConfig.get_system_proxy(),
             'runtime': True
         }

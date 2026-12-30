@@ -152,7 +152,6 @@ function wzRefreshI18n() {
 function wzInit() {
     var data = CONFIG_DATA || {};
     var config = data.config || {};
-    document.getElementById('configVersion').textContent = data.version || '';
     wzApplyI18n();
     wzFillForm(data, config);
     var segButtons = document.querySelectorAll('.config-seg-btn');

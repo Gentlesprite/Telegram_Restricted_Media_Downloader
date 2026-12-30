@@ -85,12 +85,6 @@
     border-radius: 13px 13px 0 0;
 }
 
-.config-version {
-    color: var(--muted);
-    font-size: 12px;
-    white-space: nowrap;
-}
-
 .config-body-form {
     padding: 16px 16px;
     line-height: 1.5;
