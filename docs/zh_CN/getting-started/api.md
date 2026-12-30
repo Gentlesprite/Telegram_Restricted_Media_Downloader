@@ -36,6 +36,14 @@
 
 ## 获得API ID与API Hash
 
-申请成功后会显示`api_id`和`api_hash`，保存下来，**不要泄露给任何人**，如图所示：
+申请成功后会显示`api_id`和`api_hash`，保存下来，如图所示：
 
 ![image](../../img/getting_started_api_done.png)
+
+电报API申请成功：
+
+| API ID | API Hash |
+| --- | --- |
+| `21722171` | `6dc06adcb5961d617c347d776d2ec76` |
+
+_*不要泄露给任何人。_

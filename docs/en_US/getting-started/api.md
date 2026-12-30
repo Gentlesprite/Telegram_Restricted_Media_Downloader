@@ -36,6 +36,14 @@ Fill in the application information as prompted, then click `Create application`
 
 ## Get the API ID and API Hash
 
-After a successful application, your `api_id` and `api_hash` are displayed. Save them and **never share them with anyone**, as shown below:
+After a successful application, your `api_id` and `api_hash` are displayed. Save them, as shown below:
 
 ![image](../../img/getting_started_api_done.png)
+
+Telegram API successfully applied for:
+
+| API ID | API Hash |
+| --- | --- |
+| `21722171` | `6dc06adcb5961d617c347d776d2ec76` |
+
+_*Never share it with anyone._
