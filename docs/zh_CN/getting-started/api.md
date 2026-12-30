@@ -40,7 +40,7 @@
 
 ![image](../../img/getting_started_api_done.png)
 
-电报API申请成功：
+`电报API`申请成功：
 
 | API ID | API Hash |
 | --- | --- |

@@ -40,7 +40,7 @@ After a successful application, your `api_id` and `api_hash` are displayed. Save
 
 ![image](../../img/getting_started_api_done.png)
 
-Telegram API successfully applied for:
+`Telegram API` successfully applied for:
 
 | API ID | API Hash |
 | --- | --- |

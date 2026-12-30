@@ -44,7 +44,7 @@ Continue until it prompts `"Done! Congratulations on your new bot. . ."`, as sho
 
 ![image](../../img/bot_token_done.png)
 
-Bot Token successfully applied for:
+`Bot Token` successfully applied for:
 
 | Bot Token |
 | --- |

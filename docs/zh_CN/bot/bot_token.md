@@ -44,7 +44,7 @@ _*如果结果如**上图**所示，则就代表名字**重复**，需要**重�
 
 ![image](../../img/bot_token_done.png)
 
-Bot Token申请成功：
+`Bot Token`申请成功：
 
 | Bot Token |
 | --- |
