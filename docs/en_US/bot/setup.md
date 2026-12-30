@@ -73,29 +73,4 @@
 
     **If you do not receive it**, try sending any command to the bot.
 
-5. The commands currently supported by the bot and their usage and explanations are listed below:
-
-    | Command | Usage | Explanation |
-    | :----------------- |:----------------------------------------------------------------|:-----------------------------------------------------------------------|
-    | `/help` | Just send `/help` to the bot. | Show **available** commands. |
-    | `/download` | `/download link1 link2 link3 linkn` or `/download channel_link 1 100` | Assign a **new** download task. Two methods are available (**download specified links** and **range download**; see the notes below for details). |
-    | `/table` | Just send `/table` to the bot. | View or export current download and upload statistics. |
-    | `/forward` | `/forward https://t.me/A https://t.me/B 1 100` | Forward messages from **channel A** to **channel B**, where `1` is the **start ID** and `100` is the end `ID`. |
-    | `/exit` | Just send `/exit` to the bot. | **Exit** the software. |
-    | `/listen_download` | `/listen_download https://t.me/A https://t.me/B https://t.me/n` | **Monitor in real time** the **latest messages** (any message) of **channel A**, **channel B**, and **channel n** and download them. |
-    | `/listen_forward` | `/listen_forward https://t.me/A https://t.me/B` | **Monitor in real time** the **latest messages** (any message) of **channel A** and forward them to **channel B**. When **channel A** has `Restrict saving content`, it falls back to download-then-upload. |
-    | `/listen_info` | Just send `/listen_info` to the bot. | View the monitoring information currently created. |
-    | `/upload` | `/upload` `local_file` `target_channel` | Upload a local file to the specified channel. |
-    | `/upload_r` | `/upload_r local_folder target_channel` | Recursively upload a folder (including subfolders) to the specified channel. |
-    | `/download_chat` | `/download_chat channel_link` | Get all content of the specified channel (supports custom filtering). |
-    | `/auth` | `/auth` or `/auth user_ID` or `/auth @username` | Add/remove/view users authorized to use the bot, supporting user `ID` or `@username`. |
-
-    Other features:
-
-    - (`≥v1.8.7`) Forward messages of type `video`, `photo`, `audio`, `voice`, `GIF`, `document`, `video note`, or `live photo` to the bot to create a download task.
-        - This feature is not restricted by the custom download types set by the user. Any supported media type forwarded to the bot will create a download task.
-        - This feature only applies to the logged-in user; authorized users cannot use it. It is designed for convenience in daily use. For messages that cannot be forwarded or downloaded, use the corresponding command as needed.
-        - When forwarding private chats, saved messages, or messages sent by the logged-in user to the bot, the source message reference cannot be obtained. The link and channel name will point to the bot's private chat box, and each forwarded message is treated as a new message with a new `message ID`. Therefore, duplicate file detection is not supported, and you need to manually manage the same content forwarded multiple times.
-        - When the sender information is hidden, the forwarded message cannot be recognized, so no download task is created. To successfully create a download task, do not hide the sender information when forwarding.
-
 ---
