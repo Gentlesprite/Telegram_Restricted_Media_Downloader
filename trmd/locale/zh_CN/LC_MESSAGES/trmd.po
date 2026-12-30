@@ -2708,8 +2708,8 @@ msgstr "目录"
 msgid "Shutdown"
 msgstr "关机"
 
-msgid "Automatic shutdown after download"
-msgstr "下载完成后自动关机"
+msgid "Automatic shutdown on exit"
+msgstr "退出后自动关机"
 
 msgid ", "
 msgstr "，"

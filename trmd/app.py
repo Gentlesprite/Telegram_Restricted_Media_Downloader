@@ -227,7 +227,7 @@ class Application:
         console.log(_('No supported download type found, set to [#f08a5d]「default」[/#f08a5d] all supported types.'))
 
     def shutdown_task(self, second: int) -> None:
-        """下载完成后自动关机的功能。"""
+        """退出后自动关机的功能。"""
         try:
             if self.user_config.platform == 'Windows':
                 shutdown_command: str = f'shutdown -s -t {second}'

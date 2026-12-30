@@ -680,7 +680,7 @@ var WZ_RUNTIME_LABEL_MSGIDS = {
     save_directory: 'Save directory',
     session_directory: 'Session directory',
     temp_directory: 'Temp directory',
-    is_shutdown: 'Automatic shutdown after download',
+    is_shutdown: 'Automatic shutdown on exit',
     'max_tasks.download': 'Max download tasks',
     'max_tasks.upload': 'Max upload tasks',
     'max_retries.download': 'Max download retries',
