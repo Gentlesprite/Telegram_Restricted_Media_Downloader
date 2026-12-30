@@ -108,6 +108,7 @@ temp_directory: F:\directory\temp\where\you\save
   ```bash
   F:\directory\media\%CHAT_NAME%
   ```
+
 - 用法示例3：
 
   ```bash

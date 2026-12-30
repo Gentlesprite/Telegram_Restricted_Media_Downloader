@@ -108,6 +108,7 @@ Since version `≥v1.7.4`, the `save_directory` parameter supports wildcards, wh
   ```bash
   F:\directory\media\%CHAT_NAME%
   ```
+
 - Example 3:
 
   ```bash

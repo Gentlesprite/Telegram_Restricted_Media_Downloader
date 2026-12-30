@@ -7,8 +7,8 @@
 
 - Alipay, WeChat:
 
-  ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png)
+    ![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/pay.png)
 
 - Afdian:
 
-  [Click here](https://afdian.com/a/Gentlesprite)
+    [Click here](https://afdian.com/a/Gentlesprite)
