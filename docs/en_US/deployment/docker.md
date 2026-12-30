@@ -155,57 +155,57 @@ Other commands:
   _*After removing the container, run the creation command in Method 1 or Method 2 again next time. Configuration,
   downloads, and session data are kept in the mounted directories and will not be lost._
 
-- Update the image:
+**Update the image**:
 
-  Method 1:
+Method 1:
 
-  _*If the old container exists, stop and remove it:_
+_*If the old container exists, stop and remove it:_
 
-  ```bash
-  docker stop trmd && docker rm trmd
-  ```
+```bash
+docker stop trmd && docker rm trmd
+```
 
-  _Pull the latest image:_
+_Pull the latest image:_
 
-  ```bash
-  docker pull gentlesprite/telegram_restricted_media_downloader:latest
-  ```
+```bash
+docker pull gentlesprite/telegram_restricted_media_downloader:latest
+```
 
-  _Create and start the container:_
+_Create and start the container:_
 
-  ```bash
-  docker run -it -d \
-    --name trmd \
-    -v ./config:/app/TRMD \
-    -v ./sessions:/app/sessions \
-    -v ./downloads:/app/downloads \
-    -v ./temp:/app/temp \
-    -v ./form:/app/form \
-    -p 2921:2921 \
-    -e TZ=America/New_York \
-    -e LANG=en_US.UTF-8 \
-    gentlesprite/telegram_restricted_media_downloader:latest \
-    python -m trmd --config /app/TRMD/config.yaml --port 2921
-  ```
+```bash
+docker run -it -d \
+  --name trmd \
+  -v ./config:/app/TRMD \
+  -v ./sessions:/app/sessions \
+  -v ./downloads:/app/downloads \
+  -v ./temp:/app/temp \
+  -v ./form:/app/form \
+  -p 2921:2921 \
+  -e TZ=America/New_York \
+  -e LANG=en_US.UTF-8 \
+  gentlesprite/telegram_restricted_media_downloader:latest \
+  python -m trmd --config /app/TRMD/config.yaml --port 2921
+```
 
-  Method 2:
+Method 2:
 
-  _*Sync the repository (recommended):_
+_*Sync the repository (recommended):_
 
-  ```bash
-  git pull
-  ```
+```bash
+git pull
+```
 
-  _*If conflicts occur during the process, resolve them yourself._
+_*If conflicts occur during the process, resolve them yourself._
 
-  _Pull the latest image:_
+_Pull the latest image:_
 
-  ```bash
-  docker-compose pull
-  ```
+```bash
+docker-compose pull
+```
 
-  _Create and start the container:_
+_Create and start the container:_
 
-  ```bash
-  docker-compose up -d
-  ```
+```bash
+docker-compose up -d
+```

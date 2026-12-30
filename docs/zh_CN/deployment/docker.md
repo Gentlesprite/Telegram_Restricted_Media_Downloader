@@ -154,57 +154,57 @@ _`账号`、`密码`由系统`随机`生成，使用`浏览器`打开[http://127
 
   _*删除容器后下次需重新执行上方方式1或方式2的创建命令；配置文件、下载与会话数据保存在挂载目录中，不会随容器删除而丢失。_
 
-- 更新镜像：
+**更新镜像**：
 
-  方式1：
+方式1：
 
-  _*如果旧容器存在，先停止并删除：_
+_*如果旧容器存在，先停止并删除：_
 
-  ```bash
-  docker stop trmd && docker rm trmd
-  ```
+```bash
+docker stop trmd && docker rm trmd
+```
 
-  _拉取最新镜像：_
+_拉取最新镜像：_
 
-  ```bash
-  docker pull gentlesprite/telegram_restricted_media_downloader:latest
-  ```
+```bash
+docker pull gentlesprite/telegram_restricted_media_downloader:latest
+```
 
-  _创建并启动容器：_
+_创建并启动容器：_
 
-  ```bash
-  docker run -it -d \
-    --name trmd \
-    -v ./config:/app/TRMD \
-    -v ./sessions:/app/sessions \
-    -v ./downloads:/app/downloads \
-    -v ./temp:/app/temp \
-    -v ./form:/app/form \
-    -p 2921:2921 \
-    -e TZ=Asia/Shanghai \
-    -e LANG=zh_CN.UTF-8 \
-    gentlesprite/telegram_restricted_media_downloader:latest \
-    python -m trmd --config /app/TRMD/config.yaml --port 2921
-  ```
+```bash
+docker run -it -d \
+  --name trmd \
+  -v ./config:/app/TRMD \
+  -v ./sessions:/app/sessions \
+  -v ./downloads:/app/downloads \
+  -v ./temp:/app/temp \
+  -v ./form:/app/form \
+  -p 2921:2921 \
+  -e TZ=Asia/Shanghai \
+  -e LANG=zh_CN.UTF-8 \
+  gentlesprite/telegram_restricted_media_downloader:latest \
+  python -m trmd --config /app/TRMD/config.yaml --port 2921
+```
 
-  方式2：
+方式2：
 
-  _*同步仓库（推荐）：_
+_*同步仓库（推荐）：_
 
-  ```bash
-  git pull
-  ```
+```bash
+git pull
+```
 
-  _*如果过程中产生冲突，需自行解决。_
+_*如果过程中产生冲突，需自行解决。_
 
-  _拉取最新镜像：_
+_拉取最新镜像：_
 
-  ```bash
-  docker-compose pull
-  ```
+```bash
+docker-compose pull
+```
 
-  _创建并启动容器：_
+_创建并启动容器：_
 
-  ```bash
-  docker-compose up -d
-  ```
+```bash
+docker-compose up -d
+```
