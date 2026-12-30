@@ -1,62 +1,66 @@
-1. After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it. The terminal prints the `Web config`; click the `passwordless login link` to open the web panel.
+## Run
 
-    ![image](../../img/usage_web_config.png)
+After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it. The terminal prints the `Web config`; click the `passwordless login link` to open the web panel.
 
-2. On first run, the `Setup Guide` opens. Fill in the parameters as prompted and save:
+![image](../../img/usage_web_config.png)
 
-    ![image](../../img/usage_setup_guide.png)
+## Setup Guide
 
-    **Telegram API**
+On first run, the `Setup Guide` opens. Fill in the parameters as prompted and save:
 
-    | Parameter | Description |
-    | --- | --- |
-    | `API ID` | The `api_id` obtained from [Telegram API](api.md). |
-    | `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
-    | `Bot Token` | Optional; see [Bot setup](../bot/setup.md) to obtain one if you need the bot feature. |
+![image](../../img/usage_setup_guide.png)
 
-    **Links**
+### Telegram API
 
-    | Parameter | Description |
-    | --- | --- |
-    | Links | Path to an existing `.txt` file, one link per line. |
+| Parameter | Description |
+| --- | --- |
+| `API ID` | The `api_id` obtained from [Telegram API](api.md). |
+| `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
+| `Bot Token` | Optional; see [Bot setup](../bot/setup.md) to obtain one if you need the bot feature. |
 
-    **Directory**
+### Links
 
-    | Parameter | Description |
-    | --- | --- |
-    | Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard-description). |
-    | Session directory | Where sessions are saved; optional. |
-    | Temp directory | Where temporary files are saved; optional. |
+| Parameter | Description |
+| --- | --- |
+| Links | Path to an existing `.txt` file, one link per line. |
 
-    **Max tasks**
+### Directory
 
-    | Parameter | Description |
-    | --- | --- |
-    | Download | Maximum concurrent download tasks, default `3` (`1`–`10`). |
-    | Upload | Maximum concurrent upload tasks, default `3` (`1`–`10`). |
+| Parameter | Description |
+| --- | --- |
+| Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard-description). |
+| Session directory | Where sessions are saved; optional. |
+| Temp directory | Where temporary files are saved; optional. |
 
-    **Max retries**
+### Max tasks
 
-    | Parameter | Description |
-    | --- | --- |
-    | Download | Retry count for failed downloads, default `5`. |
-    | Upload | Retry count for failed uploads, default `3`. |
+| Parameter | Description |
+| --- | --- |
+| Download | Maximum concurrent download tasks, default `3` (`1`–`10`). |
+| Upload | Maximum concurrent upload tasks, default `3` (`1`–`10`). |
 
-    **Download type**
+### Max retries
 
-    | Parameter | Description |
-    | --- | --- |
-    | Download type | Media types to download; select as needed (Video, Photo, Document, Audio, Voice, Animation, Video note, Live photo). |
+| Parameter | Description |
+| --- | --- |
+| Download | Retry count for failed downloads, default `5`. |
+| Upload | Retry count for failed uploads, default `3`. |
 
-    **Shutdown**
+### Download type
 
-    | Parameter | Description |
-    | --- | --- |
-    | Automatic shutdown on exit | Shut down on exit when checked; only applies on exit while the bot is running. |
+| Parameter | Description |
+| --- | --- |
+| Download type | Media types to download; select as needed (Video, Photo, Document, Audio, Voice, Animation, Video note, Live photo). |
 
-    **Proxy**
+### Shutdown
 
-    | Parameter | Description |
-    | --- | --- |
-    | Enable proxy | Toggle whether to enable the proxy. |
-    | Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
+| Parameter | Description |
+| --- | --- |
+| Automatic shutdown on exit | Shut down on exit when checked; only applies on exit while the bot is running. |
+
+### Proxy
+
+| Parameter | Description |
+| --- | --- |
+| Enable proxy | Toggle whether to enable the proxy. |
+| Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
