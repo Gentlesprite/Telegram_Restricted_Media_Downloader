@@ -4,13 +4,13 @@
 
 After downloading, **extract** the archive if it is compressed, then **double-click** the program to start it. The terminal prints the `Web config`; click the `passwordless login link` to open the web panel:
 
-![image](../../img/usage_web_config.png)
+![image](../../img/getting_started_usage_web_config.png)
 
 ## Setup Guide
 
 On first run, the `Setup Guide` opens. Fill in the parameters as prompted and save:
 
-![image](../../img/usage_setup_guide.png)
+![image](../../img/getting_started_usage_setup_guide.png)
 
 ### Telegram API
 
@@ -18,7 +18,7 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 | --- | --- |
 | `API ID` | The `api_id` obtained from [Telegram API](api.md). |
 | `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
-| `Bot Token` | Optional; see [Bot setup](../bot/setup.md) to obtain one if you need the bot feature. |
+| `Bot Token` | Optional; see [Apply for a Bot Token](../bot/bot_token.md) to obtain one if you need the bot feature. |
 
 ### Links
 
@@ -73,8 +73,8 @@ After configuration, the login screen appears. You can log in with a `QR code` o
 
 Log in with a QR code:
 
-![image](../../img/usage_login_qr.png)
+![image](../../img/getting_started_usage_login_qr.png)
 
 Log in with a phone number:
 
-![image](../../img/usage_login_phone.png)
+![image](../../img/getting_started_usage_login_phone.png)

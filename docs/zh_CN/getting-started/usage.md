@@ -4,13 +4,13 @@
 
 下载完成后，若为压缩包请先**解压**，然后**双击程序**启动，终端会输出`Web配置`，点击其中的`免密登录链接`即可打开网页面板：
 
-![image](../../img/usage_web_config.png)
+![image](../../img/getting_started_usage_web_config.png)
 
 ## 配置向导
 
 首次运行会打开`配置向导`，按界面提示填写参数并保存即可：
 
-![image](../../img/usage_setup_guide.png)
+![image](../../img/getting_started_usage_setup_guide.png)
 
 ### 电报API
 
@@ -18,7 +18,7 @@
 | --- | --- |
 | `API ID` | [申请电报API](api.md)时获得的`api_id`。 |
 | `API Hash` | [申请电报API](api.md)时获得的`api_hash`。 |
-| `Bot Token` | 选填，需要机器人功能时按[机器人配置](../bot/setup.md)申请。 |
+| `Bot Token` | 选填，需要机器人功能时按[申请Bot Token](../bot/bot_token.md)申请。 |
 
 ### 链接
 
@@ -73,8 +73,8 @@
 
 使用二维码登录：
 
-![image](../../img/usage_login_qr.png)
+![image](../../img/getting_started_usage_login_qr.png)
 
 使用手机号登录：
 
-![image](../../img/usage_login_phone.png)
+![image](../../img/getting_started_usage_login_phone.png)

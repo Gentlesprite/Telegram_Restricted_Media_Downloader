@@ -59,7 +59,7 @@ plugins:
             申请电报API: Telegram API
             使用: Usage
             机器人: Bot
-            机器人配置: Bot setup
+            申请Bot Token: Apply for a Bot Token
             机器人命令: Bot commands
             配置文件: Configuration
             用户配置文件: User config
@@ -102,7 +102,7 @@ nav:
       - 下载地址: getting-started/installation.md
       - 使用: getting-started/usage.md
   - 机器人:
-      - 机器人配置: bot/setup.md
+      - 申请Bot Token: bot/bot_token.md
       - 机器人命令: bot/commands.md
   - 配置文件:
       - 用户配置文件: configuration/user.md
