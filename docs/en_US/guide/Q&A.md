@@ -211,12 +211,3 @@
 - **Fix update** → Update to `≥v1.6.8` (which uses a new link parsing method).
 
 ---
-
-### 📌 Notes
-1. **Version management** → Check for updates regularly and resolve version dependencies first.
-2. **Path convention** → Avoid non-ASCII paths to prevent parsing errors.
-3. **Network optimization** → Use a stable proxy with low latency.
-4. **Time synchronization** → Calibrate the system time regularly to avoid ID errors.
-
-> 🔗 **Further reading**:  
-> Note: If the issue is still unresolved, refer to the contact information in the original document for further support.
