@@ -1,3 +1,9 @@
 # 软件更新
 
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_5_1.png)
+## 更新方法
+
+用最新版`TRMD`替换原安装目录中的旧版`TRMD`即可完成更新；其他文件无需改动。
+
+## 注意事项
+
+_*由于版本`≥v1.3.4`起软件已更名为`TRMD`，更新前需先删除原有的`Telegram Restricted Media Downloader`，之后的新版本直接替换`TRMD`即可；若为更早的老版本，删除老版本后再将新版本解压到该目录。_
