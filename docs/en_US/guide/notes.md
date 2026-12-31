@@ -1,6 +1,6 @@
 # Notes
 
-### How to get a link
+## How to get a link
 
 Right-click the media file you want to save and select `Copy Message Link`, as shown below:
 
@@ -8,7 +8,7 @@ Right-click the media file you want to save and select `Copy Message Link`, as s
 
 ---
 
-### How to write the content of the links parameter
+## How to write the content of the links parameter
 
 As shown below, one line represents one link:
 
@@ -16,7 +16,7 @@ As shown below, one line represents one link:
 
 ---
 
-### Common incorrect ways to write the content of the links parameter
+## Common incorrect ways to write the content of the links parameter
 
 As shown below:
 
@@ -24,26 +24,26 @@ As shown below:
 
 ---
 
-### Download behavior for private channel links
+## Download behavior for private channel links
 
 - The currently logged-in `Telegram` account must be a member of the private channel, otherwise an error will occur and the download will fail.
 - This is determined by the `Telegram` server design, and no downloader can bypass it.
 
 ---
 
-### Duplicate link issue
+## Duplicate link issue
 
-#### Problem description
+### Problem description
 
 - As shown above, among the submitted download tasks there are multiple links with **the same prefix but different parameters** (such as `?comment`, `?single`, or `?single&comment`).
 
-#### Cause
+### Cause
 
 - When a link contains the `?comment` parameter, the **original message and its comment section** are downloaded automatically.
 - If you also submit a link with **the same prefix but without `?comment`**, the **same resource is added to the download queue twice**.
 - If the previous task has not finished, submitting the same resource again triggers a **task conflict**, which in turn causes download errors.
 
-#### Solution
+### Solution
 
 - **`≥v2.0.8` automatically handles resource competition caused by duplicate links.**
 - **Submit only one complete link** (for example, the version with `?comment`). `TRMD` automatically handles the **original content and the comment section**, so there is no need to also submit the parameter-free version.
@@ -56,7 +56,7 @@ As shown below:
 
 ---
 
-### Explanation of `Telegram` fields
+## Explanation of `Telegram` fields
 
 |                Field                |                     Explanation                     |
 | :---------------------------------: | :-------------------------------------------: |
@@ -67,9 +67,9 @@ As shown below:
 |     `https://t.me/TEST/111/666`     |        Link to **topic** `111` of channel `TEST`.        |
 | `https://t.me/c/1111111111/333/666` | Link to **topic** `333` of **private** channel `1111111111`. |
 
-#### Link explanation
+### Link explanation
 
-##### `Telegram` link composition
+#### `Telegram` link composition
 
 |  Channel type  |  Link composition  |
 | :----------: | :-----------------------------------------------: |
@@ -78,7 +78,7 @@ As shown below:
 |  Topic channel  |        `https://t.me/channel_name/topic_ID/message_ID`        |
 | Private topic channel | `https://t.me/c/channel_name_(10_digits)/topic_ID/message_ID` |
 
-##### All `Telegram` link formats
+#### All `Telegram` link formats
 
 "All" means that if files are **sent together as a group**, given one link, all **files sent together** will be downloaded.
 
@@ -96,29 +96,29 @@ As shown below:
 
 ---
 
-### How to download files from the comment section
+## How to download files from the comment section
 
-#### When the copied link contains the `?comment` field
+### When the copied link contains the `?comment` field
 
 Usually you can just copy the link of any message in the comment section.
 
 ---
 
-### Explanation of download behavior rules for comment section links
+## Explanation of download behavior rules for comment section links
 
-#### Standard link (without `?comment` parameter)
+### Standard link (without `?comment` parameter)
 
 - Only the **message body content** is downloaded (the original message posted directly in the channel or group).
 - **The comment section is not included**. Even if the original message has comments, they are not included in the download task.
 
-#### Link with `?comment` parameter
+### Link with `?comment` parameter
 
 - The **message body + all associated comment section content** is downloaded (the complete conversation structure).
 - If the original message has **no comment section** (for example, a channel message or comments are disabled), **only the message body content is downloaded**, consistent with the parameter-free version.
 
 ---
 
-#### Recommended format when not downloading the comment section
+### Recommended format when not downloading the comment section
 
 As shown in the table below:
 
@@ -131,9 +131,9 @@ As shown in the table below:
 
 ---
 
-### Explanation of download behavior for the `?single` and `?single&comment` parameters
+## Explanation of download behavior for the `?single` and `?single&comment` parameters
 
-#### Overview of feature changes
+### Overview of feature changes
 
 Since version `≥v1.5.8`, when a link contains `?single` or `?single&comment`, `TRMD` enables **single-file download mode**. This mode is designed and optimized for the following scenarios:
 
@@ -141,21 +141,21 @@ Since version `≥v1.5.8`, when a link contains `?single` or `?single&comment`, 
 - When the user only needs to extract a **specific single file** from a media group sent together.
 - When the user only needs to download a **single specified media** from the comment section (to avoid waiting a long time for the desired file when there are many media in the comment section).
 
-#### Detailed parameter behavior
+### Detailed parameter behavior
 
 |  Parameter format  |  Download scope  |  Use case  |
 | :------------------: | :------------------------------------: | :---------------------------: |
 |     `xx?single`      |  Download only the **media file corresponding to xx** in the message body  |  Extract a single file from a combined photo/video group  |
 | `?single&comment=xx` | Download only the **media file corresponding to xx** in the comment section | Get a single photo/video shared in the comment section |
 
-#### Version compatibility
+### Version compatibility
 
 - This feature **only takes effect in version `≥v1.5.8`**.
 - In older versions these parameters may be ignored, resulting in a full content download.
 
-#### Best practice recommendations
+### Best practice recommendations
 
-##### Single file download
+#### Single file download
 
 When a message contains multiple media files, appending the `?single` parameter to a standard link precisely gets the first file:
 
@@ -163,7 +163,7 @@ When a message contains multiple media files, appending the `?single` parameter 
 https://t.me/c/123456789/123?single
 ```
 
-##### Single file download from the comment section
+#### Single file download from the comment section
 
 To download a file individually from the comment section, use the compound parameter format:
 
@@ -171,7 +171,7 @@ To download a file individually from the comment section, use the compound param
 https://t.me/c/123456789/123?single&comment=xx
 ```
 
-##### Parameter mutual exclusion principle
+#### Parameter mutual exclusion principle
 
 - Avoid submitting both the full version and the single-file version of a link for the same message (`≥v2.0.8` automatically handles resource competition caused by duplicate links).
 - Single-file mode and comment-section download mode (`?comment`) cannot be mixed.
