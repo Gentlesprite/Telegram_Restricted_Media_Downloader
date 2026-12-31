@@ -46,8 +46,9 @@ Continue until it prompts `"Done! Congratulations on your new bot. . ."`, as sho
 
 `Bot Token` successfully applied for:
 
+!!! danger "Keep your credentials safe"
+    _*Never share it with anyone._
+
 | Bot Token |
 | --- |
 | `9282938790:AAElEkkFeJREOHxT9o2xGJoUKlQEVPZ0AuM` |
-
-_*Never share it with anyone._
