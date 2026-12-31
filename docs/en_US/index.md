@@ -32,7 +32,7 @@ title: Introduction
 
 # Features
 
-!!! note "Note"
+!!! tip "Tip"
     🤖 indicates a feature that requires bot configuration (free to apply for).
 
 
