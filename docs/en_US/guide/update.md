@@ -6,4 +6,4 @@ Replace the old `TRMD` in the original installation directory with the latest `T
 
 ## Notes
 
-_*Since version `≥v1.3.4`, the software has been renamed to `TRMD`. Before updating, delete the original `Telegram Restricted Media Downloader`; later versions can simply replace `TRMD`. If you are on an even older version, delete the old version first and then extract the new version into that directory._
+_*Since version `≥v1.3.4`, the release executable was changed from `Telegram Restricted Media Downloader` to the `TRMD` abbreviation. Before updating, delete the original `Telegram Restricted Media Downloader`; later versions can simply replace `TRMD`._

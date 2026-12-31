@@ -6,4 +6,4 @@
 
 ## 注意事项
 
-_*由于版本`≥v1.3.4`起软件已更名为`TRMD`，更新前需先删除原有的`Telegram Restricted Media Downloader`，之后的新版本直接替换`TRMD`即可；若为更早的老版本，删除老版本后再将新版本解压到该目录。_
+_*由于版本`≥v1.3.4`起发行版的可执行程序由`Telegram Restricted Media Downloader`调整为`TRMD`简写，更新前需先删除原有的`Telegram Restricted Media Downloader`，之后的新版本直接替换`TRMD`即可。_
