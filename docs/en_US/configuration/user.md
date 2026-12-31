@@ -1,6 +1,6 @@
 # User config
 
-### User configuration file
+## Template
 
 !!! note
     The user configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the global configuration file.  

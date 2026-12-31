@@ -1,5 +1,7 @@
 # Global config
 
+## Template
+
 !!! note
     The global configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the global configuration file.  
     Some parameters can be modified through the bot settings.
@@ -29,7 +31,9 @@ upload:
   download_upload: true
 ```
 
-#### Parameter description
+---
+
+## Parameter description
 
 | Parameter | Description |
 | --- | --- |
@@ -42,7 +46,7 @@ upload:
 | `notice` | Controls whether the bot sends a startup message (welcome message) to the user when it starts. |
 | `upload` | Controls how protected content in a channel is handled when forwarding. Includes `delete` (whether to delete local files after protected content is downloaded and uploaded, disabled by default) and `download_upload` (whether protected content falls back to download-then-upload, enabled by default). |
 
-##### Media types supported by the `forward_type` parameter
+### Media types supported by the `forward_type` parameter
 
 | Download type | Description |
 |--------------|----------------|
@@ -56,12 +60,20 @@ upload:
 | `video_note` | Video note. |
 | `live_photo` | Live photo (treated as `photo` when unspecified and `photo` is present). |
 
-### Global configuration file location
-#### For Windows users
-  ```bash
-  %APPDATA%/TRMD/.CONFIG.yaml
-  ```
-#### For Linux users
-  ```bash
-  ~/.config/TRMD/.CONFIG.yaml
-  ```
+---
+
+## Storage path
+
+### For Windows users
+
+```bash
+%APPDATA%/TRMD/.CONFIG.yaml
+```
+
+### For Linux users
+
+```bash
+~/.config/TRMD/.CONFIG.yaml
+```
+
+---
