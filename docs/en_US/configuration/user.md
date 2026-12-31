@@ -42,7 +42,7 @@ session_directory: F:\directory\session\where\you\save
 temp_directory: F:\directory\temp\where\you\save
 ```
 
-#### Parameter description
+## Parameter description
 
 | Parameter           | Description                                                                                                                                                                                                                                    |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -59,7 +59,7 @@ temp_directory: F:\directory\temp\where\you\save
 | `session_directory` | Directory where sessions are saved (wildcards supported).                                                                                                                                                                                      |
 | `temp_directory`    | Directory where temporary files are saved (wildcards supported).                                                                                                                                                                               |
 
-##### Media types supported by the `download_type` parameter
+### Media types supported by the `download_type` parameter
 
 | Download type | Description |
 | --------------- |----------------------------|
@@ -72,7 +72,7 @@ temp_directory: F:\directory\temp\where\you\save
 | `video_note` | Video note. |
 | `live_photo` | Live photo (treated as `photo` when unspecified and `photo` is present). |
 
-##### `proxy` parameter configuration
+### `proxy` parameter configuration
 
 | Configuration | Description |
 | ------------ | ------------------------------------------ |
@@ -83,40 +83,51 @@ temp_directory: F:\directory\temp\where\you\save
 | `username` | Proxy authentication username (optional). |
 | `password` | Proxy authentication password (optional). |
 
-### Wildcard description
+## Wildcard description
 
-Since version `≥v1.7.4`, the `save_directory` parameter supports wildcards, which allow storage paths to be generated dynamically. The system automatically replaces wildcards with the corresponding actual values when downloading, enabling automatic classified storage by rules.
+!!! note
+    Wildcards allow storage paths to be generated dynamically. `TRMD` automatically replaces wildcards with the corresponding actual values when downloading, enabling automatic classified storage by rules.
 
-- Currently the wildcards supported by `save_directory` are listed below:
-  
+### Wildcards supported by `save_directory`
+
 |      Wildcard      |  Meaning  |
 |:-------------:|:-----------------------------------------------------------------------------------:|
 |  `%CHAT_ID%`  |  Filled with the actual `chat ID` as the specified path.  |
-| `%CHAT_NAME%` |  Filled with the actual `chat name` as the specified path (≥v1.9.6).  |
+| `%CHAT_NAME%` |  Filled with the actual `chat name` as the specified path.  |
 | `%MIME_TYPE%` |  Filled with the actual `file type` as the specified path.  |
-| `%MESSAGE_ID%` | Filled with the actual `message ID` as the specified path (≥v2.1.1); a `media group` uses the min-max range of member IDs (for example `123-129`). |
-| `%MESSAGE_ID_WITH_ENTITIES%` | Same filling rule as `%MESSAGE_ID%`, and additionally serializes the message text and formatting entities into a `json` file (`{range or ID}_entities.json`) saved to disk (≥v2.1.1). |
+| `%MESSAGE_ID%` | Filled with the actual `message ID` as the specified path; a `media group` uses the min-max range of member IDs (for example `123-129`). |
+| `%MESSAGE_ID_WITH_ENTITIES%` | Same filling rule as `%MESSAGE_ID%`, and additionally serializes the message text and formatting entities into a `json` file (`{range or ID}_entities.json`) saved to disk. |
 
-- Example 1:
+### Examples
 
-  ```bash
-  F:\directory\media\%CHAT_ID%
-  ```
+Example 1:
 
-- Example 2 (≥v1.9.6):
+```bash
+F:\directory\media\%CHAT_ID%
+```
 
-  ```bash
-  F:\directory\media\%CHAT_NAME%
-  ```
+Example 2:
 
-- Example 3:
+```bash
+F:\directory\media\%CHAT_NAME%
+```
 
-  ```bash
-  F:\directory\media\%MIME_TYPE%
-  ```
+Example 3:
 
-- Example 4:
+```bash
+F:\directory\media\%MIME_TYPE%
+```
 
-  ```bash
-  F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
-  ```
+Example 4:
+
+```bash
+F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
+```
+
+### Version change notes
+
+| Version | Description |
+| --- | --- |
+| `≥v1.7.4` | Added save path wildcards; the `save_directory` parameter supports wildcards. |
+| `≥v1.9.6` | Added the `%CHAT_NAME%` wildcard, filled with the actual **chat name** as the specified path. |
+| `≥v2.1.1` | Added save path wildcards: added the `%MESSAGE_ID%` wildcard, using the message `id` as the filename for a single message and the range of member `id`s as the filename for a media group; added the `%MESSAGE_ID_WITH_ENTITIES%` wildcard, which serializes the message text and formatting entities into a same-named `entities.json` file on disk, recording the `text` and `text formatting` attached to the corresponding media. |

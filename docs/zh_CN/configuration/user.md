@@ -42,7 +42,7 @@ session_directory: F:\directory\session\where\you\save
 temp_directory: F:\directory\temp\where\you\save
 ```
 
-#### 参数说明
+## 参数说明
 
 | 参数                  | 说明                                                                                   |
 |---------------------|--------------------------------------------------------------------------------------|
@@ -59,7 +59,7 @@ temp_directory: F:\directory\temp\where\you\save
 | `session_directory` | 会话保存目录（支持通配符）。                                                                       |
 | `temp_directory`    | 缓存保存目录（支持通配符）。                                                                       |
 
-##### `download_type`参数支持下载的媒体类型
+### `download_type`参数支持下载的媒体类型
 
 | 下载类型        | 说明                         |
 | --------------- |----------------------------|
@@ -72,7 +72,7 @@ temp_directory: F:\directory\temp\where\you\save
 | `video_note`    | 视频笔记。                      |
 | `live_photo`    | 实况照片（未指定且`photo`存在时视为`photo`）。 |
 
-##### `proxy`参数配置项
+### `proxy`参数配置项
 
 | 配置项       | 说明                                       |
 | ------------ | ------------------------------------------ |
@@ -83,40 +83,51 @@ temp_directory: F:\directory\temp\where\you\save
 | `username`    | 代理认证用户名（选填）。                     |
 | `password`    | 代理认证密码（选填）。                       |
 
-### 通配符说明
+## 通配符说明
 
-自版本`≥v1.7.4`起，`save_directory`参数将支持通配符，通配符允许用户动态生成存储路径。系统会在下载时自动将通配符替换为对应的实际值，实现按规则自动分类存储。
+!!! note
+    通配符允许用户动态生成存储路径。`TRMD`会在下载时自动将通配符替换为对应的实际值，实现按规则自动分类存储。
 
-- 目前`save_directory`支持的通配符如下表所示：
-  
+### `save_directory`支持的通配符
+
 |      通配符      |                                         意义                                          |
 |:-------------:|:-----------------------------------------------------------------------------------:|
 |  `%CHAT_ID%`  |                                 以实际`频道ID`作为指定路径填充。                                  |
-| `%CHAT_NAME%` |                             以实际`频道名`作为指定路径填充（≥v1.9.6）。                              |
+| `%CHAT_NAME%` |                             以实际`频道名`作为指定路径填充。                              |
 | `%MIME_TYPE%` |                                 以实际`文件类型`作为指定路径填充。                                  |
-| `%MESSAGE_ID%` |             以实际`消息ID`作为指定路径填充（≥v2.1.1）；`媒体组`使用成员ID最小-最大区间（如`123-129`）。              |
-| `%MESSAGE_ID_WITH_ENTITIES%` | 同`%MESSAGE_ID%`填充规则，并额外将消息文本与格式化实体序列化为`json`文件（`{区间或ID}_entities.json`）落盘（≥v2.1.1）。 |
+| `%MESSAGE_ID%` |             以实际`消息ID`作为指定路径填充；`媒体组`使用成员ID最小-最大区间（如`123-129`）。              |
+| `%MESSAGE_ID_WITH_ENTITIES%` | 同`%MESSAGE_ID%`填充规则，并额外将消息文本与格式化实体序列化为`json`文件（`{区间或ID}_entities.json`）落盘。 |
 
-- 用法示例1：
+### 示例
 
-  ```bash
-  F:\directory\media\%CHAT_ID%
-  ```
+用法示例1：
 
-- 用法示例2（≥v1.9.6）：
+```bash
+F:\directory\media\%CHAT_ID%
+```
 
-  ```bash
-  F:\directory\media\%CHAT_NAME%
-  ```
+用法示例2：
 
-- 用法示例3：
+```bash
+F:\directory\media\%CHAT_NAME%
+```
 
-  ```bash
-  F:\directory\media\%MIME_TYPE%
-  ```
+用法示例3：
 
-- 用法示例4：
+```bash
+F:\directory\media\%MIME_TYPE%
+```
 
-  ```bash
-  F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
-  ```
+用法示例4：
+
+```bash
+F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
+```
+
+### 版本变更说明
+
+| 版本 | 说明 |
+| --- | --- |
+| `≥v1.7.4` | 新增保存路径通配符，`save_directory`参数支持通配符。 |
+| `≥v1.9.6` | 添加`%CHAT_NAME%`通配符，以**实际频道名**作为指定路径填充。 |
+| `≥v2.1.1` | 新增保存路径通配符：新增`%MESSAGE_ID%`通配符，单条消息以消息`id`作为文件名，媒体组消息以组内`id`范围作为文件名；新增`%MESSAGE_ID_WITH_ENTITIES%`通配符，将消息文本与实体序列化为同名`entities.json`落盘，`entities.json`文件记录对应媒体附带的`文本`与`文本格式`信息。 |
