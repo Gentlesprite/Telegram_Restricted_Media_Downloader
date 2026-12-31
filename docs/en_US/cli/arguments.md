@@ -24,9 +24,7 @@ _**Long options and short options produce the same final result.**_
 
 ---
 
-## Parameters
-
-#### -h, --help
+## -h, --help
 
 This parameter is used to show help.
 
@@ -65,7 +63,7 @@ This parameter is used to show help.
 
 ---
 
-#### -v, --version
+## -v, --version
 
 This parameter is used to show version information.
 
@@ -104,7 +102,7 @@ This parameter is used to show version information.
 
 ---
 
-#### -c, --config
+## -c, --config
 
 | Usage notes |
 |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -154,7 +152,7 @@ This parameter is used to show version information.
 
 ---
 
-#### -s, --session
+## -s, --session
 
 **Version change notes**:
 
@@ -212,7 +210,7 @@ This parameter is used to show version information.
 
 ---
 
-#### -t, --temp
+## -t, --temp
 
 **Version change notes**:
 
@@ -268,7 +266,7 @@ This parameter is used to show version information.
 
 ---
 
-#### -p, --port
+## -p, --port
 
 | Usage notes |
 |--------------------------------------------------------------|
@@ -319,7 +317,7 @@ This parameter is used to show version information.
 
 ---
 
-#### -l, --language
+## -l, --language
 
 | Usage notes |
 |------------------------------------------|
