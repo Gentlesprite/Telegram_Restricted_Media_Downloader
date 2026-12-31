@@ -42,7 +42,7 @@
 | `≥v1.5.8` | Added the `?single` and `?single&comment` parameters, enabling **single-file download mode** (download only a single media from a media group or the comment section) and fixing duplicate downloads when `/listen_download` listens to files sent together; older versions may ignore these parameters. |
 | `≥v2.0.8` | Automatically handles resource competition caused by duplicate links; avoid submitting both the full version and the single-file version of the same message link. |
 
-## Download behavior for private channel links
+## Explanation of download behavior for private channel links
 
 The currently logged-in `Telegram` account must be a member of the private channel, otherwise the download will fail.
 
