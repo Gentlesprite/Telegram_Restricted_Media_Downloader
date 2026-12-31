@@ -35,9 +35,12 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 
 ### Links
 
+!!! tip "Tip"
+    With a `Bot Token` filled in, send the copied message links to the bot; this field is not required.
+
 | Parameter | Description |
 | --- | --- |
-| Links | Path to an existing `.txt` file, one link per line (optional when a `Bot Token` is configured). |
+| Links | Path to an existing `.txt` file, one link per line. |
 
 Find the media file you want to save, right-click it, and select `Copy Message Link`, as shown below:
 
