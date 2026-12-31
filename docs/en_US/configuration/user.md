@@ -2,7 +2,7 @@
 
 ## Template
 
-!!! note
+!!! note "Note"
     The user configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the global configuration file.  
     The user configuration file automatically generates a `config.yaml` file in the software directory at startup and guides the user through configuring the parameters in detail.  
     When **manually editing** `config.yaml` to modify the configuration, please read the following carefully to understand the meaning of each parameter.  
@@ -89,7 +89,7 @@ temp_directory: F:\directory\temp\where\you\save
 
 ## Wildcard description {#wildcard_description}
 
-!!! note
+!!! note "Note"
     Wildcards allow storage paths to be generated dynamically. `TRMD` automatically replaces wildcards with the corresponding actual values when downloading, enabling automatic classified storage by rules.
 
 ### Wildcards supported by `save_directory`

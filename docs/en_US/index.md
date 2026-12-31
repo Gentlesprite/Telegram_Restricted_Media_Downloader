@@ -16,7 +16,7 @@ title: Introduction
 </p>
 
 
-!!! note
+!!! note "Note"
     This project **recommends using a proxy**. Enter the exclusive promo code `TRMD` when purchasing: [Click here](https://proxy-seller.com/?partner=CCFF5F78CF9C46A7).  
     Bug reports with detailed reproduction steps are welcome.  
     **Paid customization, paid remote setup, tutoring, and Q&A are accepted.**
@@ -32,7 +32,7 @@ title: Introduction
 
 # Features
 
-!!! note
+!!! note "Note"
     🤖 indicates a feature that requires bot configuration (free to apply for).
 
 

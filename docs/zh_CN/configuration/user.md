@@ -2,7 +2,7 @@
 
 ## 模板
 
-!!! note
+!!! note "注意"
     用户配置文件通常无需自行配置，此处旨在介绍全局配置文件中各参数的含义。  
     用户配置文件会在软件启动时自动在软件目录下生成`config.yaml`文件，并详细地引导用户配置参数。  
     **手动编辑**`config.yaml`对配置进行修改时，请仔细阅读下面内容理解各参数含义。  
@@ -89,7 +89,7 @@ temp_directory: F:\directory\temp\where\you\save
 
 ## 通配符说明 {#wildcard_description}
 
-!!! note
+!!! note "注意"
     通配符允许用户动态生成存储路径。`TRMD`会在下载时自动将通配符替换为对应的实际值，实现按规则自动分类存储。
 
 ### `save_directory`支持的通配符

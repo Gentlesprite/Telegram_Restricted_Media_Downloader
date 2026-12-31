@@ -290,7 +290,7 @@ Send `/listen_info` to the bot to view the **listen information** currently crea
 
 ## /upload
 
-!!! note
+!!! note "Note"
     `Telegram` sets **explicit limits** on the size of a **single uploaded file**:
 
     - **Free users**: the maximum size of a **single file** is `2000 MiB` (about 2 GB).
@@ -378,7 +378,7 @@ _The two commands above are functionally equivalent. `TRMD` automatically detect
 
 ## /download_chat
 
-!!! note
+!!! note "Note"
     This command supports downloading conversations whose specific request links cannot be copied.
 
 `/download_chat` downloads a specified channel. Unlike `/download`, `/download_chat` supports custom content filtering through the inline keyboard sent by the bot.
@@ -453,7 +453,7 @@ First get the username. Here we assume the username has been set. View the usern
 
 ## /auth
 
-!!! note
+!!! note "Note"
     The `/auth` command is **root-only** (`root` is the logged-in user). A non-`root` user sending this command will receive the message "This command is only available to root".
 
 `/auth` is used to manage **users authorized to use the bot**. It supports adding authorization by `user ID` or `@username`, and supports viewing and removing authorized users.
