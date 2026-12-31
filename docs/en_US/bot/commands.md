@@ -24,9 +24,13 @@
 - When forwarding private chats, saved messages, or messages sent by the logged-in user to the bot, the source message reference cannot be obtained. The link and channel name will point to the bot's private chat box, and each forwarded message is treated as a new message with a new `message ID`. Therefore, duplicate file detection is not supported, and you need to manually manage the same content forwarded multiple times.
 - When the sender information is hidden, the forwarded message cannot be recognized, so no download task is created. To successfully create a download task, do not hide the sender information when forwarding.
 
+---
+
 ## /help
 
 Send `/help` to the bot to view the help menu.
+
+---
 
 ## /download
 
@@ -82,9 +86,13 @@ _*This downloads media from https://t.me/test with message ID=1 through end ID=5
 | `≥v1.6.3` | Full support for resumable downloads during downloading, enhancing transfer stability and reliability in poor network conditions. |
 | `≥v2.2.1` | Switched downloads to chunked prefetching to improve download speed, with a theoretical maximum download speed of 8 times the original. |
 
+---
+
 ## /table
 
 Send `/table` to the bot to view the statistics tables.
+
+---
 
 ## /forward
 
@@ -161,9 +169,13 @@ _*Whether using method 1 or method 2, this means forwarding messages in **Saved 
 | `≥v2.1.4` | Adjusted how the bot's `Menu` buttons handle command clicks: instead of sending the command syntax, they now guide the user step by step to create a task. |
 | `≥v2.2.4` | Adjusted the source information reference strategy when forwarding messages to create download tasks. |
 
+---
+
 ## /exit
 
 Send `/exit` to the bot to stop the program.
+
+---
 
 ## /listen_download
 
@@ -210,6 +222,8 @@ _Send the command used to create the listen to the bot again, and the bot will p
 | Version | Description |
 | --- | --- |
 | `≥v2.0.2` | Added the web panel, where registered listen-and-download tasks can be canceled through the `Listen` section. |
+
+---
 
 ## /listen_forward
 
@@ -266,9 +280,13 @@ When `channel A` is listen-forwarding `channel B`, you can **simultaneously** se
 | `≥v2.1.4` | Adjusted how the bot's `Menu` buttons handle command clicks: instead of sending the command syntax, they now guide the user step by step to create a task. |
 | `≥v2.2.4` | Adjusted the source information reference strategy when forwarding messages to create download tasks. |
 
+---
+
 ## /listen_info
 
 Send `/listen_info` to the bot to view the **listen information** currently created.
+
+---
 
 ## /upload
 
@@ -322,6 +340,8 @@ Upload one folder:
 | `≥v1.7.9` | Full support for resumable uploads during uploading, enhancing transfer stability and reliability in poor network conditions. |
 | `≥v1.8.4` | The `/upload` command supports `me` and `self` as target channel parameters (when `me` and `self` are used as the target channel parameter, they point to Saved Messages). |
 
+---
+
 ## /upload_r
 
 The `/upload_r` command is an extended version of `/upload`, designed for **batch file upload** scenarios. It supports recursively processing directory structures.
@@ -353,6 +373,8 @@ _The two commands above are functionally equivalent. `TRMD` automatically detect
 | Version | Description |
 | --- | --- |
 | `≥v1.8.4` | The `/upload_r` command supports `me` and `self` as target channel parameters (when `me` and `self` are used as the target channel parameter, they point to Saved Messages). |
+
+---
 
 ## /download_chat
 
@@ -427,6 +449,8 @@ First get the username. Here we assume the username has been set. View the usern
 | `≥v2.2.1` | Optimized keyword filtering: the matching basis is now user-configurable, allowing matches by message title or filename with a case-sensitivity toggle, deprecating the ineffective `text` match, and requiring at least one of title or filename to be enabled; optimized date filtering; fixed an issue where residual channel state when `/download_chat` matched no messages prevented creating a new download task for that channel. |
 | `≥v2.2.3` | Optimized date selection by offering month selection after choosing a year to reduce interaction steps. |
 
+---
+
 ## /auth
 
 !!! note
@@ -453,3 +477,5 @@ First get the username. Here we assume the username has been set. View the usern
 **Remove an authorized user**:
 
 Go to the bot menu `[🔐Authorized users]` -> `[🔑Add/remove authorized users]`, and click the corresponding [`🗑️Remove authorization`] inline button in the authorized user list to remove.
+
+---
