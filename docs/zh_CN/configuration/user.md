@@ -42,6 +42,8 @@ session_directory: F:\directory\session\where\you\save
 temp_directory: F:\directory\temp\where\you\save
 ```
 
+---
+
 ## 参数说明
 
 | 参数                  | 说明                                                                                   |
@@ -82,6 +84,8 @@ temp_directory: F:\directory\temp\where\you\save
 | `port`        | 代理服务器端口。                             |
 | `username`    | 代理认证用户名（选填）。                     |
 | `password`    | 代理认证密码（选填）。                       |
+
+---
 
 ## 通配符说明
 
@@ -131,3 +135,5 @@ F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
 | `≥v1.7.4` | 新增保存路径通配符，`save_directory`参数支持通配符，支持`%CHAT_ID%`与`%MIME_TYPE%`。 |
 | `≥v1.9.6` | 添加`%CHAT_NAME%`通配符，以**实际频道名**作为指定路径填充。 |
 | `≥v2.1.1` | 新增保存路径通配符：新增`%MESSAGE_ID%`通配符，单条消息以消息`id`作为文件名，媒体组消息以组内`id`范围作为文件名；新增`%MESSAGE_ID_WITH_ENTITIES%`通配符，将消息文本与实体序列化为同名`entities.json`落盘，`entities.json`文件记录对应媒体附带的`文本`与`文本格式`信息。 |
+
+---
