@@ -18,6 +18,11 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 | --- | --- |
 | `API ID` | The `api_id` obtained from [Telegram API](api.md). |
 | `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
+
+### Bot Token
+
+| Parameter | Description |
+| --- | --- |
 | `Bot Token` | Optional; see [Apply for a Bot Token](../bot/bot_token.md) to obtain one if you need the bot feature. |
 
 ### Links

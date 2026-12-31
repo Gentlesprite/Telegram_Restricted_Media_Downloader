@@ -18,6 +18,11 @@
 | --- | --- |
 | `API ID` | [申请电报API](api.md)时获得的`api_id`。 |
 | `API Hash` | [申请电报API](api.md)时获得的`api_hash`。 |
+
+### Bot Token
+
+| 参数 | 说明 |
+| --- | --- |
 | `Bot Token` | 选填，需要机器人功能时按[申请Bot Token](../bot/bot_token.md)申请。 |
 
 ### 链接
