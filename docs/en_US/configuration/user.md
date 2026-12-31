@@ -128,6 +128,6 @@ F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
 
 | Version | Description |
 | --- | --- |
-| `≥v1.7.4` | Added save path wildcards; the `save_directory` parameter supports wildcards. |
+| `≥v1.7.4` | Added save path wildcards; the `save_directory` parameter supports wildcards, including `%CHAT_ID%` and `%MIME_TYPE%`. |
 | `≥v1.9.6` | Added the `%CHAT_NAME%` wildcard, filled with the actual **chat name** as the specified path. |
 | `≥v2.1.1` | Added save path wildcards: added the `%MESSAGE_ID%` wildcard, using the message `id` as the filename for a single message and the range of member `id`s as the filename for a media group; added the `%MESSAGE_ID_WITH_ENTITIES%` wildcard, which serializes the message text and formatting entities into a same-named `entities.json` file on disk, recording the `text` and `text formatting` attached to the corresponding media. |
