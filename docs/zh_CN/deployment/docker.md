@@ -112,7 +112,7 @@ temp_directory: /app/temp
 | 链接 | `http://127.0.0.1:2921` |
 | 免密登录链接 | `http://127.0.0.1:2921/login?token=ky96K37u9LsgdRiwWDjAMjRv4cxx3nTb` |
 
-!!! warning
+!!! warning "Docker访问地址说明"
     `Docker`环境下链接中的`IP`为`容器IP`并非`宿主机IP`，请使用`宿主机IP`加`端口`访问，此处的`http://127.0.0.1:2921`仅作为演示。
 
 

@@ -112,7 +112,7 @@ After starting with either of the above methods, send the `/help` command to the
 | Link | `http://127.0.0.1:2921` |
 | Password-free login link | `http://127.0.0.1:2921/login?token=ky96K37u9LsgdRiwWDjAMjRv4cxx3nTb` |
 
-!!! warning
+!!! warning "Docker access address notes"
     In the `Docker` environment, the `IP` in the link is the `container IP`, not the `host IP`. Please use the `host IP` plus `port` to access. The `http://127.0.0.1:2921` here is for demonstration only.
 
 
