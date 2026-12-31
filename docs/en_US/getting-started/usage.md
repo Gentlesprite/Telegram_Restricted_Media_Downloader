@@ -24,7 +24,15 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 
 | Parameter | Description |
 | --- | --- |
-| Links | Path to an existing `.txt` file, one link per line. |
+| Links | Path to an existing `.txt` file, one link per line (optional when a `Bot Token` is configured). |
+
+Find the media file you want to save, right-click it, and select `Copy Message Link`, as shown below:
+
+![image](../../img/getting_started_usage_copy_link.png)
+
+Write the copied message links into the `.txt` file line by line, as shown below:
+
+![image](../../img/getting_started_usage_links_write.png)
 
 ### Directory
 

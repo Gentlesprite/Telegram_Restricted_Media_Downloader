@@ -1,29 +1,5 @@
 # Notes
 
-## How to get a link
-
-Right-click the media file you want to save and select `Copy Message Link`, as shown below:
-
-![image](../../img/guide_notes_copy_link.png)
-
----
-
-## How to write the content of the links parameter
-
-As shown below, one line represents one link:
-
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_2.png)
-
----
-
-## Common incorrect ways to write the content of the links parameter
-
-As shown below:
-
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_3.png)
-
----
-
 ## Download behavior for private channel links
 
 - The currently logged-in `Telegram` account must be a member of the private channel, otherwise an error will occur and the download will fail.

@@ -1,29 +1,5 @@
 # 注意事项
 
-## 链接获取方法
-
-对想要保存的媒体文件点击**鼠标右键**然后选择`拷贝消息链接`，如下图所示：
-
-![image](../../img/guide_notes_copy_link.png)
-
----
-
-## links参数的文本内容具体写法
-
-如下图所示，即一行代表一个链接：
-
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_2.png)
-
----
-
-## 常见的links参数的文本内容的错误写法
-
-如下图所示：
-
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_3.png)
-
----
-
 ## 关于私密频道链接的下载行为
 
 - 要求当前所登录的`Telegram`账号，在这个私密频道中，否则会报错无法下载。
