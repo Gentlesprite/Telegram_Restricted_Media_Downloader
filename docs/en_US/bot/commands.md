@@ -290,9 +290,7 @@ Send `/listen_info` to the bot to view the **listen information** currently crea
 
 ## /upload
 
-!!! note "Note"
-    `Telegram` sets **explicit limits** on the size of a **single uploaded file**:
-
+!!! warning "Telegram upload file size limit"
     - **Free users**: the maximum size of a **single file** is `2000 MiB` (about 2 GB).
     - **Premium users (Telegram Premium)**: the maximum size of a **single file** is `4000 MiB` (about 4 GB).
 
@@ -378,7 +376,7 @@ _The two commands above are functionally equivalent. `TRMD` automatically detect
 
 ## /download_chat
 
-!!! note "Note"
+!!! tip "Tip"
     This command supports downloading conversations whose specific request links cannot be copied.
 
 `/download_chat` downloads a specified channel. Unlike `/download`, `/download_chat` supports custom content filtering through the inline keyboard sent by the bot.
