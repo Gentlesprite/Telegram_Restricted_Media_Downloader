@@ -7,6 +7,8 @@ docs_dir: docs
 site_dir: site
 extra_css:
   - stylesheets/extra.css
+extra_javascript:
+  - javascripts/external_links.js
 extra:
   alternate:
     - name: English
