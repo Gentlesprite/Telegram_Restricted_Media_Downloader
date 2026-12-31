@@ -2,9 +2,9 @@
 
 ### 链接获取方法
 
-对想要保存的媒体文件点击**鼠标右键**然后选择**复制消息直链**，如下图所示：
+对想要保存的媒体文件点击**鼠标右键**然后选择`拷贝消息链接`，如下图所示：
 
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_1.png)
+![image](../../img/guide_notes_copy_link.png)
 
 ---
 

@@ -2,9 +2,9 @@
 
 ### How to get a link
 
-Right-click the media file you want to save and select **Copy message link**, as shown below:
+Right-click the media file you want to save and select `Copy Message Link`, as shown below:
 
-![image](https://raw.githubusercontent.com/Gentlesprite/Telegram_Restricted_Media_Downloader/main/res/2_4_1.png)
+![image](../../img/guide_notes_copy_link.png)
 
 ---
 
