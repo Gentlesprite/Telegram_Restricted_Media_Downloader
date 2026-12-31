@@ -1,8 +1,6 @@
 # Q&A
 
----
-
-#### **[Issue 1] ✦ Account forcibly logged out of all devices**
+## **[Issue 1] Account forcibly logged out of all devices**
 **🚨 Cause**
 
 - The old client (pyrogram) was deprecated by Telegram, triggering a forced logout.
@@ -16,7 +14,7 @@
 
 ---
 
-#### **[Issue 2] ✦ Error `[401 SESSION_REVOKED]`**
+## **[Issue 2] Error `[401 SESSION_REVOKED]`**
 **🚨 Cause**
 
 - The login session is invalid (e.g. the user terminated all sessions).
@@ -29,7 +27,7 @@
 
 ---
 
-#### **[Issue 3] ✦ Error `database is locked`**
+## **[Issue 3] Error `database is locked`**
 **🚨 Cause**
 
 - Multiple instances are running and a finished instance was not closed, causing a process conflict.
@@ -40,7 +38,7 @@
 
 ---
 
-#### **[Issue 4] ✦ Error `[16] The msg_id is too low` or `[17] The msg_id is too high`, or no response for a long time after configuration is complete**
+## **[Issue 4] Error `[16] The msg_id is too low` or `[17] The msg_id is too high`, or no response for a long time after configuration is complete**
 **🚨 Cause**
 
 - System time is not synchronized, causing abnormal message IDs.
@@ -57,7 +55,7 @@
 
 ---
 
-#### **[Issue 5] ✦ Error `expected str, bytes or os.PathLike object, not NoneType`**
+## **[Issue 5] Error `expected str, bytes or os.PathLike object, not NoneType`**
 **🚨 Cause**
 
 - The video file has no title, causing the download to fail.
@@ -70,7 +68,7 @@
 
 ---
 
-#### **[Issue 6] ✦ Error `FileNotFoundError`**
+## **[Issue 6] Error `FileNotFoundError`**
 **🚨 Cause**
 
 - An internal bug caused a download error.
@@ -81,7 +79,7 @@
 
 ---
 
-#### **[Issue 7] ✦ Repeated configuration file prompts**
+## **[Issue 7] Repeated configuration file prompts**
 **🚨 Cause**
 
 - A bug in the configuration file detection logic.
@@ -92,7 +90,7 @@
 
 ---
 
-#### **[Issue 8] ✦ Error `The API key is required for new authorizations`**
+## **[Issue 8] Error `The API key is required for new authorizations`**
 **🚨 Cause**
 
 - Network timeout or proxy issue (not a software defect).
@@ -103,7 +101,7 @@
 
 ---
 
-#### **[Issue 9] ✦ Multi-task downloading not working**
+## **[Issue 9] Multi-task downloading not working**
 **🚨 Cause**
 
 - Old versions do not support multi-task downloading.
@@ -114,7 +112,7 @@
 
 ---
 
-#### **[Issue 10] ✦ Progress bar forced to wrap**
+## **[Issue 10] Progress bar forced to wrap**
 **🚨 Cause**
 
 - It is only a display issue and does not download the media twice. The software originally did not truncate long file names, so an overly long name forces the progress bar to wrap.
@@ -125,7 +123,7 @@
 
 ---
 
-#### **[Issue 11] ✦ Links like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111` (topic channel media) cannot be downloaded**
+## **[Issue 11] Links like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111` (topic channel media) cannot be downloaded**
 **🚨 Cause**
 
 - **Old versions** do not support downloading **topic** channels like `https://t.me/xxx/xxx/111` or `https://t.me/c/xxxxxxxxxx/xxx/111`.
@@ -136,7 +134,7 @@
 
 ---
 
-#### **[Issue 12] ✦ Private `/c` links cannot be downloaded, including private `/c` links of topic channels**
+## **[Issue 12] Private `/c` links cannot be downloaded, including private `/c` links of topic channels**
 **🚨 Cause**
 
 - `v1.4.6` had a `/c` private link parsing error for **normal channels**, and `v1.4.7` had one for **topic channels**. Check first whether you are using `v1.4.6` or `v1.4.7`.
@@ -149,7 +147,7 @@
 
 ---
 
-#### **[Issue 13] ✦ Bot `/forward` forwarding failures**
+## **[Issue 13] Bot `/forward` forwarding failures**
 **🔍 Summary**
 
 - Forwarding requires version `≥v1.5.1`.
@@ -163,7 +161,7 @@
     - This can be changed via `[Help page]` -> `[Settings]` -> `[Upload settings]` (**takes effect after re-registering or deregistering listen-and-forward**).
 
 ---
-#### **[Issue 14] ✦ ERROR: "0" `KeyError: 0` or `pyrogram.connection.connection.connect:68 - Unable to connect due to network issues:Connection timed out` or ERROR rich:run:1504 - error on login, reason: ""**
+## **[Issue 14] ERROR: "0" `KeyError: 0` or `pyrogram.connection.connection.connect:68 - Unable to connect due to network issues:Connection timed out` or ERROR rich:run:1504 - error on login, reason: ""**
 **🚨 Cause**
 
 - The **proxy configured in the software** may be wrong, and whether the `VPN` software **allows** the configured proxy port (most likely cause).
@@ -190,7 +188,7 @@
 - Since `≥v1.5.3` a caption prompt has been added when this type of error occurs.
 
 ---
-#### **[Issue 15] ✦ Wrong counts printed in the link statistics table (comment link statistics fixed in `≥v1.5.9`)**
+## **[Issue 15] Wrong counts printed in the link statistics table (comment link statistics fixed in `≥v1.5.9`)**
 **🚨 Cause**
 
 **Note**: Due to an early design flaw, the **link statistics table** was added later:
@@ -201,7 +199,7 @@
 
 ---
 
-#### **[Issue 16] ✦ Bot commands report errors after a correct channel link is sent**
+## **[Issue 16] Bot commands report errors after a correct channel link is sent**
 **🚨 Cause**
 
 - Versions before `v1.6.8` had a link parsing design flaw and consistently reported errors.
