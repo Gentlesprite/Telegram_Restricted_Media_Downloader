@@ -1,6 +1,6 @@
 # Run from source
 
-!!! tip
+!!! tip "Tip"
     **It is recommended** to use `Python==3.13.2` as the environment for this project, to avoid runtime errors caused by other `Python` versions.
 
 ## For Windows users

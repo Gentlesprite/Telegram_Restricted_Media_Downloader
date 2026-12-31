@@ -1,6 +1,6 @@
 # Build
 
-!!! tip
+!!! tip "Tip"
     It is **recommended** to use `Python==3.13.2` as the environment for this project, and to use a **virtual environment** to **avoid** adding unnecessary libraries, thereby **reducing** the output file size.
 
 !!! warning "Build instructions for Windows"

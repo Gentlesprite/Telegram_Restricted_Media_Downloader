@@ -1,6 +1,6 @@
 # Apply for a Bot Token
 
-!!! tip
+!!! tip "Tip"
     Using the bot unlocks more `TRMD` features, including but not limited to: batch download, message forwarding, file upload, and real-time monitoring.
 
 
