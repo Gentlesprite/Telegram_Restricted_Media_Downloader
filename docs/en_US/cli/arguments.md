@@ -364,3 +364,5 @@ This parameter is used to show version information.
     ```bash
     ./TRMD --language en_US
     ```
+
+---
