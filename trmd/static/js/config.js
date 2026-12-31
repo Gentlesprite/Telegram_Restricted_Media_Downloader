@@ -88,10 +88,10 @@ function wzBuildPrefixTable() {
     var table = document.getElementById('prefixTable');
     var rows = [
         ['%CHAT_ID%', 'Filled with the actual chat ID as the specified path.'],
-        ['%CHAT_NAME%', 'Filled with the actual chat name as the specified path (≥v1.9.6).'],
+        ['%CHAT_NAME%', 'Filled with the actual chat name as the specified path.'],
         ['%MIME_TYPE%', 'Filled with the actual file type as the specified path.'],
-        ['%MESSAGE_ID%', 'Filled with the actual message ID as the specified path (≥v2.1.1); a media group uses the min-max range of member IDs (for example 123-129).'],
-        ['%MESSAGE_ID_WITH_ENTITIES%', 'Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk (≥v2.1.1).']
+        ['%MESSAGE_ID%', 'Filled with the actual message ID as the specified path; a media group uses the min-max range of member IDs (for example 123-129).'],
+        ['%MESSAGE_ID_WITH_ENTITIES%', 'Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk.']
     ];
     var html = '<thead><tr><th>' + _('Wildcard') + '</th><th>' + _('Meaning') + '</th></tr></thead><tbody>';
     for (var i = 0; i < rows.length; i++) {

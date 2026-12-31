@@ -2741,17 +2741,17 @@ msgstr "意义"
 msgid "Filled with the actual chat ID as the specified path."
 msgstr "以实际频道ID作为指定路径填充。"
 
-msgid "Filled with the actual chat name as the specified path (≥v1.9.6)."
-msgstr "以实际频道名作为指定路径填充（≥v1.9.6）。"
+msgid "Filled with the actual chat name as the specified path."
+msgstr "以实际频道名作为指定路径填充。"
 
 msgid "Filled with the actual file type as the specified path."
 msgstr "以实际文件类型作为指定路径填充。"
 
-msgid "Filled with the actual message ID as the specified path (≥v2.1.1); a media group uses the min-max range of member IDs (for example 123-129)."
-msgstr "以实际消息ID作为指定路径填充（≥v2.1.1）；媒体组使用成员ID最小-最大区间（如123-129）。"
+msgid "Filled with the actual message ID as the specified path; a media group uses the min-max range of member IDs (for example 123-129)."
+msgstr "以实际消息ID作为指定路径填充；媒体组使用成员ID最小-最大区间（如123-129）。"
 
-msgid "Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk (≥v2.1.1)."
-msgstr "同%MESSAGE_ID%填充规则，并额外将消息文本与格式化实体序列化为json文件（{区间或ID}_entities.json）落盘（≥v2.1.1）。"
+msgid "Same filling rule as %MESSAGE_ID%, and additionally serializes the message text and formatting entities into a json file ({range or ID}_entities.json) saved to disk."
+msgstr "同%MESSAGE_ID%填充规则，并额外将消息文本与格式化实体序列化为json文件（{区间或ID}_entities.json）落盘。"
 
 msgid "Save and continue"
 msgstr "保存并继续"
