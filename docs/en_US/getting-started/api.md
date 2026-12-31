@@ -42,8 +42,9 @@ After a successful application, your `api_id` and `api_hash` are displayed. Save
 
 `Telegram API` successfully applied for:
 
+!!! danger "Keep your credentials safe"
+    _*Never share it with anyone._
+
 | API ID | API Hash |
 | --- | --- |
 | `21722171` | `6dc06adcb5961d617c347d776d2ec76` |
-
-_*Never share it with anyone._
