@@ -19,11 +19,15 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 | `API ID` | The `api_id` obtained from [Telegram API](api.md). |
 | `API Hash` | The `api_hash` obtained from [Telegram API](api.md). |
 
+---
+
 ### Bot Token
 
 | Parameter | Description |
 | --- | --- |
 | `Bot Token` | Optional; see [Apply for a Bot Token](../bot/bot_token.md) to obtain one if you need the bot feature. |
+
+---
 
 ### Links
 
@@ -39,6 +43,8 @@ Write the copied message links into the `.txt` file line by line, as shown below
 
 ![image](../../img/getting_started_usage_links_write.png)
 
+---
+
 ### Directory
 
 | Parameter | Description |
@@ -47,12 +53,16 @@ Write the copied message links into the `.txt` file line by line, as shown below
 | Session directory | Where sessions are saved; optional. |
 | Temp directory | Where temporary files are saved; optional. |
 
+---
+
 ### Max tasks
 
 | Parameter | Description |
 | --- | --- |
 | Download | Maximum concurrent download tasks, default `3` (`1`–`10`). |
 | Upload | Maximum concurrent upload tasks, default `3` (`1`–`10`). |
+
+---
 
 ### Max retries
 
@@ -61,11 +71,15 @@ Write the copied message links into the `.txt` file line by line, as shown below
 | Download | Retry count for failed downloads, default `5`. |
 | Upload | Retry count for failed uploads, default `3`. |
 
+---
+
 ### Download type
 
 | Parameter | Description |
 | --- | --- |
 | Download type | Media types to download; select as needed (Video, Photo, Document, Audio, Voice, Animation, Video note, Live photo). |
+
+---
 
 ### Shutdown
 
@@ -73,12 +87,16 @@ Write the copied message links into the `.txt` file line by line, as shown below
 | --- | --- |
 | Automatic shutdown on exit | Shut down on exit when checked; only applies on exit while the bot is running. |
 
+---
+
 ### Proxy
 
 | Parameter | Description |
 | --- | --- |
 | Enable proxy | Toggle whether to enable the proxy. |
 | Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
+
+---
 
 ## Log in
 
