@@ -54,7 +54,7 @@ This project is open source under the `GNU GPL-3.0` license.
 
 **All use of this software and its consequences are the sole responsibility of the user**. The developer is not responsible for any use or its consequences.
 
-------
+---
 
 *This project is provided "as is", without any express or implied warranty.*
 
