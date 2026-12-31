@@ -51,17 +51,17 @@ temp_directory: F:\directory\temp\where\you\save
 | `api_hash`          | The `api_hash` you applied for (Telegram API credential).                                                                                                                                                                                      |
 | `api_id`            | The `api_id` you applied for (Telegram API credential, must be quoted).                                                                                                                                                                        |
 | `bot_token`         | Bot token (optional). Without it, the bot feature is unavailable. You can apply for one for free at [BotFather](https://t.me/BotFather).                                                                                                       |
-| `download_type`     | Media types to download. See the table of media types supported by the `download_type` parameter.                                                                                                                                              |
+| `download_type`     | Media types to download. See [media types supported by the `download_type` parameter](#media_types_supported_by_the_download_type_parameter).                                                                                                                                              |
 | `is_shutdown`       | Whether to shut down automatically on exit. Supports `true` and `false`.                                                                                                                                                                       |
 | `links`             | Path to the text file of links (one link per line, no quotes, prepared before running).                                                                                                                                                        |
 | `max_retries`       | Task retry counts, including `download` (download task retries) and `upload` (upload task retries).                                                                                                                                            |
 | `max_tasks`         | Maximum number of concurrent tasks, including `download` and `upload`.                                                                                                                                                                         |
-| `proxy`             | Proxy configuration. See the `proxy` parameter configuration table for sub-fields. When not using a proxy, set `enable_proxy` to `false` (note that a space must be kept after each colon in key-value pairs, otherwise `YAML` parsing fails). |
+| `proxy`             | Proxy configuration. See [`proxy` parameter configuration](#proxy_parameter_configuration) for sub-fields. When not using a proxy, set `enable_proxy` to `false` (note that a space must be kept after each colon in key-value pairs, otherwise `YAML` parsing fails). |
 | `save_directory`    | Directory where downloaded media is saved (wildcards supported).                                                                                                                                                                               |
 | `session_directory` | Directory where sessions are saved (wildcards supported).                                                                                                                                                                                      |
 | `temp_directory`    | Directory where temporary files are saved (wildcards supported).                                                                                                                                                                               |
 
-### Media types supported by the `download_type` parameter
+### Media types supported by the `download_type` parameter {#media_types_supported_by_the_download_type_parameter}
 
 | Download type | Description |
 | --------------- |----------------------------|
@@ -74,7 +74,7 @@ temp_directory: F:\directory\temp\where\you\save
 | `video_note` | Video note. |
 | `live_photo` | Live photo (treated as `photo` when unspecified and `photo` is present). |
 
-### `proxy` parameter configuration
+### `proxy` parameter configuration {#proxy_parameter_configuration}
 
 | Configuration | Description |
 | ------------ | ------------------------------------------ |
@@ -87,7 +87,7 @@ temp_directory: F:\directory\temp\where\you\save
 
 ---
 
-## Wildcard description
+## Wildcard description {#wildcard_description}
 
 !!! note
     Wildcards allow storage paths to be generated dynamically. `TRMD` automatically replaces wildcards with the corresponding actual values when downloading, enabling automatic classified storage by rules.

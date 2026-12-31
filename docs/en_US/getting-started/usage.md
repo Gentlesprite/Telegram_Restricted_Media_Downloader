@@ -49,7 +49,7 @@ Write the copied message links into the `.txt` file line by line, as shown below
 
 | Parameter | Description |
 | --- | --- |
-| Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard-description). |
+| Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard_description). |
 | Session directory | Where sessions are saved (optional). |
 | Temp directory | Where temporary files are saved (optional). |
 
