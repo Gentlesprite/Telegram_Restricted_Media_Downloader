@@ -8,7 +8,7 @@
 
 Visit the website: [https://t.me/BotFather](https://t.me/BotFather). Opening it will **prompt** you to switch to `Telegram`, as shown below:
 
-![image](../../img/bot_token_prompt.png)
+![image](../../img/getting_started_bot_token_prompt.png)
 
 *_If it cannot switch, make sure Telegram is installed_.
 
@@ -16,25 +16,25 @@ Visit the website: [https://t.me/BotFather](https://t.me/BotFather). Opening it 
 
 **Click Start**, as shown below:
 
-![image](../../img/bot_token_start.png)
+![image](../../img/getting_started_bot_token_start.png)
 
 ## Create the bot
 
 Type `/newbot` in the current **chat box** and press Enter, until it replies `"Alright, a new bot. How are we going to call it? Please choose a name for your bot."`, prompting you to give the bot a name, as shown below:
 
-![image](../../img/bot_token_newbot.png)
+![image](../../img/getting_started_bot_token_newbot.png)
 
 ## Set the display name
 
 The display name is not the unique identifier and can be set freely, as shown below:
 
-![image](../../img/bot_token_display_name.png)
+![image](../../img/getting_started_bot_token_display_name.png)
 
 ## Set the unique name
 
 Set the bot's **unique name**. The string must end with `bot`, for example: `trmd_bot` or `trmdbot`. If the name is already taken, you need to set a different one. For example, if you set it to `trmd_bot` but someone else has already used it, it will prompt `"Sorry, this username is already taken. Please try something different."`, meaning it is already in use and you need to set a **unique** one.
 
-![image](../../img/bot_token_username_taken.png)
+![image](../../img/getting_started_bot_token_username_taken.png)
 
 _*If the result is as shown in the **image above**, the name is **duplicated** and you need to **set a new one**._
 
@@ -42,7 +42,7 @@ _*If the result is as shown in the **image above**, the name is **duplicated** a
 
 Continue until it prompts `"Done! Congratulations on your new bot. . ."`, as shown below:
 
-![image](../../img/bot_token_done.png)
+![image](../../img/getting_started_bot_token_done.png)
 
 `Bot Token` successfully applied for:
 

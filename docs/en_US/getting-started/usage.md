@@ -25,7 +25,7 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 
 | Parameter | Description |
 | --- | --- |
-| `Bot Token` | Optional; see [Apply for a Bot Token](../bot/bot_token.md) to obtain one if you need the bot feature. |
+| `Bot Token` | The `bot_token` obtained from [Apply for a Bot Token](bot_token.md) (optional). |
 
 ---
 
@@ -50,8 +50,8 @@ Write the copied message links into the `.txt` file line by line, as shown below
 | Parameter | Description |
 | --- | --- |
 | Save directory | Where downloaded media is saved; supports wildcards, see [Wildcard description](../configuration/user.md#wildcard-description). |
-| Session directory | Where sessions are saved; optional. |
-| Temp directory | Where temporary files are saved; optional. |
+| Session directory | Where sessions are saved (optional). |
+| Temp directory | Where temporary files are saved (optional). |
 
 ---
 
@@ -95,6 +95,8 @@ Write the copied message links into the `.txt` file line by line, as shown below
 | --- | --- |
 | Enable proxy | Toggle whether to enable the proxy. |
 | Proxy source | `System` or `Manual`; click `Detect system proxy` to fill in automatically. |
+
+_*Whether to enable the proxy is optional._
 
 ---
 

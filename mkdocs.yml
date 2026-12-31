@@ -99,7 +99,7 @@ nav:
   - 介绍: index.md
   - 入门:
       - 申请电报API: getting-started/api.md
-      - 申请Bot Token: bot/bot_token.md
+      - 申请Bot Token: getting-started/bot_token.md
       - 下载地址: getting-started/installation.md
       - 首次使用: getting-started/usage.md
   - 机器人:
