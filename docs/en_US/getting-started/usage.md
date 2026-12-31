@@ -1,4 +1,4 @@
-# Usage
+# First use
 
 ## Run
 
