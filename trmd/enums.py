@@ -282,8 +282,6 @@ class WaitingKind:
 
 
 class Issues:
-    PROXY_CONFIG_TIP = _(
-        '🛡️ [#79FCD4]Proxy setup guide[/#79FCD4] [#FF79D4]Visit:[/#FF79D4]\n🌐 [link=https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason]https://gentlesprite.github.io/Telegram_Restricted_Media_Downloader/guide/Q%26A/#issue-14-error-0-keyerror-0-or-pyrogramconnectionconnectionconnect68-unable-to-connect-due-to-network-issuesconnection-timed-out-or-error-richrun1504-error-on-login-reason[/link]')
     DOCKER_HOST_IP_TIP = _(
         '🐳 In a Docker environment, the IP in the link is the container IP, not the host IP. Please access it using the host IP and port.')
     MULTI_SESSION_TIP = _(
