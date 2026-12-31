@@ -346,7 +346,7 @@ When the **second parameter** is a **file path**, it automatically switches to `
 /upload C:\files\video.mp4 https://t.me/test
 ```
 
-_The two commands above are functionally equivalent. The system automatically detects the file type and applies the corresponding upload strategy._
+_The two commands above are functionally equivalent. `TRMD` automatically detects the file type and applies the corresponding upload strategy._
 
 **Version change notes**:
 

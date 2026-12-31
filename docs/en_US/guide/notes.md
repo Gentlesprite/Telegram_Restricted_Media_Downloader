@@ -46,7 +46,7 @@ As shown below:
 #### Solution
 
 - **`≥v2.0.8` automatically handles resource competition caused by duplicate links.**
-- **Submit only one complete link** (for example, the version with `?comment`). The system automatically handles the **original content and the comment section**, so there is no need to also submit the parameter-free version.
+- **Submit only one complete link** (for example, the version with `?comment`). `TRMD` automatically handles the **original content and the comment section**, so there is no need to also submit the parameter-free version.
 - **Avoid submitting the same resource more than once**. Make the `t.me/c/<channel>/<message_ID>` part of each link unique to prevent redundant tasks.
 - Since these links have exactly the same **channel name** and **message ID**, they actually point to **different forms of the same resource**.
 - However, note the functional differences of the following parameters:
@@ -135,7 +135,7 @@ As shown in the table below:
 
 #### Overview of feature changes
 
-Since version `≥v1.5.8`, when a link contains `?single` or `?single&comment`, the system enables **single-file download mode**. This mode is designed and optimized for the following scenarios:
+Since version `≥v1.5.8`, when a link contains `?single` or `?single&comment`, `TRMD` enables **single-file download mode**. This mode is designed and optimized for the following scenarios:
 
 - Solving the **duplicate download problem** in `/listen_download` when listening to files sent together since version `≥1.5.8`.
 - When the user only needs to extract a **specific single file** from a media group sent together.
