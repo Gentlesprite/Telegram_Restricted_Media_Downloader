@@ -22,7 +22,7 @@ title: Introduction
     **Paid customization, paid remote setup, tutoring, and Q&A are accepted.**
 
 
-!!! warning
+!!! warning "Help and support"
     This project has no obligation to solve your problems.  
     If you **encounter a problem with no solution found**:  
     [Contact the author](https://t.me/Gentlesprite) for **paid** support.  
