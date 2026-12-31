@@ -24,13 +24,13 @@ Enter the received verification code in the `Confirmation code` field, then clic
 
 ## Open API development tools
 
-Click `API development tools` (or `Development Tools`), as shown below:
+Click `Development Tools`, as shown below:
 
 ![image](../../img/getting_started_api_tools.png)
 
 ## Create the application
 
-Fill in the application information as prompted, then click `Create application`, as shown below:
+Fill in the application information as prompted, as shown below:
 
 ![image](../../img/getting_started_api_form.png)
 

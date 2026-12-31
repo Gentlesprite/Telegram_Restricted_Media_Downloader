@@ -24,13 +24,13 @@
 
 ## 打开API开发工具
 
-点击`API development tools`（或`Development Tools`），如图所示：
+点击`Development Tools`，如图所示：
 
 ![image](../../img/getting_started_api_tools.png)
 
 ## 创建应用
 
-按提示填写应用信息，然后点击`Create application`，如图所示：
+按提示填写应用信息，如图所示：
 
 ![image](../../img/getting_started_api_form.png)
 
