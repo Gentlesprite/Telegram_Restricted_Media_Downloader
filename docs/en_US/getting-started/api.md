@@ -1,6 +1,6 @@
 # Telegram API
 
-!!! warning
+!!! warning "Telegram API application notes"
     **Applying for a Telegram API requires a very clean IP. If you cannot apply:  
     You can directly use the `Telegram API` provided in the description of the [YouTube video tutorial](https://www.youtube.com/watch?v=ucwKJu-MrBw) or the [Bilibili video](https://www.bilibili.com/video/BV1hyHJ68EcQ), then skip `Apply for Telegram API`.**
 
