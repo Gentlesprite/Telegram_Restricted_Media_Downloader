@@ -4,7 +4,7 @@
     **申请电报API对IP纯净度要求极高，针对无法申请的情况：  
     可直接使用[YouTube视频教程](https://www.youtube.com/watch?v=ucwKJu-MrBw)或[B站视频](https://www.bilibili.com/video/BV1hyHJ68EcQ)简介下提供的`电报API`，随后`申请电报API`可省略。**
 
-## 访问my.telegram.org
+## 访问Telegram官网
 
 访问网站：[https://my.telegram.org/auth](https://my.telegram.org/auth)，填写**绑定`Telegram`的手机号**（需带地区代码，例如`+8615000000000`），然后点击`Next`，如图所示：
 

@@ -4,7 +4,7 @@
     **Applying for a Telegram API requires a very clean IP. If you cannot apply:  
     You can directly use the `Telegram API` provided in the description of the [YouTube video tutorial](https://www.youtube.com/watch?v=ucwKJu-MrBw) or the [Bilibili video](https://www.bilibili.com/video/BV1hyHJ68EcQ), then skip `Apply for Telegram API`.**
 
-## Visit my.telegram.org
+## Access the Telegram website
 
 Go to the website: [https://my.telegram.org/auth](https://my.telegram.org/auth), enter the **phone number bound to your `Telegram` account** (with the region code, for example `+12223334455`), then click `Next`, as shown below:
 
