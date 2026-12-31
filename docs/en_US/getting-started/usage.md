@@ -23,6 +23,10 @@ On first run, the `Setup Guide` opens. Fill in the parameters as prompted and sa
 
 ### Bot Token
 
+!!! warning "Exit behavior"
+    - With no `Bot Token` filled in, `TRMD` will exit immediately after the media in the links finishes downloading.
+    - With a `Bot Token` filled in, `TRMD` will keep running after the media in the links finishes downloading, with the bot always standing by.
+
 | Parameter | Description |
 | --- | --- |
 | `Bot Token` | The `bot_token` obtained from [Apply for a Bot Token](bot_token.md) (optional). |
