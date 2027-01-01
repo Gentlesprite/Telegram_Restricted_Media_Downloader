@@ -106,25 +106,25 @@ temp_directory: F:\directory\temp\where\you\save
 
 Example 1:
 
-```bash
+```text
 F:\directory\media\%CHAT_ID%
 ```
 
 Example 2:
 
-```bash
+```text
 F:\directory\media\%CHAT_NAME%
 ```
 
 Example 3:
 
-```bash
+```text
 F:\directory\media\%MIME_TYPE%
 ```
 
 Example 4:
 
-```bash
+```text
 F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
 ```
 

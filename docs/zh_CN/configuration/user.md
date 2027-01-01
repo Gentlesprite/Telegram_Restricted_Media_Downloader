@@ -106,25 +106,25 @@ temp_directory: F:\directory\temp\where\you\save
 
 用法示例1：
 
-```bash
+```text
 F:\directory\media\%CHAT_ID%
 ```
 
 用法示例2：
 
-```bash
+```text
 F:\directory\media\%CHAT_NAME%
 ```
 
 用法示例3：
 
-```bash
+```text
 F:\directory\media\%MIME_TYPE%
 ```
 
 用法示例4：
 
-```bash
+```text
 F:\directory\media\%CHAT_NAME%\%CHAT_ID%\%MIME_TYPE%
 ```
 
