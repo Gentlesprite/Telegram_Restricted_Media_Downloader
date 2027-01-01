@@ -2917,8 +2917,11 @@ async function tgPoll() {
             if (state.phase === 'unavailable' && !tgBusy) {
                 tgConfigApplied = false;  // 只自动重连一次,过渡窗口结束仍失败才恢复连接失败页。
                 tgRetryLogin();
-            } else if (state.phase === 'required') {
-                tgConfigApplied = false;  // 落回required说明已离开连接失败态,丢弃未消费的自动重连标记避免日后补放。
+            } else if (state.phase === 'required' && !state.attempt && !tgBusy) {
+                tgConfigApplied = false;  // 应用返回立即消费标记避免残留补放;即使仍处网络失败态也重连一次,这是用户主动应用配置的明确意图。
+                if (tgEffectiveMode(state) === 'qr') {
+                    tgAct({action: 'start', method: 'qr'});
+                }
             }
         }
         var view = tgViewState(state);
@@ -2931,7 +2934,10 @@ async function tgPoll() {
         tgTick();
         if (view.phase === 'required' && !view.attempt && tgAutoPending && !tgBusy) {
             tgAutoPending = false;
-            tgAct({action: 'start', method: 'qr'});
+            // 网络失败态不自动出码,停留失败页由用户选择重新连接或修改配置,避免取消/刷新返回时无意义重试。
+            if (!tgNetworkFailed(view)) {
+                tgAct({action: 'start', method: 'qr'});
+            }
         }
     } catch (e) {
         // 网络抖动时保留当前界面,由下一轮轮询恢复。
