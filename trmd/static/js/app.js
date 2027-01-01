@@ -2680,11 +2680,20 @@ function tgHtmlQr(state) {
     if (state.qrSvg) {
         return '<div class="tg-qr-code" role="img" aria-label="' + tgEsc(_('Log in with QR code')) + '">' + state.qrSvg + '</div>';
     }
-    var message = state.error === 'flood_wait' ? _('Too many requests, please wait.') : _('Generating QR code');
-    if (tgStartedAt && Date.now() - tgStartedAt > 15000) {
+    // 二维码占位:生成中为方块矩阵蓝色脉冲;网络不可用失败态为方块压暗静止并浮现警告三角,明确区分两种状态。
+    var failed = tgNetworkFailed(state);
+    var dots = '';
+    for (var i = 0; i < 9; i++) {
+        dots += failed ? '<span></span>' : '<span style="animation-delay:' + (i * .12).toFixed(2) + 's"></span>';
+    }
+    var message = failed
+        ? _('QR code generation failed')
+        : (state.error === 'flood_wait' ? _('Too many requests, please wait.') : _('Generating QR code'));
+    if (!failed && tgStartedAt && Date.now() - tgStartedAt > 15000) {
         message = _('Taking longer than usual');
     }
-    return '<div class="tg-qr-code"><div class="tg-qr-pending"><span class="tg-qr-spin"></span><span>' + tgEsc(message) + '</span></div></div>';
+    var warn = failed ? '<span class="tg-qr-warn"><svg viewBox="0 0 30 30" fill="none"><path d="M15 3L27.5 25.5H2.5L15 3Z" fill="currentColor"/><line x1="15" y1="11" x2="15" y2="18.5" stroke="#16628f" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="21.8" r="1.7" fill="#16628f"/></svg></span>' : '';
+    return '<div class="tg-qr-code"><div class="tg-qr-pending' + (failed ? ' tg-qr-failed' : '') + '"><div class="tg-qr-dots">' + dots + warn + '</div><span>' + tgEsc(message) + '</span></div></div>';
 }
 
 function tgHtmlQrStage(state) {

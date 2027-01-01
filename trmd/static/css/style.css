@@ -2340,6 +2340,34 @@ body.resizing {
     fill: #101921;
 }
 
+/* 二维码占位共用方块矩阵:生成中依次明暗波动,呼应二维码像素语言。 */
+.tg-qr-pending .tg-qr-dots {
+    display: grid;
+    grid-template-columns: repeat(3, 11px);
+    gap: 5px;
+    position: relative;
+}
+
+.tg-qr-pending .tg-qr-dots span:not(.tg-qr-warn) {
+    width: 11px;
+    height: 11px;
+    border-radius: 2.5px;
+    background: var(--accent);
+    animation: tg-pixel 1.4s ease-in-out infinite;
+}
+
+@keyframes tg-pixel {
+    0%, 60%, 100% {
+        opacity: .15;
+        transform: scale(.82);
+    }
+
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 .tg-qr-pending {
     display: flex;
     flex-direction: column;
@@ -2350,18 +2378,44 @@ body.resizing {
     font-size: 13px;
 }
 
-.tg-qr-spin {
-    width: 28px;
-    height: 28px;
-    border: 2px solid rgba(153, 200, 255, .2);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: tg-spin .8s linear infinite;
+/* 生成失败态:方块矩阵半透静止,中央浮现主题蓝三角与深色感叹号明确表达失败。 */
+.tg-qr-failed .tg-qr-dots span:not(.tg-qr-warn) {
+    animation: none;
+    opacity: .4;
+    transform: scale(.85);
 }
 
-@keyframes tg-spin {
+.tg-qr-warn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    color: var(--accent);
+    pointer-events: none;
+    animation: tg-exclaim .3s ease-out both;
+}
+
+.tg-qr-warn svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tg-qr-warn svg path {
+    fill: currentColor;
+}
+
+@keyframes tg-exclaim {
+    from {
+        transform: scale(.4);
+        opacity: 0;
+    }
+
     to {
-        transform: rotate(360deg);
+        transform: scale(1);
+        opacity: 1;
     }
 }
 

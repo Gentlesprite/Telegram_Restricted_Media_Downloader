@@ -3065,6 +3065,9 @@ msgstr "无法连接Telegram"
 msgid "Check your network or proxy settings and try again."
 msgstr "请检查网络或代理配置后重试。"
 
+msgid "QR code generation failed"
+msgstr "二维码生成失败"
+
 msgid "Try again"
 msgstr "重新连接"
 
