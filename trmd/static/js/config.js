@@ -836,12 +836,6 @@ function wzAskConfirm(text) {
 
 async function wzSubmitRuntime() {
     var button = document.getElementById('configSubmit');
-    // 点击应用即视为要求重新连接,无论是否有实际改动都写入标记,回面板后自动触发一次重连并显示过渡态。
-    try {
-        sessionStorage.setItem('trmdConfigApplied', '1');
-    } catch (e) {
-        // 会话存储不可用时跳过标记,回面板后由看门狗周期重试兜底。
-    }
     // 表单相对初始基准无变化时直接回面板,不落盘也不热应用,避免无改动写入。
     if (WZ_INITIAL_SNAPSHOT !== null && wzSnapshot() === WZ_INITIAL_SNAPSHOT) {
         WZ_SKIP_UNLOAD = true;
@@ -906,11 +900,6 @@ async function wzSubmitRuntime() {
         // 保存成功后直接回面板,一次点击完成,不再停留在本页切换为关闭按钮。
         WZ_INITIAL_SNAPSHOT = wzSnapshot();
         WZ_SKIP_UNLOAD = true;
-        try {
-            sessionStorage.setItem('trmdConfigApplied', '1');
-        } catch (e) {
-            // 会话存储不可用时跳过标记,回面板后由看门狗周期重试兜底。
-        }
         window.location.replace('/#config_applied=1');
     } catch (e) {
         document.getElementById('configGlobal').textContent = _('Save failed. Please check your input and try again.');

@@ -4410,17 +4410,10 @@ document.addEventListener('visibilitychange', function () {
     }
 });
 
-try {
-    tgConfigApplied = sessionStorage.getItem('trmdConfigApplied') === '1';
-    sessionStorage.removeItem('trmdConfigApplied');
-} catch (e) {
-    tgConfigApplied = false;  // 会话存储不可用时按未保存过配置处理。
-}
-// 回到面板的URL标记与会话标记任一存在都启动过渡窗口,确保点应用后必然先显示检查中过渡态。
-if (tgConfigApplied || window.location.hash.indexOf('config_applied=1') !== -1) {
-    tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
-}
+// 回到面板的URL标记存在时启动过渡窗口并触发一次重连,确保点应用后必然先显示检查中过渡态。
 if (window.location.hash.indexOf('config_applied=1') !== -1) {
+    tgConfigApplied = true;
+    tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
     try {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch (e) {
