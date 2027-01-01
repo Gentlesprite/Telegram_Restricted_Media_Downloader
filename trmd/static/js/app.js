@@ -2698,7 +2698,7 @@ function tgHtmlQrStage(state) {
         + '</ol>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
         + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || wait > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
-        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
+        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch tg-auth-config" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
@@ -2713,7 +2713,7 @@ function tgHtmlPhoneStage(state) {
         + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
-        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
+        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch tg-auth-config" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>';
 }
 

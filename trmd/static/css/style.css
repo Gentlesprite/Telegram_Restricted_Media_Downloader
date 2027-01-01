@@ -2230,20 +2230,31 @@ body.resizing {
     font-size: 14px;
 }
 
+/* 登录按钮统一胶囊规格:蓝色主按钮与透明切换按钮共用同一套形状与宽度。 */
 .tg-auth-next,
 .tg-auth-switch {
-    width: 100%;
+    width: auto;
+    min-width: 240px;
+    max-width: 100%;
     min-height: 50px;
+    padding: 0 44px;
     border-radius: 28px;
     font-size: 15px;
     font-weight: 600;
 }
 
 .tg-auth-next {
+    margin-top: 22px;
     border: 1px solid var(--accent);
     background: var(--accent);
     color: #04201c;
     transition: background .14s ease, border-color .14s ease;
+}
+
+/* 表单组内的主按钮跟随输入框流式布局,不套用外置按钮组的上边距。 */
+.tg-auth-fields .tg-auth-next {
+    margin-top: 0;
+    align-self: center;
 }
 
 .tg-auth-next:enabled:hover {
@@ -2258,23 +2269,30 @@ body.resizing {
 }
 
 .tg-auth-switch {
-    margin-top: 12px;
+    margin-top: 14px;
     color: var(--accent);
     background: transparent;
     border: 0;
+}
+
+/* 修改配置按钮常驻悬停底色,仅作用于二维码与手机号登录页的该按钮。 */
+.tg-auth-config {
+    background: rgba(153, 200, 255, .12);
+    transition: background .14s ease;
 }
 
 .tg-auth-switch:enabled:hover {
     background: rgba(153, 200, 255, .12);
 }
 
+/* 悬停时底色加深,反馈方式与同类按钮的悬停变亮保持一致,不引入边框避免被框住的出戏感。 */
+.tg-auth-config:enabled:hover {
+    background: rgba(153, 200, 255, .2);
+}
+
 .tg-auth-switch:disabled {
     color: var(--muted);
     opacity: .6;
-}
-
-.tg-auth-qr .tg-auth-switch {
-    margin-top: 26px;
 }
 
 .tg-auth-hint {
