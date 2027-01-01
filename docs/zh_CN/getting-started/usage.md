@@ -118,3 +118,7 @@ _*是否开启代理可选项。_
 使用手机号登录：
 
 ![image](../../img/getting_started_usage_login_phone.png)
+
+在已填写`Bot Token`的情况下，登录成功后`TRMD`会通过机器人主动向登录账号发送启动提示（功能菜单），如下图所示：
+
+![image](../../img/getting_started_usage_login_bot_message.png)

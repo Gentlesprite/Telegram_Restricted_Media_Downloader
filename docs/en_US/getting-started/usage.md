@@ -118,3 +118,7 @@ Log in with a QR code:
 Log in with a phone number:
 
 ![image](../../img/getting_started_usage_login_phone.png)
+
+With a `Bot Token` filled in, after logging in `TRMD` proactively sends the logged-in account a startup message (function menu) via the bot, as shown below:
+
+![image](../../img/getting_started_usage_login_bot_message.png)
