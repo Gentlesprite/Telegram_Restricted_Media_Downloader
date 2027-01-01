@@ -2930,6 +2930,8 @@ async function tgPoll() {
                 tgConfigApplied = false;  // 应用返回立即消费标记避免残留补放;即使仍处网络失败态也重连一次,这是用户主动应用配置的明确意图。
                 if (tgEffectiveMode(state) === 'qr') {
                     tgAct({action: 'start', method: 'qr'});
+                } else {
+                    tgAct({action: 'mode', method: 'phone'});  // 手机号模式不能自动发码,以同方式切换清空网络失败横幅恢复就绪发码页。
                 }
             }
         }
