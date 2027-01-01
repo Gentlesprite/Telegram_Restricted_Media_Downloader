@@ -2622,8 +2622,10 @@ function tgChannelText(channel) {
     return _(map[channel] || 'Telegram app');
 }
 
+/* 手机号发码冷却仅作用于手机号模式,切到扫码页时不沿用该倒计时。 */
 function tgWaitSeconds(state) {
-    return Math.max(state.retryAfter || 0, state.phoneAfter || 0);
+    var wait = state.retryAfter || 0;
+    return tgEffectiveMode(state) === 'phone' ? Math.max(wait, state.phoneAfter || 0) : wait;
 }
 
 function tgEffectiveMode(state) {
