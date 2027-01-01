@@ -2628,6 +2628,11 @@ function tgWaitSeconds(state) {
     return tgEffectiveMode(state) === 'phone' ? Math.max(wait, state.phoneAfter || 0) : wait;
 }
 
+/* 判断登录阶段是否因网络不可用失败,用于提供修改配置入口。 */
+function tgNetworkFailed(state) {
+    return state.error === 'network_error' || state.error === 'login_timeout';
+}
+
 function tgEffectiveMode(state) {
     if (tgSwitchTarget) {
         return tgSwitchTarget;
@@ -2693,6 +2698,7 @@ function tgHtmlQrStage(state) {
         + '</ol>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
         + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || wait > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
+        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone">' + tgEsc(_('Log in with phone number')) + '</button>';
 }
 
@@ -2707,6 +2713,7 @@ function tgHtmlPhoneStage(state) {
         + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
+        + (tgNetworkFailed(state) ? '<button class="tg-auth-switch" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>';
 }
 
@@ -2906,9 +2913,13 @@ async function tgPoll() {
             location.reload();
             return;
         }
-        if (tgConfigApplied && state.phase === 'unavailable' && !tgBusy) {
-            tgConfigApplied = false;  // 只自动重连一次,过渡窗口结束仍失败才恢复连接失败页。
-            tgRetryLogin();
+        if (tgConfigApplied) {
+            if (state.phase === 'unavailable' && !tgBusy) {
+                tgConfigApplied = false;  // 只自动重连一次,过渡窗口结束仍失败才恢复连接失败页。
+                tgRetryLogin();
+            } else if (state.phase === 'required') {
+                tgConfigApplied = false;  // 落回required说明已离开连接失败态,丢弃未消费的自动重连标记避免日后补放。
+            }
         }
         var view = tgViewState(state);
         // 一次性首屏自动出码意图:见到非required/已有attempt/非qr方式即消费,防止旁观端之后抢跑新二维码;
