@@ -882,16 +882,16 @@ class WebSession:
             for item, exp in sessions.items()
             if isinstance(item, str) and item and exp and float(exp) > now
         }
-        tmp_path: str = f'{TRMD_WEB_SESSIONS}.tmp'
+        temp_path: str = f'{TRMD_WEB_SESSIONS}.temp'
         try:
-            with open(file=tmp_path, mode='w', encoding='UTF-8') as f:
+            with open(file=temp_path, mode='w', encoding='UTF-8') as f:
                 json.dump({'token': token, 'sessions': persistent}, f)
-            os.replace(tmp_path, TRMD_WEB_SESSIONS)
+            os.replace(temp_path, TRMD_WEB_SESSIONS)
         except OSError as e:
             log.warning(_('Failed to save the web panel token due to "{error}"').format(error=e))
             try:
-                if os.path.isfile(tmp_path):
-                    os.remove(tmp_path)
+                if os.path.isfile(temp_path):
+                    os.remove(temp_path)
             except OSError:
                 pass
 
