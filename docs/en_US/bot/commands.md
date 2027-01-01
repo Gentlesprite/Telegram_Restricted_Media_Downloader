@@ -388,7 +388,7 @@ After using this command, you need to **operate the inline keyboard in the bot's
 |  Filter method  |  Default value  |
 | :--------: |:------------------------------------------------:|
 |  Date range  |  `Send date of the first message` ~ `send date of the last message`  |
-|  File type  | `Video`, `photo`, `document`, `audio`, `voice`, `animation (GIF)`, `video note`, `live photo` |
+|  File type  | `Video`, `Photo`, `Document`, `Audio`, `Voice`, `Animation (GIF)`, `Video note`, `Live photo` |
 | Matching keyword |                     &ndash;                      |
 | Include comment section |                       `Off`                        |
 | Include topics |  For channels with `topics enabled`, an `include topics` button is shown. By default all fetched topics are included and can be individually turned off to filter   |

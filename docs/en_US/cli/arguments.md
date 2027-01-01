@@ -114,7 +114,7 @@ This parameter is used to show version information.
 
 - For production environment users (**the prerequisites must be completed first** [_"Run from source"_](../deployment/source.md)):
 
-    Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the user configuration file is located at `/home/username/files/example.yaml`.
+    Take the `Linux` system as an example (the same applies to `Windows`). Here we assume the user configuration file is located at `/home/username/files/example.yaml`.
 
      ```bash
      python3 -m trmd -c /home/username/files/example.yaml
@@ -172,14 +172,14 @@ This parameter is used to show version information.
 
 - For production environment users (**the prerequisites must be completed first** [_"Run from source"_](../deployment/source.md)):
 
-    Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the session file is located at `/home/username/files/session`.
+    Take the `Linux` system as an example (the same applies to `Windows`). Here we assume the session file is located at `/home/username/files/session`.
 
      ```bash
      python3 -m trmd -s /home/username/files/session
      ```
 
      ```
-     python3 -m trmd --session /home/username/session
+     python3 -m trmd --session /home/username/files/session
      ```
 
 
@@ -228,14 +228,14 @@ This parameter is used to show version information.
 
 - For production environment users (**the prerequisites must be completed first** [_"Run from source"_](../deployment/source.md)):
     
-    Take the `Linux` system as an example (the same applies to `Winodws`). Here we assume the cache file is located at `/home/username/files/temp`.
+    Take the `Linux` system as an example (the same applies to `Windows`). Here we assume the cache file is located at `/home/username/files/temp`.
     
      ```bash
      python3 -m trmd -t /home/username/files/temp
      ```
     
      ```bash
-     python3 -m trmd --temp /home/username/temp
+     python3 -m trmd --temp /home/username/files/temp
      ```
     
 

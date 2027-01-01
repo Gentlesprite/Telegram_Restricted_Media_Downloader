@@ -3,7 +3,7 @@
 ## Template
 
 !!! note "Note"
-    The user configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the global configuration file.  
+    The user configuration file usually does not need to be configured manually. This section only describes the meaning of each parameter in the user configuration file.  
     The user configuration file automatically generates a `config.yaml` file in the software directory at startup and guides the user through configuring the parameters in detail.  
     When **manually editing** `config.yaml` to modify the configuration, please read the following carefully to understand the meaning of each parameter.  
     Note that the quotes and colons used in the configuration file are half-width, and a space is required after each colon.

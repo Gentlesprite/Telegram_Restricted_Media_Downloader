@@ -114,7 +114,7 @@ _**长参数与短参数最终结果一致。**_
 
 - 对于生产环境用户（**需要先完成前置步骤**[_“生产环境运行”_](../deployment/source.md)）：
 
-    以`Linux`系统为例（`Winodws`系统同理），此处假设用户配置文件位于`/home/username/files/example.yaml`。
+    以`Linux`系统为例（`Windows`系统同理），此处假设用户配置文件位于`/home/username/files/example.yaml`。
 
      ```bash
      python3 -m trmd -c /home/username/files/example.yaml
@@ -164,7 +164,7 @@ _**长参数与短参数最终结果一致。**_
 | 使用须知                                                                                                      |
 |-----------------------------------------------------------------------------------------------------------|
 | _1.该参数用于设置会话文件的路径。_                                                                                       |
-| _2.软件会在用户登录成功时后，默认在运行目录下生成`sessions`文件夹，用于保存当前账号信息，以便后续快速登录。_                                             |
+| _2.软件会在用户登录成功后，默认在运行目录下生成`sessions`文件夹，用于保存当前账号信息，以便后续快速登录。_                                             |
 | _3.**该参数旨在**解决多账号登录场景下需**手动重命名**会话文件的问题，使用该参数用户可通过**直接**指定不同路径，选择对应账号进行登录。_                               |
 | _4.该参数需指定一个**文件夹**，可包含已有的`.session`文件，指定为空文件夹或不存在时，登录后将在**该路径自动生成**会话文件。_                                 |
 | _5.该参数设置后会被记忆，下次无需重复设置（`≥v1.8.5`）。_                                                                       |
@@ -172,14 +172,14 @@ _**长参数与短参数最终结果一致。**_
 
 - 对于生产环境用户（**需要先完成前置步骤**[_“生产环境运行”_](../deployment/source.md)）：
 
-    以`Linux`系统为例（`Winodws`系统同理），此处假设会话文件位于`/home/username/files/session`。
+    以`Linux`系统为例（`Windows`系统同理），此处假设会话文件位于`/home/username/files/session`。
 
      ```bash
      python3 -m trmd -s /home/username/files/session
      ```
 
      ```
-     python3 -m trmd --session /home/username/session
+     python3 -m trmd --session /home/username/files/session
      ```
 
 
@@ -223,19 +223,19 @@ _**长参数与短参数最终结果一致。**_
 | _1.该参数用于设置运行缓存的路径。_                           |
 | _2.缓存即软件运行过程中，记录**下载和上传**信息的**存储中转站**。_ |
 | _3.**断点续传**的实现同样离不开缓存机制的设计，用户可**根据实际需求自定义缓存存放的路径**。_ |
-| _4.该参数需指定一个**文件夹**，指定为空文件夹或不存在时，运行时将在**该路径自动生成**生成缓存文件。_ |
+| _4.该参数需指定一个**文件夹**，指定为空文件夹或不存在时，运行时将在**该路径自动生成**缓存文件。_ |
 | _5.该参数设置后会被记忆，下次无需重复设置（`≥v1.8.5`）。_    |
 
 - 对于生产环境用户（**需要先完成前置步骤**[_“生产环境运行”_](../deployment/source.md)）：
     
-    以`Linux`系统为例（`Winodws`系统同理），此处假设缓存文件位于`/home/username/files/temp`。
+    以`Linux`系统为例（`Windows`系统同理），此处假设缓存文件位于`/home/username/files/temp`。
     
      ```bash
      python3 -m trmd -t /home/username/files/temp
      ```
     
      ```bash
-     python3 -m trmd --temp /home/username/temp
+     python3 -m trmd --temp /home/username/files/temp
      ```
     
 
