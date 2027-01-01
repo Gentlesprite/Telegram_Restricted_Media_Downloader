@@ -138,7 +138,7 @@ FORWARD_LIMIT = 33  # 每分钟允许的最大转发次数。
 AUTHOR = 'Gentlesprite'
 __version__ = '2.2.5'
 __license__ = 'GPL-3.0-or-later'
-__update_date__ = '2027-01-01 16:37:37'
+__update_date__ = '2027-01-01 18:17:24'
 __copyright__ = _('Copyright (C) {year} {author} <https://github.com/{author}>').format(year=f'2024-{__update_date__[:4]}', author=AUTHOR)  # @formatter:off
 REQUIRE_KURIGRAM_VERSION = (2, 2, 28)
 SOFTWARE_FULL_NAME = 'Telegram Restricted Media Downloader'
@@ -157,7 +157,7 @@ LOG_FORMAT = '%(name_part)s%(caller_name)s%(file_func)s:%(lineno)d - %(message)s
 FILE_LOG_LEVEL: int = logging.INFO
 CONSOLE_LOG_LEVEL: int = logging.WARNING
 REFERRAL_RECORD_PATH: str = os.path.join(APPDATA_PATH, f'.{SOFTWARE_SHORT_NAME}_REFERRAL')
-TRMD_WEB_SESSION: str = os.path.join(APPDATA_PATH, f'.{SOFTWARE_SHORT_NAME}_WEB_SESSION')
+TRMD_WEB_SESSIONS: str = os.path.join(APPDATA_PATH, f'.{SOFTWARE_SHORT_NAME}_WEB_SESSIONS')
 TEST_LEVEL: str = get_test_level()
 # 配置日志文件处理器(文件记录)
 file_handler = RotatingFileHandler(

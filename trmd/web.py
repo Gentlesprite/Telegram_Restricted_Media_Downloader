@@ -55,7 +55,7 @@ from pyrogram.errors import (
 from trmd import (
     log,
     console,
-    TRMD_WEB_SESSION,
+    TRMD_WEB_SESSIONS,
     VERSION_WITH_COMMIT
 )
 from trmd.remote import rc
@@ -871,7 +871,7 @@ class WebSession:
             max_sessions: int = WebMeta.MAX_SESSIONS,
             persist: bool = True
     ) -> None:
-        """按上限截断会话(原地修改sessions);persist为True时原子写回TRMD_WEB_SESSION文件。"""
+        """按上限截断会话(原地修改sessions);persist为True时原子写回TRMD_WEB_SESSIONS文件。"""
         while len(sessions) > max_sessions:  # 按插入顺序原地淘汰最早会话。
             sessions.pop(next(iter(sessions)), None)
         if not token or not persist:
@@ -882,11 +882,11 @@ class WebSession:
             for item, exp in sessions.items()
             if isinstance(item, str) and item and exp and float(exp) > now
         }
-        tmp_path: str = f'{TRMD_WEB_SESSION}.tmp'
+        tmp_path: str = f'{TRMD_WEB_SESSIONS}.tmp'
         try:
             with open(file=tmp_path, mode='w', encoding='UTF-8') as f:
                 json.dump({'token': token, 'sessions': persistent}, f)
-            os.replace(tmp_path, TRMD_WEB_SESSION)
+            os.replace(tmp_path, TRMD_WEB_SESSIONS)
         except OSError as e:
             log.warning(_('Failed to save the web panel token due to "{error}"').format(error=e))
             try:
@@ -897,9 +897,9 @@ class WebSession:
 
     @staticmethod
     def check_web_session() -> dict:
-        """校验TRMD_WEB_SESSION中的{token,sessions}结构;不存在或格式无效时返回空字典。"""
+        """校验TRMD_WEB_SESSIONS中的{token,sessions}结构;不存在或格式无效时返回空字典。"""
         try:
-            with open(file=TRMD_WEB_SESSION, mode='r', encoding='UTF-8') as f:
+            with open(file=TRMD_WEB_SESSIONS, mode='r', encoding='UTF-8') as f:
                 data = json.load(f)
         except (OSError, ValueError):
             return {}
@@ -915,7 +915,7 @@ class WebSession:
         data: dict = WebSession.check_web_session()
         token: str = data.get('token', '')
         if not token:
-            log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSION))
+            log.info(_('Web panel token generated: "{token}".').format(token=TRMD_WEB_SESSIONS))
             return WebSession.reset_web_session(), {}
         now: float = time.time()
         sessions: dict = {
