@@ -7,7 +7,7 @@
 
 _需自行安装`python`与`git`并配置**环境变量**。_
 
-```shell
+```bash
 git clone https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader.git
 cd Telegram_Restricted_Media_Downloader
 python -m pip install --upgrade pip
@@ -69,7 +69,7 @@ sudo apt-get install python3-pip
 
 _在**项目目录**下打开终端使用如下命令拉取仓库当前的**最新版本**_：
 
-```shell
+```bash
 git pull
 ```
 
@@ -77,6 +77,6 @@ _*如果过程中产生冲突，需自行解决。_
 
 _**推荐**更新依赖以匹配新版本（**虚拟环境**需先激活）：_
 
-```shell
+```bash
 pip3 install -r requirements.txt
 ```

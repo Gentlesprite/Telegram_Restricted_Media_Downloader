@@ -52,13 +52,13 @@ https://t.me/test/1
 
 用于下载**单个**或**多个**指定链接：
 
-```bash
+```text
 /download 链接1 链接2 链接3 链接n
 ```
 
 **示例**：
 
-```bash
+```text
 /download https://t.me/test/1 https://t.me/test/2
 ```
 
@@ -66,13 +66,13 @@ https://t.me/test/1
 
 用于对于**单一链接**的范围下载，并且该方式要求指定**频道链接**、**起始ID**与**结束ID**：
 
-```bash
+```text
 /download 频道链接 起始ID 结束ID
 ```
 
 **示例**：
 
-```bash
+```text
 /download https://t.me/test 1 500
 ```
 
@@ -98,13 +98,13 @@ _*代表下载https://t.me/test从消息ID=1到结束ID=500的媒体。_
 
 **转发语法**：
 
-```bash
+```text
 /forward 频道A 频道B 起始ID 结束ID
 ```
 
 **示例**：
 
-```bash
+```text
 /forward https://t.me/test https://t.me/test2 1 500
 ```
 
@@ -114,11 +114,11 @@ _*代表转发`https://t.me/test`**频道**中从`消息ID=1`到`结束ID=500`�
 
 方式1，使用`me`或`self`指向个人收藏夹（任选一种命令即可）：
 
-```bash
+```text
 /forward https://t.me/test me 1 500
 ```
 
-```bash
+```text
 /forward https://t.me/test self 1 500
 ```
 
@@ -127,7 +127,7 @@ _*代表转发`https://t.me/test`**频道**中从`消息ID=1`到`结束ID=500`�
 - 用户名即指个人账户信息里@后面那一串，需用户提前手动自己设置，否则无法使用该方式。
 - 例如通过查询个人信息，得知当前设置的用户名为`@developer`，此时指向个人的链接即为`https://t.me/developer`。
 
-```bash
+```text
 /forward https://t.me/test https://t.me/developer 1 500
 ```
 
@@ -137,13 +137,13 @@ _*无论使用方式1或方式2，都代表转发`https://t.me/test`**频道**�
 
 方式1：
 
-```bash
+```text
 /forward me https://t.me/test 1 500
 ```
 
 方式2：
 
-```bash
+```text
 /forward https://t.me/developer me 1 500
 ```
 
@@ -185,13 +185,13 @@ _*无论使用方式1或方式2，都代表转发**个人收藏夹**中从`消�
 
 **监听下载语法**：
 
-```bash
+```text
 /listen_download 频道链接
 ```
 
 **注册监听下载**：
 
-```bash
+```text
 /listen_download https://t.me/A
 ```
 
@@ -201,19 +201,19 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 **_与此同时，也可通过`网页面板`的`监听`版块提供的按钮注销监听下载。_**
 
-```bash
+```text
 /listen_download https://t.me/A
 ```
 
 **注册多个监听下载**：
 
-```bash
+```text
 /listen_download https://t.me/A https://t.me/B https://t.me/n
 ```
 
 **注销多个监听下载**：
 
-```bash
+```text
 /listen_download https://t.me/A https://t.me/B https://t.me/n
 ```
 
@@ -233,13 +233,13 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 **监听转发语法**：
 
-```bash
+```text
 /listen_forward 源频道 目标频道
 ```
 
 **注册监听转发**：
 
-```bash
+```text
 /listen_forward https://t.me/A https://t.me/B
 ```
 
@@ -249,7 +249,7 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 **_与此同时，也可通过`网页面板`的`监听`版块提供的按钮注销监听转发。_**
 
-```bash
+```text
 /listen_forward https://t.me/A https://t.me/B
 ```
 
@@ -298,7 +298,7 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 **上传语法**：
 
-```bash
+```text
 /upload 本地文件（夹） 目标频道
 ```
 
@@ -306,13 +306,13 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 上传一个文件：
 
-```bash
+```text
 /upload C:\files\video.mp4 https://t.me/test
 ```
 
 上传一个文件夹：
 
-```bash
+```text
 /upload C:\files https://t.me/test
 ```
 
@@ -320,13 +320,13 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 上传一个文件：
 
-```bash
+```text
 /upload /home/username/files/video.mp4 https://t.me/test
 ```
 
 上传一个文件夹：
 
-```bash
+```text
 /upload /home/username/files https://t.me/test
 ```
 
@@ -348,7 +348,7 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 `/upload_r`命令接收**文件夹路径**作为其第二个参数，自动**遍历该目录**及其**所有子目录**中的文件。
 
-```bash
+```text
 /upload_r C:\files https://t.me/test
 ```
 
@@ -356,11 +356,11 @@ _再次向机器人发送创建监听时的命令，机器人将会提供给用�
 
 当**第二个参数**为**文件路径**时，自动切换为`/upload`的单文件上传模式。
 
-```bash
+```text
 /upload_r C:\files\video.mp4 https://t.me/test
 ```
 
-```bash
+```text
 /upload C:\files\video.mp4 https://t.me/test
 ```
 
@@ -395,7 +395,7 @@ _以上两个命令在功能上完全等效，`TRMD`会自动识别文件类型�
 
 **下载指定频道语法**：
 
-```bash
+```text
 /download_chat 频道链接
 ```
 
@@ -407,7 +407,7 @@ _以上两个命令在功能上完全等效，`TRMD`会自动识别文件类型�
 
 首先要获取机器人用户名称，在聊天对话框中点击机器人名称查看其用户名，此处假设机器人名称为`@developer_bot`，拼接机器人的请求链接为`https://t.me/developer_bot`。
 
-```bash
+```text
 /download_chat https://t.me/developer_bot
 ```
 
@@ -415,11 +415,11 @@ _以上两个命令在功能上完全等效，`TRMD`会自动识别文件类型�
 
 方式1（任选一种命令即可）：
 
-```bash
+```text
 /download_chat me
 ```
 
-```bash
+```text
 /download_chat self
 ```
 
@@ -427,7 +427,7 @@ _以上两个命令在功能上完全等效，`TRMD`会自动识别文件类型�
 
 首先要获取用户名称，此处假设用户名已设定，个人信息中查看用户名为`@developer`，拼接个人收藏夹的请求链接为`https://t.me/developer`。
 
-```bash
+```text
 /download_chat https://t.me/developer
 ```
 
@@ -458,17 +458,17 @@ _以上两个命令在功能上完全等效，`TRMD`会自动识别文件类型�
 
 **查看当前已授权的用户列表**（不带任何参数，直接发送即可）：
 
-```bash
+```text
 /auth
 ```
 
 **添加授权用户**（`root`通过指定`用户ID`或`@用户名`进行添加）：
 
-```bash
+```text
 /auth 1234567890
 ```
 
-```bash
+```text
 /auth @username
 ```
 

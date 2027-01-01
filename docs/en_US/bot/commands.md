@@ -52,13 +52,13 @@ https://t.me/test/1
 
 Used to download **single** or **multiple** specified links:
 
-```bash
+```text
 /download link1 link2 link3 linkn
 ```
 
 **Example**:
 
-```bash
+```text
 /download https://t.me/test/1 https://t.me/test/2
 ```
 
@@ -66,13 +66,13 @@ Used to download **single** or **multiple** specified links:
 
 Used for range downloading of a **single link**, this method requires specifying a **channel link**, **start ID**, and **end ID**:
 
-```bash
+```text
 /download channel_link start_ID end_ID
 ```
 
 **Example**:
 
-```bash
+```text
 /download https://t.me/test 1 500
 ```
 
@@ -98,13 +98,13 @@ Send `/table` to the bot to view the statistics tables.
 
 **Forward syntax**:
 
-```bash
+```text
 /forward channel_A channel_B start_ID end_ID
 ```
 
 **Example**:
 
-```bash
+```text
 /forward https://t.me/test https://t.me/test2 1 500
 ```
 
@@ -114,11 +114,11 @@ _*This means forwarding messages in **channel** `https://t.me/test` from `messag
 
 Method 1, use `me` or `self` to point to Saved Messages (either command is fine):
 
-```bash
+```text
 /forward https://t.me/test me 1 500
 ```
 
-```bash
+```text
 /forward https://t.me/test self 1 500
 ```
 
@@ -127,7 +127,7 @@ Method 2, use `https://t.me/username`:
 - The username is the string after @ in your personal account information. The user must set it manually in advance, otherwise this method cannot be used.
 - For example, by checking personal information, you learn the currently set username is `@developer`. Then the link pointing to the individual is `https://t.me/developer`.
 
-```bash
+```text
 /forward https://t.me/test https://t.me/developer 1 500
 ```
 
@@ -137,13 +137,13 @@ _*Whether using method 1 or method 2, this means forwarding messages in **channe
 
 Method 1:
 
-```bash
+```text
 /forward me https://t.me/test 1 500
 ```
 
 Method 2:
 
-```bash
+```text
 /forward https://t.me/developer me 1 500
 ```
 
@@ -185,13 +185,13 @@ After the user sends a correct listen command, a success message from the bot is
 
 **Listen-and-download syntax**:
 
-```bash
+```text
 /listen_download channel_link
 ```
 
 **Register listen-and-download**:
 
-```bash
+```text
 /listen_download https://t.me/A
 ```
 
@@ -201,19 +201,19 @@ _Send the command used to create the listen to the bot again, and the bot will p
 
 **_At the same time, you can also cancel listen-and-download through the button provided in the `Listen` section of the `web panel`._**
 
-```bash
+```text
 /listen_download https://t.me/A
 ```
 
 **Register multiple listen-and-download tasks**:
 
-```bash
+```text
 /listen_download https://t.me/A https://t.me/B https://t.me/n
 ```
 
 **Cancel multiple listen-and-download tasks**:
 
-```bash
+```text
 /listen_download https://t.me/A https://t.me/B https://t.me/n
 ```
 
@@ -233,13 +233,13 @@ After the user sends a correct listen command, a success message from the bot is
 
 **Listen-and-forward syntax**:
 
-```bash
+```text
 /listen_forward source_channel target_channel
 ```
 
 **Register listen-and-forward**:
 
-```bash
+```text
 /listen_forward https://t.me/A https://t.me/B
 ```
 
@@ -249,7 +249,7 @@ _Send the command used to create the listen to the bot again, and the bot will p
 
 **_At the same time, you can also cancel listen-and-forward through the button provided in the `Listen` section of the `web panel`._**
 
-```bash
+```text
 /listen_forward https://t.me/A https://t.me/B
 ```
 
@@ -298,7 +298,7 @@ Send `/listen_info` to the bot to view the **listen information** currently crea
 
 **Upload syntax**:
 
-```bash
+```text
 /upload local_file_or_folder target_channel
 ```
 
@@ -306,13 +306,13 @@ Send `/listen_info` to the bot to view the **listen information** currently crea
 
 Upload one file:
 
-```bash
+```text
 /upload C:\files\video.mp4 https://t.me/test
 ```
 
 Upload one folder:
 
-```bash
+```text
 /upload C:\files https://t.me/test
 ```
 
@@ -320,13 +320,13 @@ Upload one folder:
 
 Upload one file:
 
-```bash
+```text
 /upload /home/username/files/video.mp4 https://t.me/test
 ```
 
 Upload one folder:
 
-```bash
+```text
 /upload /home/username/files https://t.me/test
 ```
 
@@ -348,7 +348,7 @@ The `/upload_r` command is an extended version of `/upload`, designed for **batc
 
 The `/upload_r` command takes a **folder path** as its second parameter and automatically **traverses that directory** and **all its subdirectories** for files.
 
-```bash
+```text
 /upload_r C:\files https://t.me/test
 ```
 
@@ -356,11 +356,11 @@ The `/upload_r` command takes a **folder path** as its second parameter and auto
 
 When the **second parameter** is a **file path**, it automatically switches to `/upload`'s single-file upload mode.
 
-```bash
+```text
 /upload_r C:\files\video.mp4 https://t.me/test
 ```
 
-```bash
+```text
 /upload C:\files\video.mp4 https://t.me/test
 ```
 
@@ -395,7 +395,7 @@ After using this command, you need to **operate the inline keyboard in the bot's
 
 **Download specified channel syntax**:
 
-```bash
+```text
 /download_chat channel_link
 ```
 
@@ -407,7 +407,7 @@ Conversations between a user and the bot cannot have their specific request link
 
 First get the bot's username. Click the bot's name in the chat dialog to view its username. Here we assume the bot's name is `@developer_bot`, and compose the bot's request link as `https://t.me/developer_bot`.
 
-```bash
+```text
 /download_chat https://t.me/developer_bot
 ```
 
@@ -415,11 +415,11 @@ First get the bot's username. Click the bot's name in the chat dialog to view it
 
 Method 1 (either command is fine):
 
-```bash
+```text
 /download_chat me
 ```
 
-```bash
+```text
 /download_chat self
 ```
 
@@ -427,7 +427,7 @@ Method 2:
 
 First get the username. Here we assume the username has been set. View the username in personal information as `@developer`, and compose the Saved Messages request link as `https://t.me/developer`.
 
-```bash
+```text
 /download_chat https://t.me/developer
 ```
 
@@ -458,17 +458,17 @@ First get the username. Here we assume the username has been set. View the usern
 
 **View the currently authorized user list** (send directly without any parameters):
 
-```bash
+```text
 /auth
 ```
 
 **Add an authorized user** (`root` adds by specifying `user ID` or `@username`):
 
-```bash
+```text
 /auth 1234567890
 ```
 
-```bash
+```text
 /auth @username
 ```
 

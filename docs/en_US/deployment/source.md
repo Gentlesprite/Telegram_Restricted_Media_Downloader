@@ -7,7 +7,7 @@
 
 _Install `python` and `git` yourself and configure the **environment variables**._
 
-```shell
+```bash
 git clone https://github.com/Gentlesprite/Telegram_Restricted_Media_Downloader.git
 cd Telegram_Restricted_Media_Downloader
 python -m pip install --upgrade pip
@@ -69,7 +69,7 @@ sudo apt-get install python3-pip
 
 _Open a terminal in the **project directory** and use the following command to pull the current **latest version** of the repository_:
 
-```shell
+```bash
 git pull
 ```
 
@@ -77,6 +77,6 @@ _*If conflicts occur during the process, resolve them yourself._
 
 _**Recommended** to update dependencies to match the new version (activate the **virtual environment** first if used):_
 
-```shell
+```bash
 pip3 install -r requirements.txt
 ```

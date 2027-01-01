@@ -66,13 +66,13 @@ upload:
 
 ### For Windows users
 
-```bash
+```text
 %APPDATA%/TRMD/.CONFIG.yaml
 ```
 
 ### For Linux users
 
-```bash
+```text
 ~/.config/TRMD/.CONFIG.yaml
 ```
 
