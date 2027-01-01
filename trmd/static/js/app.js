@@ -2928,6 +2928,7 @@ async function tgPoll() {
                 tgRetryLogin();
             } else if (state.phase === 'required' && !state.attempt && !tgBusy) {
                 tgConfigApplied = false;  // 应用返回立即消费标记避免残留补放;即使仍处网络失败态也重连一次,这是用户主动应用配置的明确意图。
+                state.error = null;  // 乐观同步清错误,本帧即渲染就绪页,避免失败横幅与修改配置按钮闪现一帧。
                 if (tgEffectiveMode(state) === 'qr') {
                     tgAct({action: 'start', method: 'qr'});
                 } else {
