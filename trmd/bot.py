@@ -2196,7 +2196,7 @@ class Bot:
             )
             self.is_bot_running: bool = True
             None if getattr(PARSE_ARGS, 'test', False) and is_production_environment() else await self.send_message_to_bot(text='/start')  # @formatter:off
-            return _('🤖「Bot」started successfully({bot_notice_state}).').format(
+            return _('🤖 Bot started successfully({bot_notice_state}).').format(
                 bot_notice_state=BotButton.CLOSE_NOTICE if self.gc.config.get(
                     BotCallbackText.NOTICE) else BotButton.OPEN_NOTICE
             )
@@ -2205,13 +2205,13 @@ class Bot:
             log.error(_('Bot failed to start, wrong bot_token due to "{error}"').format(
                 error=e
             ))
-            return _('🤖 「bot」 failed to start, wrong 「bot_token」 due to "{error}"').format(
+            return _('🤖 bot failed to start, wrong bot_token due to "{error}"').format(
                 error=e
             )
         except Exception as e:
             self.is_bot_running: bool = False
             log.error(_('Bot failed to start due to "{error}"').format(error=e))
-            return _('🤖 「bot」 failed to start due to "{error}"').format(error=e)
+            return _('🤖 bot failed to start due to "{error}"').format(error=e)
 
     async def send_message_to_bot(self, text: str, catch: bool = False):
         try:

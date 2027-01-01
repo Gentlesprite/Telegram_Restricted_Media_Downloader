@@ -2362,4 +2362,6 @@ class Web:
         state.granted = True
         state.authorized = True
         state.done.set()
-        log.info(_('Telegram login succeeded as "{name}".').format(name=state.account['name']))
+        account = state.account.get('name', _('Unknown'))
+        log.info(_('Telegram login succeeded as "{account}".').format(account=account))
+        console.log(_('🎉 Telegram login succeeded as "{account}".').format(account=account), style='#B1DB74')

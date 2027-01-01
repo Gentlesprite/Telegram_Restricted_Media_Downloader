@@ -1808,8 +1808,11 @@ msgstr "因授权令牌过期重新生成二维码"
 msgid "QR task stop timed out."
 msgstr "等待二维码任务停止超时。"
 
-msgid "Telegram login succeeded as \"{name}\"."
-msgstr "Telegram登录成功，账号：“{name}”。"
+msgid "Telegram login succeeded as \"{account}\"."
+msgstr "Telegram登录成功，账号：“{account}”。"
+
+msgid "🎉 Telegram login succeeded as \"{account}\"."
+msgstr "🎉 Telegram登录成功，账号：“{account}”。"
 
 msgid "Failed to save the session during web login."
 msgstr "网页登录时保存会话失败。"
@@ -1928,8 +1931,8 @@ msgstr "⚠️上传大小超过限制（{format_file_size}）\n`{file_path}`\n�
 msgid "❌{error}\n⬇️Syntax below\n`/listen_forward listen_channel forward_channel`\n⬇️Use\n`/listen_forward https://t.me/A https://t.me/B`\n"
 msgstr "❌{error}\n⬇️语法如下\n`/listen_forward 监听频道 转发频道`\n⬇️请使用\n`/listen_forward https://t.me/A https://t.me/B`\n"
 
-msgid "🤖「Bot」started successfully({bot_notice_state})."
-msgstr "🤖「机器人」启动成功（{bot_notice_state}）。"
+msgid "🤖 Bot started successfully({bot_notice_state})."
+msgstr "🤖 机器人启动成功（{bot_notice_state}）。"
 
 msgid "Step value: {adjust_step}"
 msgstr "步进值：{adjust_step}"
@@ -2195,11 +2198,11 @@ msgstr "上传文件：“{file_path}”，上传频道：“{target_link}”。
 msgid "Added authorized user input mode enabled, chat_id:\"{chat_id}\"."
 msgstr "添加授权用户输入模式已打开，chat_id：“{chat_id}”。"
 
-msgid "🤖 「bot」 failed to start, wrong 「bot_token」 due to \"{error}\""
-msgstr "🤖「机器人」启动失败，「bot_token」错误，原因：“{error}”"
+msgid "🤖 bot failed to start, wrong bot_token due to \"{error}\""
+msgstr "🤖 机器人启动失败，bot_token错误，原因：“{error}”"
 
-msgid "🤖 「bot」 failed to start due to \"{error}\""
-msgstr "🤖「机器人」启动失败，原因：“{error}”"
+msgid "🤖 bot failed to start due to \"{error}\""
+msgstr "🤖 机器人启动失败，原因：“{error}”"
 
 msgid "{prefix}Current listen download info: \"{info}\"."
 msgstr "{prefix}当前的监听下载信息：“{info}”。"
