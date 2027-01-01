@@ -364,7 +364,8 @@ class UserConfig(BaseConfig):
             value = tasks.get(field)
             fixed: int = min(10, max(1, value)) if isinstance(value, int) else 3
             result[field] = fixed
-            if not isinstance(value, int) or value != fixed:
+            # None为模板占位值,静默回退;只有用户显式填写的非法值才告警。
+            if value is not None and (not isinstance(value, int) or value != fixed):
                 log.warning(
                     _('{name} must be an integer between 1 and 10. Reset value to "{fixed}".').format(
                         name=f'max_tasks.{field}',
