@@ -574,7 +574,9 @@ class WebConfig:
         if not web.start():
             return None
         try:
-            self.done.wait()
+            # Windows下无超时的Event.wait会阻塞在C层导致CTRL+C无法注入,必须带超时轮询才能响应退出。
+            while not self.done.wait(timeout=1.0):
+                pass
         except KeyboardInterrupt:
             self.result = None
         finally:
