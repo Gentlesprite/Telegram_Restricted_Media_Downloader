@@ -4410,14 +4410,16 @@ document.addEventListener('visibilitychange', function () {
     }
 });
 
-// 回到面板的URL标记存在时启动过渡窗口并触发一次重连,确保点应用后必然先显示检查中过渡态。
+// 回到面板的URL标记存在时清理URL;仅未授权覆盖层消费标记启动过渡窗口并触发一次重连,已授权面板直接丢弃。
 if (window.location.hash.indexOf('config_applied=1') !== -1) {
-    tgConfigApplied = true;
-    tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
     try {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch (e) {
         // 忽略不支持history模式的异常。
+    }
+    if (document.body.classList.contains('logged-out')) {
+        tgConfigApplied = true;
+        tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
     }
 }
 if (document.body.classList.contains('logged-out')) {
