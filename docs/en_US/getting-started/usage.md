@@ -90,9 +90,12 @@ Write the copied message links into the `.txt` file line by line, as shown below
 
 ### Shutdown
 
+!!! note "Note"
+    With a `Bot Token` filled in, executes only after the `bot` is manually exited.
+
 | Parameter | Description |
 | --- | --- |
-| Automatic shutdown on exit | Shut down on exit when checked; only applies on exit while the bot is running. |
+| Automatic shutdown on exit | Shut down on exit when checked. |
 
 ---
 

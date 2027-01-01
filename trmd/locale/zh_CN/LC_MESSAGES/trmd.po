@@ -2705,8 +2705,8 @@ msgstr "关机"
 msgid "Automatic shutdown on exit"
 msgstr "退出后自动关机"
 
-msgid "Shutdown only applies on exit while the bot is running."
-msgstr "机器人运行时仅会在退出后执行关机。"
+msgid "With a Bot Token filled in, executes only after the bot is manually exited."
+msgstr "已填写Bot Token时，仅在主动退出机器人后执行。"
 
 msgid ", "
 msgstr "，"

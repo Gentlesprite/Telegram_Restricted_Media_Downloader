@@ -898,7 +898,7 @@
   "Directory": "目录",
   "Shutdown": "关机",
   "Automatic shutdown on exit": "退出后自动关机",
-  "Shutdown only applies on exit while the bot is running.": "机器人运行时仅会在退出后执行关机。",
+  "With a Bot Token filled in, executes only after the bot is manually exited.": "已填写Bot Token时，仅在主动退出机器人后执行。",
   ", ": "，",
   ": ": "：",
   "Optional": "可选",
