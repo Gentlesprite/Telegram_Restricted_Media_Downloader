@@ -1017,7 +1017,6 @@
   "Hide password": "隐藏密码",
   "Sign in": "登录",
   "Unable to connect": "无法连接Telegram",
-  "Check your network or proxy settings and try again.": "请检查网络或代理配置后重试。",
   "QR code generation failed": "二维码生成失败",
   "Try again": "重新连接",
   "API not configured": "尚未配置API",

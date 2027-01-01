@@ -2775,7 +2775,6 @@ function tgHtmlSimpleStage(phase, state) {
     }
     if (phase === 'unavailable') {
         return art + '<h1>' + tgEsc(_('Unable to connect')) + '</h1>'
-            + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
             + '<button class="tg-auth-next" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>';
     }
     var startingPhone = phase === 'starting' && state.mode === 'phone' && state.attempt;
