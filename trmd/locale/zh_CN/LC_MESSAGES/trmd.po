@@ -1214,7 +1214,7 @@ msgstr "移除监听超时，请稍后重试。"
 msgid "TRMD not running, cannot remove listener."
 msgstr "TRMD未运行，无法移除监听。"
 
-msgid "Web config"
+msgid "Web configuration"
 msgstr "Web配置"
 
 msgid "Passwordless login link"

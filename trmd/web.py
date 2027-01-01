@@ -1086,7 +1086,7 @@ class Web:
     def print_meta(self) -> None:
         """打印网页面板的访问信息。"""
         PanelTable(
-            title=_('Web config'),
+            title=_('Web configuration'),
             header=(_('Attribute'), _('Content')),
             data=[
                 [_('Port'), self.port],

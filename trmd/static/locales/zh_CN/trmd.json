@@ -401,7 +401,7 @@
   "Config not loaded, cannot pause.": "配置未加载，无法暂停。",
   "Remove listener timed out, please retry later.": "移除监听超时，请稍后重试。",
   "TRMD not running, cannot remove listener.": "TRMD未运行，无法移除监听。",
-  "Web config": "Web配置",
+  "Web configuration": "Web配置",
   "Passwordless login link": "免密登录链接",
   "Web panel stopped.": "网页面板已停止。",
   "Ungrouped": "未分组",

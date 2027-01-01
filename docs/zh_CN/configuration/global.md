@@ -58,7 +58,7 @@ upload:
 | `voice`      | 语音。                            |
 | `animation`  | 动画（GIF）。                       |
 | `video_note` | 视频笔记。                          |
-| `live_photo` | 实况照片（未指定且`photo`存在时视为`photo`）。 |
+| `live_photo` | 实况图片（未指定且`photo`存在时视为`photo`）。 |
 
 ---
 
