@@ -94,7 +94,7 @@ MAX_PYTHON_VERSION: tuple = (3, 16, 0)
 NUITKA_VERSION: tuple = (4, 4, 4)
 MIN_NUITKA_VERSION: tuple = (4, 3, 0)
 EXTENSION: str = '.exe' if PLATFORM == 'win32' else ''
-ICO_PATH: str = 'res/icon.ico'
+ICO_PATH: str = 'docs/icon.ico'
 OUTPUT: str = 'output'
 SCRIPT_NAME: str = 'trmd'
 YEARS: str = str(datetime.datetime.now().year)

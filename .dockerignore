@@ -27,8 +27,5 @@ dist/
 build.py
 output/
 
-# Resources
-res/
-
 # Readme
 README.md
