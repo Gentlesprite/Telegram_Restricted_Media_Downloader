@@ -122,6 +122,9 @@
     height: 13px;
     background: var(--accent);
 }
+/* 配置向导数字网格始终保持两列(grid 1fr 1fr),不在窄屏退化成单列——
+   否则手机上"下载/上传"会变成上下两行堆叠。即便特别窄的手机屏,两列按比例并排,
+   每列仍足以容纳短标签与数字输入框,不会换行到第二行。 */
 .config-card .cfg-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -479,10 +482,4 @@
     text-align: center;
     color: var(--accent2);
     font-size: 13px;
-}
-
-@media (max-width: 520px) {
-    .config-card .cfg-grid {
-        grid-template-columns: 1fr;
-    }
 }
