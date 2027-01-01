@@ -3087,9 +3087,6 @@ class TRMDDownloader(Bot):
         elif not self.app.user_config.bot_token:
             console.log(_('🔗 No valid link found, program exited.'), style='#FF4689')
             sys.exit(1)
-        else:
-            console.log(_('🔗 No valid link found.'), style='#FF4689')
-            return None
 
     def __retry_call(self, notice, _future):
         self.pending_retry_tasks.discard(_future)  # 重试任务已结束,从待执行集合中移除。

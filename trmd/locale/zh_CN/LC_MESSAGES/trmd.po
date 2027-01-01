@@ -1017,7 +1017,7 @@ msgid "Old session file deleted"
 msgstr "已删除旧会话文件"
 
 msgid "No valid link found"
-msgstr "没有找到有效链接"
+msgstr "没有找到有效的链接"
 
 msgid "Channel does not exist"
 msgstr "频道不存在"
@@ -1086,10 +1086,7 @@ msgid "Account invalid; manually delete the session directory: \"{session_direct
 msgstr "账号已失效，请手动删除会话目录：“{session_directory}”后重启软件。"
 
 msgid "🔗 No valid link found, program exited."
-msgstr "🔗 没有找到有效链接，程序已退出。"
-
-msgid "🔗 No valid link found."
-msgstr "🔗 没有找到有效链接。"
+msgstr "🔗 没有找到有效的链接，程序已退出。"
 
 msgid "When using forward (/forward), listen-and-forward (/listen_forward), upload (/upload), or recursive upload (/upload_r):\nWhen \"restricted forwarding\" is detected, \"download-then-upload\" is used automatically, and local files are deleted afterwards.\nTo disable it, go to the bot [Help page] -> [Settings] -> [Upload settings].\n"
 msgstr "在使用转发（/forward）、监听转发（/listen_forward）、上传（/upload）、递归上传（/upload_r）时：\n当检测到“受限转发”时，自动采用“下载后上传”的方式，并在完成后删除本地文件。\n如需关闭，前往机器人[帮助页面]->[设置]->[上传设置]进行修改。\n"
@@ -1305,7 +1302,7 @@ msgid "❌The same channel cannot have two listeners at the same time.\n(You hav
 msgstr "❌同一频道不能同时存在两个监听\n（您已使用`/listen_forward`创建了以下链接的监听转发）"
 
 msgid "❌No valid link found.\n"
-msgstr "❌没有找到有效链接\n"
+msgstr "❌没有找到有效的链接\n"
 
 msgid "🚫The following links are invalid and have been removed:\n"
 msgstr "🚫以下链接不合法已被移除：\n"
