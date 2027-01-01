@@ -2580,6 +2580,9 @@ var tgSwitching = false;  // 模式切换协调进行中,避免连续点击并�
 var tgError = '';
 var tgStartedAt = 0;
 var tgAutoPending = false;
+var tgTransitionUntil = 0;  // 保存配置后的重连过渡截止时刻,期间连接失败页以检查中过渡态呈现。
+var TG_TRANSITION_MS = 30000;  // 过渡态保持时长,与连接检查超时一致。
+var tgConfigApplied = false;  // 刚在运行期配置页保存过配置,回到面板后自动执行一次重新连接。
 
 function tgFormat(key, values) {
     var text = _(key);
@@ -2755,7 +2758,7 @@ function tgHtmlSimpleStage(phase, state) {
     if (phase === 'unavailable') {
         return art + '<h1>' + tgEsc(_('Unable to connect')) + '</h1>'
             + '<p class="tg-auth-summary">' + tgEsc(_('Check your network or proxy settings and try again.')) + '</p>'
-            + '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>';
+            + '<button class="tg-auth-next" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>';
     }
     var startingPhone = phase === 'starting' && state.mode === 'phone' && state.attempt;
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
@@ -2764,11 +2767,26 @@ function tgHtmlSimpleStage(phase, state) {
             : '');
 }
 
+/* 保存配置后的重连过渡窗口内,连接失败页临时呈现为检查中过渡态,窗口结束仍失败才恢复失败页。 */
+function tgViewState(state) {
+    if (Date.now() >= tgTransitionUntil || (state && state.phase) !== 'unavailable') {
+        return state;
+    }
+    var view = {};
+    for (var key in state) {
+        view[key] = state[key];
+    }
+    view.phase = 'checking';
+    view.error = null;
+    return view;
+}
+
 function tgRender(state) {
     var box = document.getElementById('tgAuth');
     if (!box) {
         return;
     }
+    state = tgViewState(state || {});
     var phase = state.phase || 'checking';
     var stage = tgStageOf(state);
     var key = tgRenderKeyOf(state);
@@ -2886,13 +2904,19 @@ async function tgPoll() {
             location.reload();
             return;
         }
-        // 一次性首屏自动出码意图:见到非required/已有attempt/非qr方式即消费,防止旁观端之后抢跑新二维码。
-        if (state.phase !== 'required' || state.attempt || tgEffectiveMode(state) !== 'qr') {
+        if (tgConfigApplied && state.phase === 'unavailable' && !tgBusy) {
+            tgConfigApplied = false;  // 只自动重连一次,过渡窗口结束仍失败才恢复连接失败页。
+            tgRetryLogin();
+        }
+        var view = tgViewState(state);
+        // 一次性首屏自动出码意图:见到非required/已有attempt/非qr方式即消费,防止旁观端之后抢跑新二维码;
+        // checking为过渡态,不消费意图,避免过渡结束转为required时停在无二维码可生成的页面。
+        if ((view.phase !== 'required' && view.phase !== 'checking') || view.attempt || tgEffectiveMode(view) !== 'qr') {
             tgAutoPending = false;
         }
-        tgRender(state);
+        tgRender(view);
         tgTick();
-        if (state.phase === 'required' && !state.attempt && tgAutoPending && !tgBusy) {
+        if (view.phase === 'required' && !view.attempt && tgAutoPending && !tgBusy) {
             tgAutoPending = false;
             tgAct({action: 'start', method: 'qr'});
         }
@@ -3023,6 +3047,20 @@ function tgStop() {
     tgAutoPending = false;
 }
 
+/* 复用重新连接按钮的完整流程,供保存配置后自动触发与按钮点击共用。 */
+async function tgRetryLogin() {
+    tgAutoPending = false;
+    tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
+    if (tgState && tgState.phase === 'required' && tgEffectiveMode(tgState) === 'qr') {
+        tgAct({action: 'start', method: 'qr'});
+        return;
+    }
+    await tgAct({action: 'retry'});
+    if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
+        tgAct({action: 'start', method: 'qr'});
+    }
+}
+
 async function tgOnClick(event) {
     var btn = event.target.closest('[data-tg-act]');
     if (!btn || btn.disabled) {
@@ -3051,16 +3089,11 @@ async function tgOnClick(event) {
     } else if (act === 'cancel') {
         tgAutoPending = false;
         tgAct({action: 'cancel'});
+    } else if (act === 'reconfigure') {
+        tgStop();
+        window.location.replace('/config');
     } else if (act === 'retry') {
-        tgAutoPending = false;
-        if (tgState && tgState.phase === 'required' && tgEffectiveMode(tgState) === 'qr') {
-            tgAct({action: 'start', method: 'qr'});
-        } else {
-            await tgAct({action: 'retry'});
-            if (tgEffectiveMode(tgState) === 'qr' && tgState && tgState.phase === 'required') {
-                tgAct({action: 'start', method: 'qr'});
-            }
-        }
+        await tgRetryLogin();
     } else if (act === 'code') {
         tgAct({action: 'code', value: tgCode.trim()});
         tgCode = '';
@@ -4377,6 +4410,23 @@ document.addEventListener('visibilitychange', function () {
     }
 });
 
+try {
+    tgConfigApplied = sessionStorage.getItem('trmdConfigApplied') === '1';
+    sessionStorage.removeItem('trmdConfigApplied');
+} catch (e) {
+    tgConfigApplied = false;  // 会话存储不可用时按未保存过配置处理。
+}
+// 回到面板的URL标记与会话标记任一存在都启动过渡窗口,确保点应用后必然先显示检查中过渡态。
+if (tgConfigApplied || window.location.hash.indexOf('config_applied=1') !== -1) {
+    tgTransitionUntil = Date.now() + TG_TRANSITION_MS;
+}
+if (window.location.hash.indexOf('config_applied=1') !== -1) {
+    try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch (e) {
+        // 忽略不支持history模式的异常。
+    }
+}
 if (document.body.classList.contains('logged-out')) {
     showTelegramLogin();  // 已登录面板会话但未完成Telegram授权时,由服务端注入logged-out标记。
 }

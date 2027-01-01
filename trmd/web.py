@@ -194,11 +194,15 @@ class WebHandler(BaseHTTPRequestHandler):
         if urlparse(self.path).path == '/api/telegram/login':
             self.__response_telegram_login()
             return
+        if urlparse(self.path).path == '/api/config/save':
+            # 运行中修改配置在Telegram登录期间同样可用,仅校验网页面板凭据。
+            if self.__check_credential() is False:  # noqa.
+                return
+            self.__response_runtime_config_save()
+            return
         if self.__check_auth() is False:  # noqa.
             return
-        if urlparse(self.path).path == '/api/config/save':
-            self.__response_runtime_config_save()
-        elif self.path.startswith('/api/listener/remove'):
+        if self.path.startswith('/api/listener/remove'):
             self.__response_remove_listener()
         elif self.path.startswith('/api/pause'):
             self.__response_set_pause()  # 三个历史路径等价:统一入口,多项改动只落盘一次。
