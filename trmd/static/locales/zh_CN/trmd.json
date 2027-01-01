@@ -173,6 +173,7 @@
   "🐳 In a Docker environment, the IP in the link is the container IP, not the host IP. Please access it using the host IP and port.": "🐳 Docker环境下链接中的IP为容器IP并非宿主机IP，请使用宿主机IP加端口访问。",
   "No supported download type found, set to [#f08a5d]「default」[/#f08a5d] all supported types.": "未找到任何支持的下载类型，已设置为[#f08a5d]「默认」[/#f08a5d]所有已支持的下载类型。",
   "Shutting down in {remaining} seconds, press 「CTRL+C」 to cancel.": "即将在{remaining}秒后关机，按「CTRL+C」可取消。",
+  "Press 「CTRL+C」 again to exit.": "再次按「CTRL+C」可退出。",
   "\nShutting down now.": "\n关机即将执行。",
   "\nShutdown cancelled by the user.": "\n关机已被用户取消。",
   "Split archive \"{filename}\" detected; the original filename was kept to preserve volume references. Handle name conflicts manually.": "检测到分卷压缩包“{filename}”，为保留分卷关联已保留原始文件名，如遇命名冲突请手动处理。",

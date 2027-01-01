@@ -573,10 +573,21 @@ class WebConfig:
         MetaData.print_meta()
         if not web.start():
             return None
+        armed: bool = False
         try:
-            # Windows下无超时的Event.wait会阻塞在C层导致CTRL+C无法注入,必须带超时轮询才能响应退出。
-            while not self.done.wait(timeout=1.0):
-                pass
+            while True:
+                try:
+                    # Windows下无超时的Event.wait会阻塞在C层导致CTRL+C无法注入,必须带超时轮询才能响应退出。
+                    finished: bool = self.done.wait(timeout=1.0)
+                except KeyboardInterrupt:
+                    # 首次中断只提示防误触,提示后的再次中断直接退出,不依赖时间窗。
+                    if armed:
+                        raise
+                    armed: bool = True
+                    console.print(_('Press 「CTRL+C」 again to exit.'), style='#ff4805')
+                    continue
+                if finished:
+                    break
         except KeyboardInterrupt:
             self.result = None
         finally:
