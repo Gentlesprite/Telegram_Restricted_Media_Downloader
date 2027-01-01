@@ -2243,7 +2243,7 @@ class Web:
                 state.step += 1
                 try:
                     state.password_hint = await self.client.get_password_hint()
-                except Exception:  # noqa: noqa.
+                except Exception:  # noqa.
                     state.password_hint = ''
             except LoginError as e:
                 state.error = e.code
@@ -2255,7 +2255,7 @@ class Web:
                 state.fatal = e  # 交由wait_ready向外抛给主流程,命中MULTI_SESSION_TIP。
                 state.done.set()
                 return
-            except Exception as e:  # noqa: noqa.
+            except Exception as e:
                 code = Web.error_code(e)
                 state.error = code
                 if code == WebLoginError.FLOOD_WAIT:
@@ -2263,7 +2263,7 @@ class Web:
                         state.flood_until,
                         time.monotonic() + max(1, getattr(e, 'value', 60))
                     )
-                log.warning(_('Telegram login step failed due to "{error}"').format(error=e))
+                log.warning(_('Telegram login step failed due to "{error}"').format(error=code))
             finally:
                 if future is not None and not future.done():
                     future.set_result(None)
