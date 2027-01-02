@@ -86,9 +86,6 @@ msgstr "类型"
 msgid "Extension"
 msgstr "扩展名"
 
-msgid "Retry times"
-msgstr "重试次数"
-
 msgid "[Current download tasks]"
 msgstr "[当前下载任务数]"
 
@@ -130,9 +127,6 @@ msgstr "手动编辑config.yaml时，api_id需要有引号。"
 
 msgid "Unknown"
 msgstr "未知"
-
-msgid "None"
-msgstr "无"
 
 msgid "Show available commands.\n`/help`"
 msgstr "展示可用命令。\n`/help`"
@@ -3058,9 +3052,6 @@ msgstr "隐藏密码"
 
 msgid "Sign in"
 msgstr "登录"
-
-msgid "Unable to connect"
-msgstr "无法连接Telegram"
 
 msgid "QR code generation failed"
 msgstr "二维码生成失败"
