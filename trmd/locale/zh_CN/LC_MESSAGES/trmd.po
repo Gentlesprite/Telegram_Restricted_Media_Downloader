@@ -3081,7 +3081,7 @@ msgid "Saving login session"
 msgstr "正在保存登录会话"
 
 msgid "Checking login state"
-msgstr "正在验证登录状态"
+msgstr "正在检查登录状态"
 
 msgid "Generating QR code"
 msgstr "正在生成二维码"

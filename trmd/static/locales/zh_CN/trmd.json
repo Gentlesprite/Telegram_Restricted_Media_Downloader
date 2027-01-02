@@ -1023,7 +1023,7 @@
   "Set api_id and api_hash in the config file first.": "请先在配置文件中填写api_id与api_hash。",
   "Connecting to Telegram": "正在连接Telegram",
   "Saving login session": "正在保存登录会话",
-  "Checking login state": "正在验证登录状态",
+  "Checking login state": "正在检查登录状态",
   "Generating QR code": "正在生成二维码",
   "Taking longer than usual": "连接较慢，请稍候",
   "Telegram app": "Telegram应用",
