@@ -2144,6 +2144,7 @@ body.resizing {
     display: grid;
     grid-template-columns: repeat(3, 30px);
     gap: 8px;
+    position: relative;
     width: max-content;
     margin: 0 auto 24px;
 }
@@ -2154,6 +2155,43 @@ body.resizing {
     border-radius: 5px;
     background: var(--accent);
     animation: tg-pixel 1.4s ease-in-out infinite;
+}
+
+/* 二维码生成失败态:方块压暗静止,中央浮现主题蓝三角与深色感叹号明确表达失败。 */
+.tg-auth-dots-failed span {
+    animation: none;
+    opacity: .4;
+    transform: scale(.85);
+}
+
+.tg-qr-warn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    color: var(--accent);
+    pointer-events: none;
+    animation: tg-exclaim .3s ease-out both;
+}
+
+.tg-qr-warn svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes tg-exclaim {
+    from {
+        transform: scale(.4);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 .tg-auth h1 {
@@ -2167,6 +2205,16 @@ body.resizing {
 .tg-auth-qr h1 {
     font-size: 1.3rem;
     margin: 20px 0 16px;
+}
+
+/* 二维码生成中过渡态标题:复用检查中页标题的字号字重,与过渡态矩阵保持同一布局。 */
+.tg-auth-qr h1.tg-qr-waiting {
+    font-size: 1.62rem;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    font-weight: 650;
+    margin: 0 0 16px;
+    text-wrap: balance;
 }
 
 .tg-auth-summary {
@@ -2357,22 +2405,6 @@ body.resizing {
     fill: #101921;
 }
 
-/* 二维码占位共用方块矩阵:生成中依次明暗波动,呼应二维码像素语言。 */
-.tg-qr-pending .tg-qr-dots {
-    display: grid;
-    grid-template-columns: repeat(3, 11px);
-    gap: 5px;
-    position: relative;
-}
-
-.tg-qr-pending .tg-qr-dots span:not(.tg-qr-warn) {
-    width: 11px;
-    height: 11px;
-    border-radius: 2.5px;
-    background: var(--accent);
-    animation: tg-pixel 1.4s ease-in-out infinite;
-}
-
 @keyframes tg-pixel {
     0%, 60%, 100% {
         opacity: .15;
@@ -2382,57 +2414,6 @@ body.resizing {
     30% {
         opacity: 1;
         transform: scale(1);
-    }
-}
-
-.tg-qr-pending {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-/* 生成失败态:方块矩阵半透静止,中央浮现主题蓝三角与深色感叹号明确表达失败。 */
-.tg-qr-failed .tg-qr-dots span:not(.tg-qr-warn) {
-    animation: none;
-    opacity: .4;
-    transform: scale(.85);
-}
-
-.tg-qr-warn {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 30px;
-    height: 30px;
-    margin: -15px 0 0 -15px;
-    color: var(--accent);
-    pointer-events: none;
-    animation: tg-exclaim .3s ease-out both;
-}
-
-.tg-qr-warn svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.tg-qr-warn svg path {
-    fill: currentColor;
-}
-
-@keyframes tg-exclaim {
-    from {
-        transform: scale(.4);
-        opacity: 0;
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
     }
 }
 

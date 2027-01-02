@@ -2687,11 +2687,11 @@ function tgHtmlQr(state) {
     if (state.qrSvg) {
         return '<div class="tg-qr-code" role="img" aria-label="' + tgEsc(_('Log in with QR code')) + '">' + state.qrSvg + '</div>';
     }
-    // 二维码占位:生成中为方块矩阵蓝色脉冲;网络不可用失败态为方块压暗静止并浮现警告三角,明确区分两种状态。
+    // 二维码占位:生成中与失败态都复用检查中页的大号方块矩阵与标题样式,白框留到二维码就绪再绘制。
     var failed = tgNetworkFailed(state);
     var dots = '';
     for (var i = 0; i < 9; i++) {
-        dots += failed ? '<span></span>' : '<span style="animation-delay:' + (i * .12).toFixed(2) + 's"></span>';
+        dots += '<span style="animation-delay:' + (i * .12).toFixed(2) + 's"></span>';
     }
     var message = failed
         ? _('QR code generation failed')
@@ -2699,19 +2699,24 @@ function tgHtmlQr(state) {
     if (!failed && tgStartedAt && Date.now() - tgStartedAt > 15000) {
         message = _('Taking longer than usual');
     }
-    var warn = failed ? '<span class="tg-qr-warn"><svg viewBox="0 0 30 30" fill="none"><path d="M15 3L27.5 25.5H2.5L15 3Z" fill="currentColor"/><line x1="15" y1="11" x2="15" y2="18.5" stroke="#16628f" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="21.8" r="1.7" fill="#16628f"/></svg></span>' : '';
-    return '<div class="tg-qr-code"><div class="tg-qr-pending' + (failed ? ' tg-qr-failed' : '') + '"><div class="tg-qr-dots">' + dots + warn + '</div><span>' + tgEsc(message) + '</span></div></div>';
+    // 失败态矩阵静止压暗并浮现感叹号,避免动画让用户误以为仍在尝试连接。
+    var warn = '<span class="tg-qr-warn"><svg viewBox="0 0 30 30" fill="none"><line x1="15" y1="9.5" x2="15" y2="17.5" stroke="#16628f" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="22.4" r="2" fill="#16628f"/></svg></span>';
+    return '<div class="tg-auth-dots' + (failed ? ' tg-auth-dots-failed' : '') + '">' + dots + (failed ? warn : '') + '</div>'
+        + '<h1 class="tg-qr-waiting" role="status">' + tgEsc(message) + '</h1>';
 }
 
 function tgHtmlQrStage(state) {
     var wait = tgWaitSeconds(state);
-    return tgHtmlQr(state)
-        + '<h1>' + tgEsc(_('Log in with QR code')) + '</h1>'
-        + '<ol class="tg-steps">'
+    // 生成中与失败态占位都已自带过渡态标题,固定页标题与扫码步骤只在二维码就绪时输出。
+    var pending = !state.qrSvg;
+    var steps = '<ol class="tg-steps">'
         + '<li><span>' + tgEsc(_('Open Telegram on your phone')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Go to Settings > Devices > Link Device')) + '</span></li>'
         + '<li><span>' + tgEsc(_('Point your phone at this screen to confirm login')) + '</span></li>'
-        + '</ol>'
+        + '</ol>';
+    return tgHtmlQr(state)
+        + (pending ? '' : '<h1>' + tgEsc(_('Log in with QR code')) + '</h1>')
+        + (pending ? '' : steps)
         + '<p class="tg-auth-hint" id="tgWaitHint"' + (wait > 0 ? '' : ' hidden') + '>' + tgEsc(tgFormat('Retry in {n}s', {n: wait})) + '</p>'
         + (state.error ? '<button class="tg-auth-next" type="button" data-tg-act="retry"' + (tgBusy || wait > 0 || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Try again')) + '</button>' : '')
         + (tgNetworkFailed(state) ? '<button class="tg-auth-switch tg-auth-config" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
