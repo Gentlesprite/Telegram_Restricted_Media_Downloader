@@ -3077,9 +3077,6 @@ msgstr "请先在配置文件中填写api_id与api_hash。"
 msgid "Connecting to Telegram"
 msgstr "正在连接Telegram"
 
-msgid "Saving login session"
-msgstr "正在保存登录会话"
-
 msgid "Checking login state"
 msgstr "正在检查登录状态"
 
