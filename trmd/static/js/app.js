@@ -2768,27 +2768,30 @@ function tgHtmlPasswordStage(state) {
 }
 
 function tgHtmlSimpleStage(phase, state) {
-    var art = tgHtmlArt('img/logo.png', false);
     var titles = {
         setup: 'API not configured',
-        unavailable: 'Unable to connect',
         checking: 'Checking login state',
         starting: 'Connecting to Telegram'
     };
-    var title = titles[phase] || 'Connecting to Telegram';
+    // 超时失败态不切换为无法连接文案,统一保持检查中文案,后台看门狗仍在持续重连。
+    var title = titles[phase] || 'Checking login state';
     if (phase === 'setup') {
-        return art + '<h1>' + tgEsc(_('API not configured')) + '</h1>'
+        return tgHtmlArt('img/logo.png', false) + '<h1>' + tgEsc(_('API not configured')) + '</h1>'
             + '<p class="tg-auth-summary">' + tgEsc(_('Set api_id and api_hash in the config file first.')) + '</p>';
     }
-    if (phase === 'unavailable') {
-        return art + '<h1>' + tgEsc(_('Unable to connect')) + '</h1>'
-            + '<button class="tg-auth-next" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>';
+    // 连接过渡与超时统一以方块矩阵动画替代logo,暗示后台仍在尝试连接。
+    var dots = '';
+    for (var i = 0; i < 9; i++) {
+        dots += '<span style="animation-delay:' + (i * .12).toFixed(2) + 's"></span>';
     }
     var startingPhone = phase === 'starting' && state.mode === 'phone' && state.attempt;
-    return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
-        + (startingPhone
-            ? '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
-            : '');
+    return '<div class="tg-auth-dots">' + dots + '</div>'
+        + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
+        + (phase === 'unavailable'
+            ? '<button class="tg-auth-switch tg-auth-config" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>'
+            : (startingPhone
+                ? '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
+                : ''));
 }
 
 /* 保存配置后的重连过渡窗口内,连接失败页临时呈现为检查中过渡态,窗口结束仍失败才恢复失败页。 */

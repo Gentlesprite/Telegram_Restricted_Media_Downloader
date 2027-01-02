@@ -2139,6 +2139,23 @@ body.resizing {
     height: 128px;
 }
 
+/* 登录过渡页方块矩阵动画:替代logo,暗示后台看门狗仍在尝试连接。 */
+.tg-auth-dots {
+    display: grid;
+    grid-template-columns: repeat(3, 30px);
+    gap: 8px;
+    width: max-content;
+    margin: 0 auto 24px;
+}
+
+.tg-auth-dots span {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    background: var(--accent);
+    animation: tg-pixel 1.4s ease-in-out infinite;
+}
+
 .tg-auth h1 {
     font-size: 1.62rem;
     line-height: 1.35;
