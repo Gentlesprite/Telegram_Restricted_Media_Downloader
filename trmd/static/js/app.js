@@ -2628,6 +2628,13 @@ function tgWaitSeconds(state) {
     return tgEffectiveMode(state) === 'phone' ? Math.max(wait, state.phoneAfter || 0) : wait;
 }
 
+/* 手机号规范化:与提交逻辑保持一致,允许省略加号或携带空格,横线,括号。 */
+function tgNormalizePhone() {
+    var raw = tgPhone.trim().replace(/[()\s-]/g, '');
+    var full = raw.startsWith('+') ? raw : '+86' + raw;
+    return /^\+[1-9][0-9]{4,14}$/.test(full) ? full : '';
+}
+
 /* 判断登录阶段是否因网络不可用失败,用于提供修改配置入口。 */
 function tgNetworkFailed(state) {
     return state.error === 'network_error' || state.error === 'login_timeout';
@@ -2719,7 +2726,7 @@ function tgHtmlPhoneStage(state) {
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPhone">' + tgEsc(_('Phone number')) + '</label>'
         + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+12223334455')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
-        + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy || state.phase !== 'required' || state.attempt ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
+        + '<button class="tg-auth-next" type="button" id="tgPhoneSubmit" data-tg-act="start-phone"' + (wait > 0 || tgBusy || state.phase !== 'required' || state.attempt || !tgNormalizePhone() ? ' disabled' : '') + '>' + tgEsc(_('Send code')) + '</button>'
         + '</div>'
         + (tgNetworkFailed(state) ? '<button class="tg-auth-switch tg-auth-config" type="button" data-tg-act="reconfigure">' + tgEsc(_('Edit configuration')) + '</button>' : '')
         + '<button class="tg-auth-switch" type="button" data-tg-act="switch-qr">' + tgEsc(_('Log in with QR code')) + '</button>'
@@ -2780,7 +2787,7 @@ function tgHtmlSimpleStage(phase, state) {
     var startingPhone = phase === 'starting' && state.mode === 'phone' && state.attempt;
     return art + '<h1 role="status">' + tgEsc(_(title)) + '</h1>'
         + (startingPhone
-            ? '<button class="tg-auth-switch" type="button" data-tg-act="cancel"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
+            ? '<button class="tg-auth-switch" type="button" data-tg-act="switch-phone"' + (tgBusy ? ' disabled' : '') + '>' + tgEsc(_('Change phone number')) + '</button>'
             : '');
 }
 
@@ -2846,7 +2853,7 @@ function tgSyncButtons(state) {
     }
     var phoneSubmit = document.getElementById('tgPhoneSubmit');
     if (phoneSubmit) {
-        phoneSubmit.disabled = tgBusy || tgWaitSeconds(state) > 0 || state.phase !== 'required' || !!state.attempt || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+        phoneSubmit.disabled = tgBusy || tgWaitSeconds(state) > 0 || state.phase !== 'required' || !!state.attempt || !tgNormalizePhone();
     }
     var codeSubmit = document.getElementById('tgCodeSubmit');
     if (codeSubmit) {
@@ -2889,7 +2896,7 @@ function tgTick() {
     }
     var phoneSubmit = document.getElementById('tgPhoneSubmit');
     if (phoneSubmit) {
-        phoneSubmit.disabled = tgBusy || wait > 0 || !/^\+[1-9][0-9]{4,14}$/.test(tgPhone.trim());
+        phoneSubmit.disabled = tgBusy || wait > 0 || state.phase !== 'required' || !!state.attempt || !tgNormalizePhone();
     }
 }
 
@@ -3099,9 +3106,8 @@ async function tgOnClick(event) {
     var act = btn.getAttribute('data-tg-act');
     var state = tgState || {};
     if (act === 'start-phone') {
-        var raw = tgPhone.trim().replace(/[()\s-]/g, '');
-        var full = raw.startsWith('+') ? raw : '+86' + raw;
-        if (!/^\+[1-9][0-9]{4,14}$/.test(full)) {
+        var full = tgNormalizePhone();
+        if (!full) {
             tgError = _('Invalid phone number format.');
             tgRender(state);
             return;

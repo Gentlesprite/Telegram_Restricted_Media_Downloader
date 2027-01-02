@@ -2025,7 +2025,8 @@ class Web:
             state.mode = method
             state.error = None
             state.phase = WebLoginPhase.STARTING
-            self.inputs.put_nowait((WebLoginAction.START, (method, phone), None))
+            # 事件携带本次attempt,drive处理时据此判断尝试是否已被切换方式或取消作废。
+            self.inputs.put_nowait((WebLoginAction.START, (method, phone, state.attempt), None))
             return self.login_snapshot()
         elif op == WebLoginAction.MODE:
             method = str(payload.get('method') or '')
@@ -2039,15 +2040,17 @@ class Web:
                 raise LoginError(WebLoginError.LOGIN_BUSY, 409)
             if state.attempt and payload.get('attempt') != state.attempt:
                 raise LoginError(WebLoginError.STALE_ATTEMPT, 409)
-            # 立即同步目标方式与required阶段,让所有设备下一次轮询即可切换;底层尝试清理由drive串行完成后回包。
+            # 立即同步目标方式与required阶段并清空旧尝试,让当前页面与所有设备下一次轮询即可恢复可用;
+            # 旧连接和扫码任务的清理交由drive异步完成,不再阻塞本次响应。
             state.mode = method
             state.error = None
             state.qr_svg = ''  # 同步清掉旧码展示字段,防止切向扫码页的窗口期闪现上一次二维码。
             state.token = ''
+            state.attempt = ''
+            state.password_hint = ''
             state.phase = WebLoginPhase.REQUIRED
-            future = self.loop.create_future()
-            self.inputs.put_nowait((WebLoginAction.MODE, method, future))
-            await future
+            state.step += 1
+            self.inputs.put_nowait((WebLoginAction.MODE, method, None))
             return self.login_snapshot()
         else:
             if (not state.attempt or payload.get('attempt') != state.attempt
@@ -2055,7 +2058,17 @@ class Web:
                 raise LoginError(WebLoginError.STALE_ATTEMPT, 409)
             value = payload.get('value')
             if op == WebLoginAction.CANCEL:
-                event = (WebLoginAction.CANCEL, None)
+                # 立即同步回退required并清空attempt,使"更换手机号"等取消操作无需等待后台连接超时;
+                # 旧连接和扫码任务的清理交由drive异步完成。
+                state.attempt = ''
+                state.qr_svg = ''
+                state.token = ''
+                state.error = None
+                state.password_hint = ''
+                state.phase = WebLoginPhase.REQUIRED
+                state.step += 1
+                self.inputs.put_nowait((WebLoginAction.CANCEL, None, None))
+                return self.login_snapshot()
             elif op == WebLoginAction.RESEND and state.phase == WebLoginPhase.CODE:
                 event = (WebLoginAction.RESEND, None)
             elif op == WebLoginAction.CODE and state.phase == WebLoginPhase.CODE:
@@ -2089,6 +2102,9 @@ class Web:
             state.done.set()
             return True
         except Exception as e:  # noqa: BLE001.
+            if state.phase not in (WebLoginPhase.CHECKING, WebLoginPhase.UNAVAILABLE):
+                await self.terminate()
+                return False  # 校验期间已被切换方式或进入其他阶段,不再回写过期失败结果。
             state.phase = WebLoginPhase.UNAVAILABLE
             state.error = Web.error_code(e)
             await self.terminate()
@@ -2139,8 +2155,10 @@ class Web:
                         self.__drain_inputs()
                         return
                 elif action == WebLoginAction.START:
-                    method, phone = value
-                    start_attempt = state.attempt
+                    method, phone, start_attempt = value
+                    if (state.attempt != start_attempt or state.phase != WebLoginPhase.STARTING
+                            or state.mode != method):
+                        continue  # 排队期间已被切换方式或取消,不再执行这次已作废的启动。
                     try:
                         await asyncio.wait_for(self.connect(), timeout=Web.LOGIN_START_TIMEOUT)
                         # 连接期间已被切换方式或取消时视为过期启动,不再生成二维码或继续发码,交由后续队列任务清理。
@@ -2148,7 +2166,7 @@ class Web:
                             await self.terminate()
                             continue
                         if method == WebLoginMethod.QR:
-                            qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, [])))
+                            qr_task = self.loop.create_task(self.wait_qr(QRLogin(self.client, []), start_attempt))
                         else:
                             sent_code = await asyncio.wait_for(
                                 self.client.send_code(phone), timeout=Web.LOGIN_START_TIMEOUT
@@ -2162,15 +2180,29 @@ class Web:
                             state.length = getattr(sent_code, 'length', None)
                             state.resend_at = time.monotonic() + (getattr(sent_code, 'timeout', None) or 60)
                             state.phase = WebLoginPhase.CODE
-                    except BaseException:
-                        # 启动失败(connect/send_code异常或取消)清理attempt并回退phase,
-                        # 否则残留attempt会让后续START一直被判LOGIN_BUSY。
-                        state.attempt = ''
-                        state.phase = WebLoginPhase.REQUIRED
+                    except BaseException as exc:
+                        current: bool = (
+                            state.attempt == start_attempt
+                            and state.phase == WebLoginPhase.STARTING
+                            and state.mode == method
+                        )
+                        if current:
+                            # 启动失败(connect/send_code异常或取消)清理attempt并回退phase,
+                            # 否则残留attempt会让后续START一直被判LOGIN_BUSY。
+                            state.attempt = ''
+                            state.phase = WebLoginPhase.REQUIRED
+                        if isinstance(exc, (asyncio.CancelledError, OperationalError)):
+                            raise
+                        if isinstance(exc, Exception) and not current:
+                            # 已被切换方式或取消的过期尝试失败,不再回写状态或错误提示。
+                            continue
                         raise
                 elif action == WebLoginEvent.QR_FAILED:
+                    qr_attempt, qr_error = value
                     qr_task = None
-                    if isinstance(value, SessionPasswordNeeded):
+                    if state.attempt != qr_attempt:
+                        continue  # 已切换方式或取消的扫码任务失败,忽略其结果。
+                    if isinstance(qr_error, SessionPasswordNeeded):
                         state.error = None
                         state.phase = WebLoginPhase.PASSWORD
                         state.step += 1
@@ -2179,10 +2211,10 @@ class Web:
                         except Exception:  # noqa: noqa.
                             state.password_hint = ''
                     else:
-                        state.error = Web.error_code(value)
+                        state.error = Web.error_code(qr_error)
                         state.phase = WebLoginPhase.UNAVAILABLE
                         state.attempt = ''
-                        log.warning(_('QR login failed due to "{error}"').format(error=value))
+                        log.warning(_('QR login failed due to "{error}"').format(error=qr_error))
                         await self.terminate()
                 elif action in (WebLoginAction.CANCEL, WebLoginAction.MODE):
                     if qr_task is not None:
@@ -2195,15 +2227,15 @@ class Web:
                         except asyncio.TimeoutError:
                             log.debug(_('QR task stop timed out.'))
                     qr_task = None
-                    state.attempt = ''
-                    state.qr_svg = ''
-                    state.token = ''
-                    state.error = None
-                    state.password_hint = ''
-                    state.phase = WebLoginPhase.REQUIRED
-                    if action == WebLoginAction.MODE:
-                        state.mode = value  # 与取消在同一串行步骤内完成方式切换,避免其他端看到中间态抢跑。
-                    await self.terminate()
+                    # 仅在没有新尝试接替且尚未登录成功时清理状态并断开旧连接,避免覆盖随后立即发起的START或已完成登录。
+                    if not state.attempt and state.phase != WebLoginPhase.CONNECTED:
+                        state.qr_svg = ''
+                        state.token = ''
+                        state.error = None
+                        state.password_hint = ''
+                        state.phase = WebLoginPhase.REQUIRED
+                        await self.terminate()
+                    continue
                 elif action == WebLoginAction.RESEND:
                     if state.resend_at and time.monotonic() < state.resend_at:
                         raise LoginError(WebLoginError.RESEND_UNAVAILABLE, 409)
@@ -2221,7 +2253,9 @@ class Web:
                 elif action in (WebLoginEvent.QR_RESULT, WebLoginAction.CODE, WebLoginAction.PASSWORD):
                     if action == WebLoginEvent.QR_RESULT:
                         qr_task = None
-                        signed_in = value
+                        qr_attempt, signed_in = value
+                        if state.attempt != qr_attempt:
+                            continue  # 已切换方式或取消的扫码结果,不再执行登录。
                     elif action == WebLoginAction.CODE:
                         signed_in = await self.client.sign_in(
                             state.phone,
@@ -2268,7 +2302,7 @@ class Web:
                 if future is not None and not future.done():
                     future.set_result(None)
 
-    async def wait_qr(self, qr_login: QRLogin) -> None:
+    async def wait_qr(self, qr_login: QRLogin, attempt: str) -> None:
         """生成二维码并循环等待扫码,过期或超时自动刷新(照搬终端authorize_qr的QR逻辑)。"""
         state = self.state
         timeout = Web.QR_WAIT_TIMEOUT
@@ -2278,6 +2312,8 @@ class Web:
                 await asyncio.wait_for(qr_login.recreate(), timeout=timeout)
                 return True
             except Exception as _e:  # noqa: BLE001. 本地落回可重试的required,避免静默卡starting,也不进入UNAVAILABLE的5秒自动重连计时;CancelledError为BaseException不受影响。
+                if state.attempt != attempt:
+                    return False  # 已切换方式或取消的扫码任务失败时不再回写状态。
                 code: str = Web.error_code(_e)
                 if code == WebLoginError.FLOOD_WAIT:
                     state.flood_until = max(
@@ -2297,6 +2333,8 @@ class Web:
             return
         while True:
             try:
+                if state.attempt != attempt:
+                    return  # 尝试已作废,不再写回二维码状态。
                 state.token = getattr(qr_login, 'url', '')
                 state.qr_svg = Web.make_qr_svg(state.token) if state.token else ''
                 expires = getattr(qr_login.r, 'expires', None)
@@ -2309,8 +2347,10 @@ class Web:
                     signed_in = await asyncio.wait_for(qr_login.wait(timeout=35), timeout=timeout)
                 else:
                     signed_in = await asyncio.wait_for(qr_login.wait(), timeout=timeout)
+                if state.attempt != attempt:
+                    return  # 等待扫码期间尝试已作废,忽略过期扫码结果。
                 if signed_in:
-                    await self.inputs.put((WebLoginEvent.QR_RESULT, signed_in, None))
+                    await self.inputs.put((WebLoginEvent.QR_RESULT, (attempt, signed_in), None))
                     return
             except asyncio.CancelledError:
                 return
@@ -2323,7 +2363,7 @@ class Web:
                 if not await recreate():
                     return
             except Exception as e:  # noqa: BLE001.
-                await self.inputs.put((WebLoginEvent.QR_FAILED, e, None))
+                await self.inputs.put((WebLoginEvent.QR_FAILED, (attempt, e), None))
                 return
 
     async def connect(self) -> None:
