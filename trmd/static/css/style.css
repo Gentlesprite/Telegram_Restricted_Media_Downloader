@@ -2206,6 +2206,12 @@ body.resizing {
     margin: 20px 0 16px;
 }
 
+/* 手机号登录标题沿用二维码页的上下间距,保持两种登录方式视觉一致。 */
+.tg-auth-phone h1 {
+    font-size: 1.3rem;
+    margin: 20px 0 16px;
+}
+
 /* 二维码生成中过渡态标题:复用检查中页标题的字号字重,与过渡态矩阵保持同一布局。 */
 .tg-auth-qr h1.tg-qr-waiting {
     font-size: 1.62rem;
@@ -2457,6 +2463,11 @@ body.resizing {
 .tg-steps b {
     color: var(--accent);
     font-weight: 600;
+}
+
+/* 单条说明复用步骤条样式但隐藏序号圆点,如手机号登录页的单步提示。 */
+.tg-steps-single li::before {
+    content: none;
 }
 
 .tg-login-eye {

@@ -3008,8 +3008,8 @@ msgstr "使用手机号登录"
 msgid "Log in to Telegram"
 msgstr "登录Telegram"
 
-msgid "Enter your full phone number with country code."
-msgstr "请输入含国家区号的手机号。"
+msgid "Enter your full phone number with country code"
+msgstr "输入含国家区号的手机号"
 
 msgid "Phone number"
 msgstr "手机号"

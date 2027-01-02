@@ -2726,8 +2726,8 @@ function tgHtmlQrStage(state) {
 function tgHtmlPhoneStage(state) {
     var wait = tgWaitSeconds(state);
     return tgHtmlArt('img/logo.png', false)
-        + '<h1>' + tgEsc(_('Log in to Telegram')) + '</h1>'
-        + '<p class="tg-auth-summary">' + tgEsc(_('Enter your full phone number with country code.')) + '</p>'
+        + '<h1>' + tgEsc(_('Log in with phone number')) + '</h1>'
+        + '<ol class="tg-steps tg-steps-single"><li><span>' + tgEsc(_('Enter your full phone number with country code')) + '</span></li></ol>'
         + '<div class="tg-auth-fields">'
         + '<div class="tg-field"><label class="tg-field-label" for="tgPhone">' + tgEsc(_('Phone number')) + '</label>'
         + '<div class="tg-field-in"><input id="tgPhone" type="tel" autocomplete="tel" maxlength="25" placeholder="' + tgEsc(_('+12223334455')) + '" value="' + tgEsc(tgPhone) + '"></div></div>'
@@ -2822,7 +2822,7 @@ function tgRender(state) {
     var phase = state.phase || 'checking';
     var stage = tgStageOf(state);
     var key = tgRenderKeyOf(state);
-    box.className = 'tg-auth' + (stage === 'qr' ? ' tg-auth-qr' : '');
+    box.className = 'tg-auth' + (stage === 'qr' ? ' tg-auth-qr' : '') + (stage === 'phone' ? ' tg-auth-phone' : '');
     if (key === tgRenderKey) {
         tgSyncButtons(state);
         return;
