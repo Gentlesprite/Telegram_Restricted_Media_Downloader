@@ -2157,7 +2157,7 @@ body.resizing {
     animation: tg-pixel 1.4s ease-in-out infinite;
 }
 
-/* 二维码生成失败态:方块压暗静止,中央浮现主题蓝三角与深色感叹号明确表达失败。 */
+/* 二维码生成失败态:方块压暗静止,中央浮现深色感叹号明确表达失败。 */
 .tg-auth-dots-failed span {
     animation: none;
     opacity: .4;
@@ -2171,7 +2171,6 @@ body.resizing {
     width: 30px;
     height: 30px;
     margin: -15px 0 0 -15px;
-    color: var(--accent);
     pointer-events: none;
     animation: tg-exclaim .3s ease-out both;
 }
